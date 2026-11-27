@@ -41,6 +41,8 @@ public:
     domain::Result<std::vector<domain::AssetRecord>> list_assets() const;
     domain::Result<domain::AssetRecord> load_asset(const domain::AssetId& id) const;
     domain::Result<std::filesystem::path> resolve_asset_path(const domain::AssetId& id) const;
+    domain::Result<domain::Song> load_song(const domain::SongId& id) const;
+    domain::Result<domain::SermonDeck> load_sermon(const domain::SermonId& id) const;
 
     [[nodiscard]] bool is_open() const noexcept { return store_ != nullptr; }
     [[nodiscard]] const std::filesystem::path& root() const noexcept { return root_; }

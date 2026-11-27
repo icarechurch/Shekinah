@@ -1,8 +1,6 @@
 #include "cue_presentation_coordinator.hpp"
 
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/sermon_repository.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 #include <filesystem>
 #include <optional>
@@ -13,7 +11,7 @@ CuePresentationCoordinator::CuePresentationCoordinator(storage::ProjectSession& 
     : session_(session) {}
 
 bool CuePresentationCoordinator::ready() const noexcept {
-    return session_.is_open() && session_.songs() != nullptr && session_.sermons() != nullptr;
+    return session_.is_open();
 }
 
 domain::Result<application::CuePresentationSet> CuePresentationCoordinator::load(
@@ -33,7 +31,7 @@ domain::Result<application::CuePresentationSet> CuePresentationCoordinator::load
     };
 
     if (content.kind == domain::ContentKind::song) {
-        const auto song = session_.songs()->load_song(std::get<domain::SongId>(content.id));
+        const auto song = session_.load_song(std::get<domain::SongId>(content.id));
         if (!song) {
             return domain::Result<application::CuePresentationSet>::fail(song.error());
         }
@@ -41,7 +39,7 @@ domain::Result<application::CuePresentationSet> CuePresentationCoordinator::load
             application::build_song_cue_presentation(*song, resolve_asset_path));
     }
 
-    const auto sermon = session_.sermons()->load_deck(std::get<domain::SermonId>(content.id));
+    const auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
     if (!sermon) {
         return domain::Result<application::CuePresentationSet>::fail(sermon.error());
     }

@@ -2,6 +2,7 @@
 
 #include "test_project.hpp"
 #include "shekinah/storage/project_session.hpp"
+#include "shekinah/storage/song_repository.hpp"
 
 #include <fstream>
 
@@ -32,6 +33,17 @@ TEST_CASE("project session opens a project and exposes typed feature boundaries"
     const auto imported_sermon = session.import_sermon_files(
         shekinah::domain::SermonId{"session-sermon"}, "Session Sermon", {source});
     REQUIRE(imported_sermon);
+    REQUIRE(session.load_sermon(imported_sermon->id));
+
+    const shekinah::domain::Song song{
+        shekinah::domain::SongId{"session-song"},
+        "Session Song",
+        std::nullopt,
+        {shekinah::domain::Slide{
+            shekinah::domain::CueId{"session-cue"}, "Verse", {"Lyrics"}, std::nullopt}},
+    };
+    REQUIRE(session.songs()->save_song(song));
+    REQUIRE(session.load_song(song.id));
 }
 
 TEST_CASE("project session close releases the project boundary") {

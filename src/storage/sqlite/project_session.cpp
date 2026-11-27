@@ -84,6 +84,23 @@ domain::Result<std::filesystem::path> ProjectSession::resolve_asset_path(
     return assets_->resolve_asset_path(id);
 }
 
+domain::Result<domain::Song> ProjectSession::load_song(const domain::SongId& id) const {
+    if (songs_ == nullptr) {
+        return domain::Result<domain::Song>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before loading songs"});
+    }
+    return songs_->load_song(id);
+}
+
+domain::Result<domain::SermonDeck> ProjectSession::load_sermon(
+    const domain::SermonId& id) const {
+    if (sermons_ == nullptr) {
+        return domain::Result<domain::SermonDeck>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before loading sermons"});
+    }
+    return sermons_->load_deck(id);
+}
+
 void ProjectSession::close() noexcept {
     sermon_importer_.reset();
     asset_importer_.reset();
