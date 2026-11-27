@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `fe5ab05 refactor: isolate service-order refresh`
+- Latest local commit: `0f0f5ac refactor: isolate cue refresh`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -152,6 +152,10 @@ Since the previous handoff, the media and window seams were tightened further:
   projection, and the first-row selection decision. The window retains the
   existing widget clearing, selection, cue/status refresh, and interaction
   behavior.
+- `0f0f5ac` isolates cue refresh readiness, presentation loading, cue-view
+  projection, and the existing empty-selection versus load-failure title
+  semantics. The window retains widget mutation and the established UI
+  behavior.
 
 ## Verification state
 
@@ -188,6 +192,10 @@ Since the previous handoff, the media and window seams were tightened further:
   incremental build initially produced layout-related segfaults after the
   window header changed; cleaning generated artifacts and rebuilding all 688
   tasks made both configurations green.
+- The latest cue-refresh UI gate passes 124/124 in both debug and release
+  configurations in 69.02 and 69.41 seconds respectively. Both configurations
+  were clean-rebuilt after the window composition changed. The debug hotspot
+  report remains clear: no source files exceed 500 LOC.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - The current UI gate passes 122/122 in both debug and release configurations
