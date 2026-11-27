@@ -159,11 +159,10 @@ Since the previous handoff, the media and window seams were tightened further:
 
 ## Verification state
 
-- The last complete full debug gate passed 207/207 in 97.09 seconds, and the
-  last complete full release gate passed 207/207 in 97.17 seconds, with the
-  architecture policy enabled, immediately before the service-order refresh
-  extraction. Re-run both full gates after the next focused migration
-  milestone because the current slice adds one UI test.
+- The latest complete full debug gate passes 209/209 in 96.48 seconds, and the
+  latest complete full release gate passes 209/209 in 97.27 seconds, with the
+  architecture policy enabled, after the service-order and cue-refresh
+  extractions.
 - The focused storage gate passes 22/22 in both debug and release
   configurations after typed-session composition.
 - The UI gate passes 122/122 in both debug and release configurations after
@@ -198,8 +197,9 @@ Since the previous handoff, the media and window seams were tightened further:
   report remains clear: no source files exceed 500 LOC.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
-- The current UI gate passes 122/122 in both debug and release configurations
-  after the window coordinator, Song asset, and slide-mutation extractions.
+- Earlier UI gates passed 122/122 in both debug and release configurations
+  after the window coordinator, Song asset, and slide-mutation extractions;
+  the current UI gate is recorded above at 124/124.
 - Build/test commands:
 
 ```text
