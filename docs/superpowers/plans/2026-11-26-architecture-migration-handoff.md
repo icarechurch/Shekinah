@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `7cfd7c2 refactor: isolate asset catalog`
+- Latest local commit: `fe5ab05 refactor: isolate service-order refresh`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -147,13 +147,19 @@ Since the previous handoff, the media and window seams were tightened further:
 - `7cfd7c2` isolates asset listing, loading, and filename projection behind an
   AssetCatalogCoordinator reused by the Library projection, background chooser,
   and cue asset-label inspection flow.
+- `fe5ab05` isolates service-order refresh preparation, including presentation
+  reset, session readiness, default-order loading, reusable-content view
+  projection, and the first-row selection decision. The window retains the
+  existing widget clearing, selection, cue/status refresh, and interaction
+  behavior.
 
 ## Verification state
 
-- The last complete full debug gate passed 207/207 in 89.96 seconds, and the
-  last complete full release gate passed 207/207 in 90.03 seconds, with the
-  architecture policy enabled. Re-run both full gates at the next milestone
-  after the current focused migration slices.
+- The last complete full debug gate passed 207/207 in 97.09 seconds, and the
+  last complete full release gate passed 207/207 in 97.17 seconds, with the
+  architecture policy enabled, immediately before the service-order refresh
+  extraction. Re-run both full gates after the next focused migration
+  milestone because the current slice adds one UI test.
 - The focused storage gate passes 22/22 in both debug and release
   configurations after typed-session composition.
 - The UI gate passes 122/122 in both debug and release configurations after
@@ -177,6 +183,11 @@ Since the previous handoff, the media and window seams were tightened further:
   build metadata had previously produced stale-layout failures.
 - The latest debug hotspot report says no source files exceed 500 LOC after the
   Asset catalog extraction.
+- The latest service-order refresh UI gate passes 123/123 in both debug and
+  release configurations in 65.75 and 70.39 seconds respectively. A stale
+  incremental build initially produced layout-related segfaults after the
+  window header changed; cleaning generated artifacts and rebuilding all 688
+  tasks made both configurations green.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - The current UI gate passes 122/122 in both debug and release configurations
