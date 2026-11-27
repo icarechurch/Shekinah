@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `0f0f5ac refactor: isolate cue refresh`
+- Latest local commit: `a07097a refactor: isolate program status projection`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -156,13 +156,16 @@ Since the previous handoff, the media and window seams were tightened further:
   projection, and the existing empty-selection versus load-failure title
   semantics. The window retains widget mutation and the established UI
   behavior.
+- `a07097a` isolates program-state projection for service-order live-content
+  highlighting and selected-cue highlighting. The window retains all widget,
+  Audience Output, and live-media presentation mutations.
 
 ## Verification state
 
-- The latest complete full debug gate passes 209/209 in 96.48 seconds, and the
-  latest complete full release gate passes 209/209 in 97.27 seconds, with the
-  architecture policy enabled, after the service-order and cue-refresh
-  extractions.
+- The latest complete full debug gate passes 210/210 in 97.18 seconds, and the
+  latest complete full release gate passes 210/210 in 96.97 seconds, with the
+  architecture policy enabled, after the service-order, cue-refresh, and
+  program-status projection extractions.
 - The focused storage gate passes 22/22 in both debug and release
   configurations after typed-session composition.
 - The UI gate passes 122/122 in both debug and release configurations after
@@ -195,6 +198,10 @@ Since the previous handoff, the media and window seams were tightened further:
   configurations in 69.02 and 69.41 seconds respectively. Both configurations
   were clean-rebuilt after the window composition changed. The debug hotspot
   report remains clear: no source files exceed 500 LOC.
+- The latest program-status UI gate passes 125/125 in both debug and release
+  configurations in 72.02 and 71.83 seconds respectively. After relocating
+  the focused projection test to keep the test-file heuristic clear, the
+  final debug hotspot report again reports no source files over 500 LOC.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
