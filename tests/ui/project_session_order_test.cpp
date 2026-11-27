@@ -37,6 +37,8 @@
 #include "service_order_coordinator.hpp"
 #include "service_order_refresh_coordinator.hpp"
 #include "service_order_view_coordinator.hpp"
+#include "cue_presentation_coordinator.hpp"
+#include "cue_refresh_coordinator.hpp"
 
 namespace {
 
@@ -232,4 +234,32 @@ TEST_CASE("service-order refresh prepares a reusable-content projection") {
     REQUIRE(projection.views.front().label == QStringLiteral("Goodness"));
     REQUIRE(presentation.program().mode == shekinah::domain::ProgramMode::clear);
     REQUIRE(!presentation.program().live_cue.has_value());
+}
+
+TEST_CASE("cue refresh projection preserves empty-selection title semantics") {
+    auto project = TestProject::create();
+    shekinah::storage::ProjectSession session;
+    REQUIRE(session.open(project.root() / "Sunday"));
+
+    const shekinah::domain::Song song{
+        shekinah::domain::SongId{"song-a"},
+        "Goodness",
+        std::nullopt,
+        {shekinah::domain::Slide{
+            shekinah::domain::CueId{"cue-a"}, "Verse", {"You are good"}, std::nullopt}}};
+    REQUIRE(session.songs()->save_song(song));
+
+    shekinah::ui::CuePresentationCoordinator cue_presentation{session};
+    shekinah::ui::CueRefreshCoordinator refresh_coordinator{cue_presentation};
+
+    const auto empty = refresh_coordinator.refresh(std::nullopt);
+    REQUIRE(empty.active_presentation_title.has_value());
+    REQUIRE(empty.active_presentation_title->isEmpty());
+    REQUIRE(empty.views.cues.empty());
+
+    const auto loaded = refresh_coordinator.refresh(
+        shekinah::domain::ContentRef::song("song-a"));
+    REQUIRE(loaded.active_presentation_title.has_value());
+    REQUIRE(*loaded.active_presentation_title == QStringLiteral("Goodness"));
+    REQUIRE(loaded.views.cues.size() == 1);
 }

@@ -12,6 +12,7 @@
 #include "content_id_allocator.hpp"
 #include "content_persistence_coordinator.hpp"
 #include "cue_presentation_coordinator.hpp"
+#include "cue_refresh_coordinator.hpp"
 #include "library_catalog_coordinator.hpp"
 #include "main_window_live_media.hpp"
 #include "live_output_coordinator.hpp"
@@ -61,6 +62,8 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
     slide_inspection_coordinator_ =
         std::make_unique<SlideInspectionCoordinator>(session_, *content_persistence_coordinator_);
     cue_presentation_coordinator_ = std::make_unique<CuePresentationCoordinator>(session_);
+    cue_refresh_coordinator_ =
+        std::make_unique<CueRefreshCoordinator>(*cue_presentation_coordinator_);
     live_media_coordinator_ =
         std::make_unique<main_window_internal::LiveMediaCoordinator>(session_);
     library_catalog_coordinator_ = std::make_unique<LibraryCatalogCoordinator>(
