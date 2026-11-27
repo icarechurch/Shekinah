@@ -1,8 +1,6 @@
 #include "main_window_live_media.hpp"
 
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/sermon_repository.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 namespace shekinah::ui::main_window_internal {
 
@@ -10,7 +8,7 @@ LiveMediaCoordinator::LiveMediaCoordinator(storage::ProjectSession& session) noe
     : session_(session) {}
 
 bool LiveMediaCoordinator::ready() const noexcept {
-    return session_.is_open() && session_.songs() != nullptr && session_.sermons() != nullptr;
+    return session_.is_open();
 }
 
 std::optional<LiveMediaSnapshot> LiveMediaCoordinator::resolve(
@@ -19,17 +17,15 @@ std::optional<LiveMediaSnapshot> LiveMediaCoordinator::resolve(
         return std::nullopt;
     }
 
-    const auto* songs = session_.songs();
-    const auto* sermons = session_.sermons();
     const auto& cue = *program.live_cue;
     LiveMediaSnapshot snapshot;
     if (cue.content.kind == domain::ContentKind::song) {
-        const auto song = songs->load_song(std::get<domain::SongId>(cue.content.id));
+        const auto song = session_.load_song(std::get<domain::SongId>(cue.content.id));
         if (song) {
             snapshot.presentation = application::build_live_song_presentation(*song, cue.cue);
         }
     } else {
-        const auto deck = sermons->load_deck(std::get<domain::SermonId>(cue.content.id));
+        const auto deck = session_.load_sermon(std::get<domain::SermonId>(cue.content.id));
         if (deck) {
             snapshot.presentation = application::build_live_sermon_presentation(*deck, cue.cue);
         }
