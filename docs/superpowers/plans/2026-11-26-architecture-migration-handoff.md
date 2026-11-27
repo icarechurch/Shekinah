@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `2d8fc61 refactor: move content id reset into lifecycle`
+- Latest local commit: `c8e5c0f refactor: isolate window resource pressure`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -88,7 +88,7 @@ hotspot reporting. `3b2019e` moved SQLite statement/binding primitives into
 `src/storage/sqlite/internal/sqlite_support.hpp`. The persistence migration now
 also has typed Song, Sermon, Asset, Service Order, and archive adapters behind
 the compatibility facade. Asset path resolution, importer ownership, and the
-window resource-pool adapter are behind focused boundaries. The UI no longer
+window resource-pressure ownership are behind focused boundaries. The UI no longer
 reaches `ProjectStore` or constructs storage importers directly, and
 `ProjectSession` exposes typed repositories/import services instead of its
 legacy store/repository accessors. Audience output no longer retains a
@@ -163,15 +163,22 @@ Since the previous handoff, the media and window seams were tightened further:
   lifecycle coordinator, after session open and default-order initialization
   succeed. The window retains the existing library and service-order refresh
   behavior.
+- `c8e5c0f` isolates window resource-pressure ownership behind a
+  `WindowResourceCoordinator`. The coordinator composes the existing resource
+  governor and window resource pools, while the window retains the one-second
+  sampling timer, Program Status projection, live-media admission behavior,
+  and Library purge callback semantics. The focused coordinator test covers
+  purge, rejection, and recovery transitions.
 
 ## Verification state
 
-- The latest complete full debug gate passes 211/211 in 97.99 seconds, and the
-  latest complete full release gate passes 211/211 in 98.57 seconds, with the
-  architecture policy enabled, after the lifecycle content-ID reset
-  extraction. Both configurations were clean-rebuilt at `--parallel 2` after
-  the repository's known Ninja recovered-object race had produced incomplete
-  static archives at higher concurrency.
+- The latest complete full debug gate passes 212/212 in 98.81 seconds, and the
+  latest complete full release gate passes 212/212 in 97.52 seconds, with the
+  architecture policy enabled, after the window resource-pressure extraction.
+  Debug was clean-rebuilt at `--parallel 2`; release was rebuilt at bounded
+  concurrency before its full gate. The repository's known Ninja
+  recovered-object race remains the reason for avoiding higher build
+  concurrency.
 - The focused storage gate passes 22/22 in both debug and release
   configurations after typed-session composition.
 - The UI gate passes 122/122 in both debug and release configurations after
@@ -211,13 +218,16 @@ Since the previous handoff, the media and window seams were tightened further:
 - The latest lifecycle UI gate passes 126/126 in both debug and release
   configurations in 71.52 and 75.54 seconds respectively. Both configurations
   were clean-rebuilt after the lifecycle coordinator dependency changed. The
-  focused lifecycle test passes, and the debug hotspot report remains clear:
-  no source files exceed 500 LOC.
+  focused lifecycle test passes.
+- The latest resource-pressure UI gate passes 127/127 in both debug and
+  release configurations in 69.39 and 67.35 seconds respectively. The focused
+  coordinator and main-window threshold tests pass in both configurations, and
+  the debug hotspot report remains clear: no source files exceed 500 LOC.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
   after the window coordinator, Song asset, and slide-mutation extractions;
-  the current UI gate is recorded above at 126/126.
+  the current UI gate is recorded above at 127/127.
 - Build/test commands:
 
 ```text
