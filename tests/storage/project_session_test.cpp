@@ -25,6 +25,9 @@ TEST_CASE("project session opens a project and exposes typed feature boundaries"
     std::ofstream{source, std::ios::binary} << "image-bytes";
     const auto imported_asset = session.import_asset_file(source);
     REQUIRE(imported_asset);
+    REQUIRE(session.list_assets());
+    REQUIRE(session.load_asset(imported_asset->id));
+    REQUIRE(session.resolve_asset_path(imported_asset->id));
 
     const auto imported_sermon = session.import_sermon_files(
         shekinah::domain::SermonId{"session-sermon"}, "Session Sermon", {source});

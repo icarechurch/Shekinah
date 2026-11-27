@@ -59,6 +59,31 @@ domain::Result<domain::SermonDeck> ProjectSession::import_sermon_files(
         std::move(id), std::move(title), std::move(sources), preserve_order);
 }
 
+domain::Result<std::vector<domain::AssetRecord>> ProjectSession::list_assets() const {
+    if (assets_ == nullptr) {
+        return domain::Result<std::vector<domain::AssetRecord>>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before listing assets"});
+    }
+    return assets_->list_assets();
+}
+
+domain::Result<domain::AssetRecord> ProjectSession::load_asset(const domain::AssetId& id) const {
+    if (assets_ == nullptr) {
+        return domain::Result<domain::AssetRecord>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before loading assets"});
+    }
+    return assets_->load_asset(id);
+}
+
+domain::Result<std::filesystem::path> ProjectSession::resolve_asset_path(
+    const domain::AssetId& id) const {
+    if (assets_ == nullptr) {
+        return domain::Result<std::filesystem::path>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before resolving asset paths"});
+    }
+    return assets_->resolve_asset_path(id);
+}
+
 void ProjectSession::close() noexcept {
     sermon_importer_.reset();
     asset_importer_.reset();
