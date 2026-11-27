@@ -63,6 +63,7 @@ class SongAssetCoordinator;
 class SlideMutationCoordinator;
 class SlideInspectionCoordinator;
 class ServiceOrderCoordinator;
+class ServiceOrderRefreshCoordinator;
 class ServiceOrderViewCoordinator;
 class ProjectLifecycleCoordinator;
 class WindowResourcePools;
@@ -114,6 +115,7 @@ private:
     std::unique_ptr<LibraryCatalogCoordinator> library_catalog_coordinator_;
     std::unique_ptr<ProjectLifecycleCoordinator> project_lifecycle_coordinator_;
     std::unique_ptr<ServiceOrderCoordinator> service_order_coordinator_;
+    std::unique_ptr<ServiceOrderRefreshCoordinator> service_order_refresh_coordinator_;
     std::unique_ptr<ServiceOrderViewCoordinator> service_order_view_coordinator_;
     QTimer* resource_timer_{nullptr};
     QActionGroup* theme_actions_{nullptr};

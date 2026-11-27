@@ -33,6 +33,10 @@
 #include "shekinah/ui/support/content_drag.hpp"
 #include "shekinah/storage/content_repository.hpp"
 #include "shekinah/storage/project_store.hpp"
+#include "shekinah/storage/song_repository.hpp"
+#include "service_order_coordinator.hpp"
+#include "service_order_refresh_coordinator.hpp"
+#include "service_order_view_coordinator.hpp"
 
 namespace {
 
@@ -201,4 +205,31 @@ TEST_CASE("service-order selection rebuilds cues and clicking a cue changes Prog
         QStringLiteral("program-cue"));
     REQUIRE(program_cue != nullptr);
     REQUIRE(program_cue->text() == QString::fromStdString(song->slides[1].id.value));
+}
+
+TEST_CASE("service-order refresh prepares a reusable-content projection") {
+    auto project = TestProject::create();
+    shekinah::storage::ProjectSession session;
+    REQUIRE(session.open(project.root() / "Sunday"));
+
+    const shekinah::domain::Song song{
+        shekinah::domain::SongId{"song-a"}, "Goodness", std::nullopt, {}};
+    REQUIRE(session.songs()->save_song(song));
+
+    shekinah::application::PresentationService presentation;
+    shekinah::ui::ServiceOrderCoordinator service_orders{session};
+    shekinah::ui::ServiceOrderViewCoordinator view_coordinator{session, presentation};
+    shekinah::ui::ServiceOrderRefreshCoordinator refresh_coordinator{
+        session, presentation, service_orders, view_coordinator};
+
+    REQUIRE(service_orders.ensure_default_order());
+    REQUIRE(service_orders.append(shekinah::domain::ContentRef::song("song-a")));
+
+    const auto projection = refresh_coordinator.refresh();
+
+    REQUIRE(projection.select_first);
+    REQUIRE(projection.views.size() == 1);
+    REQUIRE(projection.views.front().label == QStringLiteral("Goodness"));
+    REQUIRE(presentation.program().mode == shekinah::domain::ProgramMode::clear);
+    REQUIRE(!presentation.program().live_cue.has_value());
 }

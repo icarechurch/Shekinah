@@ -17,6 +17,7 @@
 #include "live_output_coordinator.hpp"
 #include "project_lifecycle_coordinator.hpp"
 #include "service_order_coordinator.hpp"
+#include "service_order_refresh_coordinator.hpp"
 #include "service_order_view_coordinator.hpp"
 #include "sermon_authoring_coordinator.hpp"
 #include "sermon_import_coordinator.hpp"
@@ -69,6 +70,8 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
         session_, presentation_, *service_order_coordinator_);
     service_order_view_coordinator_ =
         std::make_unique<ServiceOrderViewCoordinator>(session_, presentation_);
+    service_order_refresh_coordinator_ = std::make_unique<ServiceOrderRefreshCoordinator>(
+        session_, presentation_, *service_order_coordinator_, *service_order_view_coordinator_);
     resource_timer_ = new QTimer{this};
     resource_timer_->setInterval(1000);
     QObject::connect(resource_timer_, &QTimer::timeout, this, [this] {

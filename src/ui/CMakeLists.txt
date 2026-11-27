@@ -25,6 +25,8 @@ add_library(shekinah_ui STATIC
     app/live_output_coordinator.cpp
     app/live_output_coordinator.hpp
     app/main_window_service_order_refresh.cpp
+    app/service_order_refresh_coordinator.cpp
+    app/service_order_refresh_coordinator.hpp
     app/service_order_view_coordinator.cpp
     app/service_order_view_coordinator.hpp
     app/main_window_asset_inspection.cpp
