@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `c8e5c0f refactor: isolate window resource pressure`
+- Latest local commit: `6f32e20 refactor: remove window repository facade`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -169,6 +169,11 @@ Since the previous handoff, the media and window seams were tightened further:
   sampling timer, Program Status projection, live-media admission behavior,
   and Library purge callback semantics. The focused coordinator test covers
   purge, rejection, and recovery transitions.
+- `6f32e20` removes the redundant `ShekinahWindow::songs()`, `sermons()`, and
+  `assets()` forwarding facade and its unused storage forward declarations.
+  Song creation and text-import flows now depend directly on the existing
+  `ProjectSession` boundary; behavior, editor lifecycle, and persistence are
+  unchanged.
 
 ## Verification state
 
@@ -223,6 +228,10 @@ Since the previous handoff, the media and window seams were tightened further:
   release configurations in 69.39 and 67.35 seconds respectively. The focused
   coordinator and main-window threshold tests pass in both configurations, and
   the debug hotspot report remains clear: no source files exceed 500 LOC.
+- After removing the window repository facade, the complete UI gate passes
+  127/127 in 69.29 seconds for debug and 68.72 seconds for release. The
+  focused Song creation/import regression set passes 4/4 in both
+  configurations, and the hotspot report remains clear.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
