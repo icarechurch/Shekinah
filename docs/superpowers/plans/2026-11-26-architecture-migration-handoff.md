@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `6f32e20 refactor: remove window repository facade`
+- Latest local commit: `ba71a5c refactor: encapsulate session importer ownership`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -174,6 +174,11 @@ Since the previous handoff, the media and window seams were tightened further:
   Song creation and text-import flows now depend directly on the existing
   `ProjectSession` boundary; behavior, editor lifecycle, and persistence are
   unchanged.
+- `ba71a5c` moves asset and Sermon import operations behind typed
+  `ProjectSession` methods. Raw `AssetImporter*` and `SermonDeckImporter*`
+  accessors are no longer part of the session contract; the UI coordinators
+  retain their feature-facing APIs while storage owns the open-session error
+  policy and importer lifetime.
 
 ## Verification state
 
@@ -185,7 +190,7 @@ Since the previous handoff, the media and window seams were tightened further:
   recovered-object race remains the reason for avoiding higher build
   concurrency.
 - The focused storage gate passes 22/22 in both debug and release
-  configurations after typed-session composition.
+  configurations after typed-session composition and importer encapsulation.
 - The UI gate passes 122/122 in both debug and release configurations after
   the Song asset and slide-mutation extractions. The latest slide-mutation run
   completed in 68.25 seconds for debug and 63.95 seconds for release.
@@ -232,6 +237,10 @@ Since the previous handoff, the media and window seams were tightened further:
   127/127 in 69.29 seconds for debug and 68.72 seconds for release. The
   focused Song creation/import regression set passes 4/4 in both
   configurations, and the hotspot report remains clear.
+- After importer encapsulation, the storage gate passes 22/22 in 2.10 seconds
+  for debug and 2.13 seconds for release. The project-session/import UI
+  regression set passes 6/6 in both configurations, and the complete UI gate
+  passes 127/127 in 71.19 seconds for debug and 68.97 seconds for release.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
