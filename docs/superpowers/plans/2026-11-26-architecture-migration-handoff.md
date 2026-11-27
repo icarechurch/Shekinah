@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `3d7068a refactor: encapsulate session asset access`
+- Latest local commit: `8d9d9a5 refactor: route UI asset access through session`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -189,6 +189,10 @@ Since the previous handoff, the media and window seams were tightened further:
   repository pointer. The session now owns the open-project error policy for
   this feature boundary; the Library and asset-label flows retain their
   existing projections and behavior.
+- `8d9d9a5` routes the remaining UI asset consumers through the typed session
+  boundary: cue presentation, live media, slide insertion, Sermon authoring,
+  and Song asset mutation no longer include or dereference `AssetRepository`.
+  The production UI layer now has no raw asset-repository references.
 
 ## Verification state
 
@@ -264,6 +268,11 @@ Since the previous handoff, the media and window seams were tightened further:
   128/128 in 69.44 seconds for debug and 68.41 seconds for release. Debug was
   clean-rebuilt serially after the known Ninja archive race; the hotspot
   report remains clear with no source files over 500 LOC.
+- After routing all UI asset consumers through the session, the complete UI
+  gate passes 128/128 in 67.64 seconds for debug and 70.36 seconds for
+  release. The raw-reference scan is clear for `src/ui`, and the debug
+  hotspot report remains clear. Debug was rebuilt with bounded serial Ninja
+  after recovered metadata forced a broader rebuild.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
