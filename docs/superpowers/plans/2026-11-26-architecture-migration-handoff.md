@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `8d9d9a5 refactor: route UI asset access through session`
+- Latest local commit: `6b9d657 refactor: encapsulate session content loading`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -193,6 +193,10 @@ Since the previous handoff, the media and window seams were tightened further:
   boundary: cue presentation, live media, slide insertion, Sermon authoring,
   and Song asset mutation no longer include or dereference `AssetRepository`.
   The production UI layer now has no raw asset-repository references.
+- `6b9d657` adds typed Song and Sermon load operations to `ProjectSession` and
+  migrates `CuePresentationCoordinator` to those operations. Cue loading now
+  depends on a session-owned content boundary instead of raw repository
+  pointers; the existing cue projections and failure behavior are unchanged.
 
 ## Verification state
 
@@ -273,6 +277,10 @@ Since the previous handoff, the media and window seams were tightened further:
   release. The raw-reference scan is clear for `src/ui`, and the debug
   hotspot report remains clear. Debug was rebuilt with bounded serial Ninja
   after recovered metadata forced a broader rebuild.
+- After typed session content loading, the storage gate passes 22/22 in 2.44
+  seconds for debug and 2.45 seconds for release. The complete UI gate passes
+  128/128 in 71.24 seconds for debug and 67.19 seconds for release. The debug
+  hotspot report remains clear with no source files over 500 LOC.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
