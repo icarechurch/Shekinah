@@ -39,6 +39,7 @@
 #include "service_order_view_coordinator.hpp"
 #include "cue_presentation_coordinator.hpp"
 #include "cue_refresh_coordinator.hpp"
+#include "program_status_coordinator.hpp"
 
 namespace {
 
@@ -262,4 +263,44 @@ TEST_CASE("cue refresh projection preserves empty-selection title semantics") {
     REQUIRE(loaded.active_presentation_title.has_value());
     REQUIRE(*loaded.active_presentation_title == QStringLiteral("Goodness"));
     REQUIRE(loaded.views.cues.size() == 1);
+}
+
+TEST_CASE("program status projection keeps live cue aligned with selected content") {
+    shekinah::application::PresentationService presentation;
+    const shekinah::domain::Song first{
+        shekinah::domain::SongId{"song-a"},
+        "Goodness",
+        std::nullopt,
+        {shekinah::domain::Slide{
+            shekinah::domain::CueId{"cue-a"}, "Verse", {"You are good"}, std::nullopt}}};
+    const shekinah::domain::Song second{
+        shekinah::domain::SongId{"song-b"},
+        "Faithfulness",
+        std::nullopt,
+        {shekinah::domain::Slide{
+            shekinah::domain::CueId{"cue-b"}, "Verse", {"You are faithful"}, std::nullopt}}};
+    presentation.register_song(first);
+    presentation.register_song(second);
+
+    const std::vector<shekinah::domain::ServiceOrderItem> order{
+        {shekinah::domain::ServiceOrderItemId{"item-a"},
+         shekinah::domain::ContentRef::song("song-a"),
+         0},
+        {shekinah::domain::ServiceOrderItemId{"item-b"},
+         shekinah::domain::ContentRef::song("song-b"),
+         1}};
+    REQUIRE(presentation.set_service_order(order));
+    REQUIRE(presentation.take_live(order.front().id, shekinah::domain::CueId{"cue-a"}));
+
+    shekinah::ui::ProgramStatusCoordinator coordinator{presentation};
+    const auto live = coordinator.project();
+    REQUIRE(live.program.mode == shekinah::domain::ProgramMode::cue);
+    REQUIRE(live.live_content == shekinah::domain::ContentRef::song("song-a"));
+    REQUIRE(live.selected_live_cue == shekinah::domain::CueId{"cue-a"});
+
+    REQUIRE(presentation.select_service_item(order.back().id));
+    const auto selected_other = coordinator.project();
+    REQUIRE(selected_other.program == live.program);
+    REQUIRE(selected_other.live_content == shekinah::domain::ContentRef::song("song-a"));
+    REQUIRE_FALSE(selected_other.selected_live_cue.has_value());
 }
