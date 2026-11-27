@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "presentation_control_coordinator.hpp"
 #include "service_order_coordinator.hpp"
 #include "shekinah/ui/operator_page.hpp"
 #include "shekinah/ui/program_status_widget.hpp"
@@ -8,7 +9,7 @@ namespace shekinah::ui {
 
 void ShekinahWindow::configure_operator() {
     operator_page_->set_service_order_selection_handler([this](domain::ServiceOrderItemId item_id) {
-        if (presentation_.select_service_item(item_id)) {
+        if (presentation_control_coordinator_->select_service_item(item_id)) {
             refresh_cues();
         }
     });
@@ -19,28 +20,27 @@ void ShekinahWindow::configure_operator() {
             }
         });
     operator_page_->set_take_live_handler([this](domain::CueId cue) {
-        const auto selected = presentation_.selected_item();
-        if (selected.has_value() && presentation_.take_live(selected->id, cue)) {
+        if (presentation_control_coordinator_->take_live(cue)) {
             update_program_status();
         }
     });
     operator_page_->set_background_handler([this](domain::CueId cue) { choose_background(cue); });
     operator_page_->set_previous_handler([this] {
-        if (presentation_.previous()) {
+        if (presentation_control_coordinator_->previous()) {
             update_program_status();
         }
     });
     operator_page_->set_next_handler([this] {
-        if (presentation_.next()) {
+        if (presentation_control_coordinator_->next()) {
             update_program_status();
         }
     });
     operator_page_->set_clear_handler([this] {
-        presentation_.clear();
+        presentation_control_coordinator_->clear();
         update_program_status();
     });
     operator_page_->set_black_handler([this] {
-        presentation_.black();
+        presentation_control_coordinator_->black();
         update_program_status();
     });
     operator_page_->set_inspect_live_handler([this] {

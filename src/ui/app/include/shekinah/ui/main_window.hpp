@@ -47,6 +47,7 @@ class ContentIdAllocator;
 class CuePresentationCoordinator;
 class CueRefreshCoordinator;
 class ProgramStatusCoordinator;
+class PresentationControlCoordinator;
 class AssetSlideInsertionCoordinator;
 class SongAssetCoordinator;
 class SlideMutationCoordinator;
@@ -100,6 +101,7 @@ private:
     std::unique_ptr<CuePresentationCoordinator> cue_presentation_coordinator_;
     std::unique_ptr<CueRefreshCoordinator> cue_refresh_coordinator_;
     std::unique_ptr<ProgramStatusCoordinator> program_status_coordinator_;
+    std::unique_ptr<PresentationControlCoordinator> presentation_control_coordinator_;
     std::unique_ptr<main_window_internal::LiveMediaCoordinator> live_media_coordinator_;
     std::unique_ptr<main_window_internal::LiveOutputCoordinator> live_output_coordinator_;
     std::unique_ptr<LibraryCatalogCoordinator> library_catalog_coordinator_;

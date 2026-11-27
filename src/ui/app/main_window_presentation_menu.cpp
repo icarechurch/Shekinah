@@ -5,6 +5,8 @@
 #include <QMenu>
 #include <QMenuBar>
 
+#include "presentation_control_coordinator.hpp"
+
 namespace shekinah::ui {
 
 void ShekinahWindow::configure_presentation_menu() {
@@ -21,24 +23,24 @@ void ShekinahWindow::configure_presentation_menu() {
     };
     add_presentation_action(QStringLiteral("Previous Cue"), QStringLiteral("previous-cue"),
                             QKeySequence{Qt::Key_PageUp}, [this] {
-                                if (presentation_.previous()) {
+                                if (presentation_control_coordinator_->previous()) {
                                     update_program_status();
                                 }
                             });
     add_presentation_action(QStringLiteral("Next Cue"), QStringLiteral("next-cue"),
                             QKeySequence{Qt::Key_PageDown}, [this] {
-                                if (presentation_.next()) {
+                                if (presentation_control_coordinator_->next()) {
                                     update_program_status();
                                 }
                             });
     add_presentation_action(QStringLiteral("Clear Program"), QStringLiteral("clear-program"),
                             QKeySequence{Qt::Key_Escape}, [this] {
-                                presentation_.clear();
+                                presentation_control_coordinator_->clear();
                                 update_program_status();
                             });
     add_presentation_action(QStringLiteral("Blackout"), QStringLiteral("blackout"),
                             QKeySequence{Qt::Key_B}, [this] {
-                                presentation_.black();
+                                presentation_control_coordinator_->black();
                                 update_program_status();
                             });
 }

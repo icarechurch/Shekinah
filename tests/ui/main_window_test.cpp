@@ -5,8 +5,10 @@
 #include <QKeySequence>
 #include <QTest>
 
+#include "shekinah/application/presentation_service.hpp"
 #include "shekinah/media/audience_output.hpp"
 #include "shekinah/ui/main_window.hpp"
+#include "presentation_control_coordinator.hpp"
 #include "window_resource_coordinator.hpp"
 
 using namespace shekinah::ui;
@@ -81,6 +83,39 @@ TEST_CASE("window resource coordinator owns pressure transitions and cache purge
 
     resources.sample(100'000'000);
     REQUIRE(resources.live_media_admitted());
+}
+
+TEST_CASE("presentation control coordinator owns operator commands") {
+    shekinah::application::PresentationService presentation;
+    presentation.register_song(shekinah::domain::Song{
+        shekinah::domain::SongId{"song"},
+        "Song",
+        std::nullopt,
+        {
+            shekinah::domain::Slide{
+                shekinah::domain::CueId{"cue-1"}, "Verse", {"One"}, std::nullopt},
+            shekinah::domain::Slide{
+                shekinah::domain::CueId{"cue-2"}, "Chorus", {"Two"}, std::nullopt},
+        },
+    });
+    REQUIRE(presentation.set_service_order({shekinah::domain::ServiceOrderItem{
+        shekinah::domain::ServiceOrderItemId{"item"},
+        shekinah::domain::ContentRef::song("song"),
+        0,
+    }}));
+
+    shekinah::ui::PresentationControlCoordinator controls{presentation};
+    REQUIRE(controls.select_service_item(shekinah::domain::ServiceOrderItemId{"item"}));
+    REQUIRE(controls.take_live(shekinah::domain::CueId{"cue-2"}));
+    REQUIRE(controls.previous());
+    REQUIRE(presentation.program().live_cue->cue == shekinah::domain::CueId{"cue-1"});
+    REQUIRE(controls.next());
+    REQUIRE(presentation.program().live_cue->cue == shekinah::domain::CueId{"cue-2"});
+
+    controls.black();
+    REQUIRE(presentation.program().mode == shekinah::domain::ProgramMode::black);
+    controls.clear();
+    REQUIRE(presentation.program().mode == shekinah::domain::ProgramMode::clear);
 }
 
 TEST_CASE("main window resizes smoothly to compact laptop and split-screen dimensions") {

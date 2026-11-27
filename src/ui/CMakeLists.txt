@@ -83,6 +83,8 @@ add_library(shekinah_ui STATIC
     app/cue_refresh_coordinator.hpp
     app/program_status_coordinator.cpp
     app/program_status_coordinator.hpp
+    app/presentation_control_coordinator.cpp
+    app/presentation_control_coordinator.hpp
     app/cue_presentation_coordinator.cpp
     app/cue_presentation_coordinator.hpp
     app/library_catalog_coordinator.cpp

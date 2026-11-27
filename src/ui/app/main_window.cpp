@@ -15,6 +15,7 @@
 #include "library_catalog_coordinator.hpp"
 #include "main_window_live_media.hpp"
 #include "live_output_coordinator.hpp"
+#include "presentation_control_coordinator.hpp"
 #include "program_status_coordinator.hpp"
 #include "project_lifecycle_coordinator.hpp"
 #include "service_order_coordinator.hpp"
@@ -65,6 +66,8 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
         std::make_unique<CueRefreshCoordinator>(*cue_presentation_coordinator_);
     program_status_coordinator_ =
         std::make_unique<ProgramStatusCoordinator>(presentation_);
+    presentation_control_coordinator_ =
+        std::make_unique<PresentationControlCoordinator>(presentation_);
     live_media_coordinator_ =
         std::make_unique<main_window_internal::LiveMediaCoordinator>(session_);
     library_catalog_coordinator_ = std::make_unique<LibraryCatalogCoordinator>(
