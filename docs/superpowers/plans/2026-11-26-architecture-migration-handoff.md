@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `a07097a refactor: isolate program status projection`
+- Latest local commit: `2d8fc61 refactor: move content id reset into lifecycle`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -159,13 +159,19 @@ Since the previous handoff, the media and window seams were tightened further:
 - `a07097a` isolates program-state projection for service-order live-content
   highlighting and selected-cue highlighting. The window retains all widget,
   Audience Output, and live-media presentation mutations.
+- `2d8fc61` moves generated Song/Sermon content-ID reset into the project
+  lifecycle coordinator, after session open and default-order initialization
+  succeed. The window retains the existing library and service-order refresh
+  behavior.
 
 ## Verification state
 
-- The latest complete full debug gate passes 210/210 in 97.18 seconds, and the
-  latest complete full release gate passes 210/210 in 96.97 seconds, with the
-  architecture policy enabled, after the service-order, cue-refresh, and
-  program-status projection extractions.
+- The latest complete full debug gate passes 211/211 in 97.99 seconds, and the
+  latest complete full release gate passes 211/211 in 98.57 seconds, with the
+  architecture policy enabled, after the lifecycle content-ID reset
+  extraction. Both configurations were clean-rebuilt at `--parallel 2` after
+  the repository's known Ninja recovered-object race had produced incomplete
+  static archives at higher concurrency.
 - The focused storage gate passes 22/22 in both debug and release
   configurations after typed-session composition.
 - The UI gate passes 122/122 in both debug and release configurations after
@@ -202,11 +208,16 @@ Since the previous handoff, the media and window seams were tightened further:
   configurations in 72.02 and 71.83 seconds respectively. After relocating
   the focused projection test to keep the test-file heuristic clear, the
   final debug hotspot report again reports no source files over 500 LOC.
+- The latest lifecycle UI gate passes 126/126 in both debug and release
+  configurations in 71.52 and 75.54 seconds respectively. Both configurations
+  were clean-rebuilt after the lifecycle coordinator dependency changed. The
+  focused lifecycle test passes, and the debug hotspot report remains clear:
+  no source files exceed 500 LOC.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
   after the window coordinator, Song asset, and slide-mutation extractions;
-  the current UI gate is recorded above at 124/124.
+  the current UI gate is recorded above at 126/126.
 - Build/test commands:
 
 ```text
