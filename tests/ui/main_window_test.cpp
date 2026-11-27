@@ -7,6 +7,7 @@
 
 #include "shekinah/media/audience_output.hpp"
 #include "shekinah/ui/main_window.hpp"
+#include "window_resource_coordinator.hpp"
 
 using namespace shekinah::ui;
 
@@ -62,6 +63,24 @@ TEST_CASE("main window applies the bounded live-media admission thresholds") {
 
     window.sample_memory_usage(100'000'000);
     REQUIRE(window.live_media_admitted());
+}
+
+TEST_CASE("window resource coordinator owns pressure transitions and cache purges") {
+    shekinah::ui::WindowResourceCoordinator resources;
+    int purge_count = 0;
+    resources.set_purge_callback([&purge_count] { ++purge_count; });
+
+    resources.sample(220'000'000);
+    REQUIRE(purge_count == 1);
+    REQUIRE(resources.last_working_set_bytes() == 220'000'000);
+    REQUIRE(resources.live_media_admitted());
+
+    resources.sample(270'000'000);
+    REQUIRE(purge_count == 1);
+    REQUIRE_FALSE(resources.live_media_admitted());
+
+    resources.sample(100'000'000);
+    REQUIRE(resources.live_media_admitted());
 }
 
 TEST_CASE("main window resizes smoothly to compact laptop and split-screen dimensions") {

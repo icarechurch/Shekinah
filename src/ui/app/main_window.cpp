@@ -1,6 +1,5 @@
 #include "shekinah/ui/main_window.hpp"
 
-#include "shekinah/application/resource_governor.hpp"
 #include "shekinah/media/audience_output.hpp"
 #include "shekinah/media/memory_diagnostics.hpp"
 #include "shekinah/ui/library_dock_widget.hpp"
@@ -28,7 +27,7 @@
 #include "song_import_coordinator.hpp"
 #include "slide_mutation_coordinator.hpp"
 #include "slide_inspection_coordinator.hpp"
-#include "window_resource_pools.hpp"
+#include "window_resource_coordinator.hpp"
 
 #include <QTimer>
 
@@ -40,8 +39,7 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowIcon(app_icon());
     resize(1280, 720);
 
-    resource_pools_ = std::make_unique<WindowResourcePools>();
-    resource_governor_ = std::make_unique<application::ResourceGovernor>(*resource_pools_);
+    resource_coordinator_ = std::make_unique<WindowResourceCoordinator>();
     content_id_allocator_ = std::make_unique<ContentIdAllocator>(session_);
     asset_catalog_coordinator_ = std::make_unique<AssetCatalogCoordinator>(session_);
     asset_import_coordinator_ = std::make_unique<AssetImportCoordinator>(session_);
@@ -91,7 +89,7 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
     setCentralWidget(operator_page_);
     configure_operator();
     library_dock_ = new LibraryDockWidget{this};
-    resource_pools_->set_purge_callback([this] {
+    resource_coordinator_->set_purge_callback([this] {
         if (library_dock_ != nullptr) {
             library_dock_->purge_non_live_caches();
         }

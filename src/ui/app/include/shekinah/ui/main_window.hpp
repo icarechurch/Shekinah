@@ -16,11 +16,6 @@
 #include "shekinah/storage/project_session.hpp"
 #include "shekinah/ui/support/theme.hpp"
 
-namespace shekinah::application {
-class ResourceGovernor;
-class ResourcePools;
-}
-
 namespace shekinah::media {
 class AudienceOutput;
 }
@@ -68,7 +63,7 @@ class ServiceOrderCoordinator;
 class ServiceOrderRefreshCoordinator;
 class ServiceOrderViewCoordinator;
 class ProjectLifecycleCoordinator;
-class WindowResourcePools;
+class WindowResourceCoordinator;
 
 class ShekinahWindow final : public QMainWindow {
 public:
@@ -97,8 +92,7 @@ private:
     LibraryDockWidget* library_dock_{nullptr};
     storage::ProjectSession session_;
     std::unique_ptr<media::AudienceOutput> audience_output_;
-    std::unique_ptr<WindowResourcePools> resource_pools_;
-    std::unique_ptr<application::ResourceGovernor> resource_governor_;
+    std::unique_ptr<WindowResourceCoordinator> resource_coordinator_;
     std::unique_ptr<AssetImportCoordinator> asset_import_coordinator_;
     std::unique_ptr<AssetCatalogCoordinator> asset_catalog_coordinator_;
     std::unique_ptr<SermonImportCoordinator> sermon_import_coordinator_;
