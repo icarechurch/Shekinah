@@ -1,9 +1,12 @@
 #pragma once
 
+#include "shekinah/domain/model.hpp"
 #include "shekinah/domain/result.hpp"
 
 #include <filesystem>
 #include <memory>
+#include <string>
+#include <vector>
 
 namespace shekinah::storage {
 
@@ -28,16 +31,16 @@ public:
     domain::Status open(const std::filesystem::path& root);
     void close() noexcept;
 
+    domain::Result<domain::AssetRecord> import_asset_file(
+        const std::filesystem::path& source);
+    domain::Result<domain::SermonDeck> import_sermon_files(
+        domain::SermonId id,
+        std::string title,
+        std::vector<std::filesystem::path> sources,
+        bool preserve_order = false);
+
     [[nodiscard]] bool is_open() const noexcept { return store_ != nullptr; }
     [[nodiscard]] const std::filesystem::path& root() const noexcept { return root_; }
-    [[nodiscard]] AssetImporter* asset_importer() noexcept { return asset_importer_.get(); }
-    [[nodiscard]] const AssetImporter* asset_importer() const noexcept {
-        return asset_importer_.get();
-    }
-    [[nodiscard]] SermonDeckImporter* sermon_importer() noexcept { return sermon_importer_.get(); }
-    [[nodiscard]] const SermonDeckImporter* sermon_importer() const noexcept {
-        return sermon_importer_.get();
-    }
     [[nodiscard]] SongRepository* songs() noexcept;
     [[nodiscard]] const SongRepository* songs() const noexcept;
     [[nodiscard]] SermonRepository* sermons() noexcept;

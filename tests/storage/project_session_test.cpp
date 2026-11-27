@@ -20,8 +20,15 @@ TEST_CASE("project session opens a project and exposes typed feature boundaries"
     REQUIRE(session.assets() != nullptr);
     REQUIRE(session.service_orders() != nullptr);
     REQUIRE(session.content_archive() != nullptr);
-    REQUIRE(session.asset_importer() != nullptr);
-    REQUIRE(session.sermon_importer() != nullptr);
+
+    const auto source = project.root() / "background.png";
+    std::ofstream{source, std::ios::binary} << "image-bytes";
+    const auto imported_asset = session.import_asset_file(source);
+    REQUIRE(imported_asset);
+
+    const auto imported_sermon = session.import_sermon_files(
+        shekinah::domain::SermonId{"session-sermon"}, "Session Sermon", {source});
+    REQUIRE(imported_sermon);
 }
 
 TEST_CASE("project session close releases the project boundary") {
@@ -38,8 +45,6 @@ TEST_CASE("project session close releases the project boundary") {
     REQUIRE(session.assets() == nullptr);
     REQUIRE(session.service_orders() == nullptr);
     REQUIRE(session.content_archive() == nullptr);
-    REQUIRE(session.asset_importer() == nullptr);
-    REQUIRE(session.sermon_importer() == nullptr);
 }
 
 TEST_CASE("failed project open leaves the session closed") {
@@ -58,6 +63,4 @@ TEST_CASE("failed project open leaves the session closed") {
     REQUIRE(session.assets() == nullptr);
     REQUIRE(session.service_orders() == nullptr);
     REQUIRE(session.content_archive() == nullptr);
-    REQUIRE(session.asset_importer() == nullptr);
-    REQUIRE(session.sermon_importer() == nullptr);
 }

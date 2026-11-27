@@ -37,6 +37,28 @@ domain::Status ProjectSession::open(const std::filesystem::path& root) {
     return domain::success();
 }
 
+domain::Result<domain::AssetRecord> ProjectSession::import_asset_file(
+    const std::filesystem::path& source) {
+    if (!is_open() || asset_importer_ == nullptr) {
+        return domain::Result<domain::AssetRecord>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before importing assets"});
+    }
+    return asset_importer_->import_file(source);
+}
+
+domain::Result<domain::SermonDeck> ProjectSession::import_sermon_files(
+    domain::SermonId id,
+    std::string title,
+    std::vector<std::filesystem::path> sources,
+    bool preserve_order) {
+    if (!is_open() || sermon_importer_ == nullptr) {
+        return domain::Result<domain::SermonDeck>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before importing sermons"});
+    }
+    return sermon_importer_->import_files(
+        std::move(id), std::move(title), std::move(sources), preserve_order);
+}
+
 void ProjectSession::close() noexcept {
     sermon_importer_.reset();
     asset_importer_.reset();
