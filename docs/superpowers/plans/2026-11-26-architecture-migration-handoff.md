@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `ba71a5c refactor: encapsulate session importer ownership`
+- Latest local commit: `9b6fff3 refactor: isolate presentation controls`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -179,6 +179,11 @@ Since the previous handoff, the media and window seams were tightened further:
   accessors are no longer part of the session contract; the UI coordinators
   retain their feature-facing APIs while storage owns the open-session error
   policy and importer lifetime.
+- `9b6fff3` isolates operator presentation commands behind a
+  `PresentationControlCoordinator`. Selection, take-live, previous/next,
+  clear, and blackout now share one command boundary across widget bindings
+  and the Presentation menu. The window retains refresh/status policy,
+  inspection, background selection, and all existing UI behavior.
 
 ## Verification state
 
@@ -241,6 +246,14 @@ Since the previous handoff, the media and window seams were tightened further:
   for debug and 2.13 seconds for release. The project-session/import UI
   regression set passes 6/6 in both configurations, and the complete UI gate
   passes 127/127 in 71.19 seconds for debug and 68.97 seconds for release.
+- After presentation-control extraction, the clean debug UI gate passes
+  128/128 in 68.14 seconds and the release UI gate passes 128/128 in 70.55
+  seconds. The focused coordinator test passes 9/9 assertions in both
+  configurations. An initial recovered incremental build produced 35 known
+  window-test segfaults; cleaning the debug tree and rebuilding serially made
+  the full UI gate green, confirming the failures were stale/corrupt build
+  artifacts rather than source behavior. The debug hotspot report remains
+  clear: no source files exceed 500 LOC.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
