@@ -1,6 +1,5 @@
 #include "main_window_live_media.hpp"
 
-#include "shekinah/storage/asset_repository.hpp"
 #include "shekinah/storage/project_session.hpp"
 #include "shekinah/storage/sermon_repository.hpp"
 #include "shekinah/storage/song_repository.hpp"
@@ -11,8 +10,7 @@ LiveMediaCoordinator::LiveMediaCoordinator(storage::ProjectSession& session) noe
     : session_(session) {}
 
 bool LiveMediaCoordinator::ready() const noexcept {
-    return session_.songs() != nullptr && session_.sermons() != nullptr &&
-           session_.assets() != nullptr;
+    return session_.is_open() && session_.songs() != nullptr && session_.sermons() != nullptr;
 }
 
 std::optional<LiveMediaSnapshot> LiveMediaCoordinator::resolve(
@@ -23,7 +21,6 @@ std::optional<LiveMediaSnapshot> LiveMediaCoordinator::resolve(
 
     const auto* songs = session_.songs();
     const auto* sermons = session_.sermons();
-    const auto* assets = session_.assets();
     const auto& cue = *program.live_cue;
     LiveMediaSnapshot snapshot;
     if (cue.content.kind == domain::ContentKind::song) {
@@ -39,11 +36,11 @@ std::optional<LiveMediaSnapshot> LiveMediaCoordinator::resolve(
     }
 
     if (snapshot.presentation.background_asset.has_value()) {
-        const auto asset = assets->load_asset(*snapshot.presentation.background_asset);
+        const auto asset = session_.load_asset(*snapshot.presentation.background_asset);
         if (asset) {
             snapshot.asset = *asset;
             const auto asset_path =
-                assets->resolve_asset_path(*snapshot.presentation.background_asset);
+                session_.resolve_asset_path(*snapshot.presentation.background_asset);
             if (asset_path) {
                 snapshot.asset_path = *asset_path;
             }

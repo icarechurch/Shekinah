@@ -1,6 +1,5 @@
 #include "cue_presentation_coordinator.hpp"
 
-#include "shekinah/storage/asset_repository.hpp"
 #include "shekinah/storage/project_session.hpp"
 #include "shekinah/storage/sermon_repository.hpp"
 #include "shekinah/storage/song_repository.hpp"
@@ -14,8 +13,7 @@ CuePresentationCoordinator::CuePresentationCoordinator(storage::ProjectSession& 
     : session_(session) {}
 
 bool CuePresentationCoordinator::ready() const noexcept {
-    return session_.assets() != nullptr && session_.songs() != nullptr &&
-           session_.sermons() != nullptr;
+    return session_.is_open() && session_.songs() != nullptr && session_.sermons() != nullptr;
 }
 
 domain::Result<application::CuePresentationSet> CuePresentationCoordinator::load(
@@ -27,7 +25,7 @@ domain::Result<application::CuePresentationSet> CuePresentationCoordinator::load
 
     const auto resolve_asset_path = [this](const domain::AssetId& asset_id)
         -> std::optional<std::filesystem::path> {
-        const auto asset = session_.assets()->resolve_asset_path(asset_id);
+        const auto asset = session_.resolve_asset_path(asset_id);
         if (!asset) {
             return std::nullopt;
         }

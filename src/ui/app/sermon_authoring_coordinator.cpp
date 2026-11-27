@@ -2,7 +2,6 @@
 
 #include "asset_import_coordinator.hpp"
 #include "content_persistence_coordinator.hpp"
-#include "shekinah/storage/asset_repository.hpp"
 #include "shekinah/storage/project_session.hpp"
 #include "shekinah/storage/sermon_repository.hpp"
 
@@ -28,7 +27,7 @@ SermonAuthoringCoordinator::SermonAuthoringCoordinator(
 
 std::optional<SermonEditState> SermonAuthoringCoordinator::load_for_edit(
     const domain::SermonId& id) const {
-    if (!session_.is_open() || !session_.sermons() || !session_.assets()) {
+    if (!session_.is_open() || !session_.sermons()) {
         return std::nullopt;
     }
     const auto existing = session_.sermons()->load_deck(id);
@@ -38,7 +37,7 @@ std::optional<SermonEditState> SermonAuthoringCoordinator::load_for_edit(
     std::vector<std::filesystem::path> files;
     files.reserve(existing->slides.size());
     for (const auto& slide : existing->slides) {
-        const auto path = session_.assets()->resolve_asset_path(slide.image);
+        const auto path = session_.resolve_asset_path(slide.image);
         if (!path) {
             return std::nullopt;
         }
@@ -51,7 +50,7 @@ domain::Result<domain::SermonDeck> SermonAuthoringCoordinator::save_edited_deck(
     domain::SermonDeck existing,
     std::string title,
     std::vector<std::filesystem::path> files) const {
-    if (!session_.is_open() || !session_.sermons() || !session_.assets()) {
+    if (!session_.is_open() || !session_.sermons()) {
         return authoring_unavailable();
     }
     std::vector<domain::SermonSlide> slides;

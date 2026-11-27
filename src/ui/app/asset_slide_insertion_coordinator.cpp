@@ -2,7 +2,6 @@
 
 #include "content_persistence_coordinator.hpp"
 #include "shekinah/application/slide_insertion.hpp"
-#include "shekinah/storage/asset_repository.hpp"
 #include "shekinah/storage/project_session.hpp"
 #include "shekinah/storage/sermon_repository.hpp"
 #include "shekinah/storage/song_repository.hpp"
@@ -17,10 +16,10 @@ AssetSlideInsertionCoordinator::AssetSlideInsertionCoordinator(
 
 std::optional<int> AssetSlideInsertionCoordinator::insert(
     std::size_t index, const domain::ContentRef& content, const domain::AssetId& asset) const {
-    if (session_.assets() == nullptr) {
+    if (!session_.is_open()) {
         return std::nullopt;
     }
-    const auto asset_record = session_.assets()->load_asset(asset);
+    const auto asset_record = session_.load_asset(asset);
     if (!asset_record) {
         return std::nullopt;
     }
