@@ -73,7 +73,7 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
         session_, *asset_catalog_coordinator_);
     service_order_coordinator_ = std::make_unique<ServiceOrderCoordinator>(session_);
     project_lifecycle_coordinator_ = std::make_unique<ProjectLifecycleCoordinator>(
-        session_, presentation_, *service_order_coordinator_);
+        session_, presentation_, *service_order_coordinator_, *content_id_allocator_);
     service_order_view_coordinator_ =
         std::make_unique<ServiceOrderViewCoordinator>(session_, presentation_);
     service_order_refresh_coordinator_ = std::make_unique<ServiceOrderRefreshCoordinator>(

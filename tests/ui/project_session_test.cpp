@@ -33,6 +33,9 @@
 #include "shekinah/ui/support/content_drag.hpp"
 #include "shekinah/storage/content_repository.hpp"
 #include "shekinah/storage/project_store.hpp"
+#include "content_id_allocator.hpp"
+#include "project_lifecycle_coordinator.hpp"
+#include "service_order_coordinator.hpp"
 
 namespace {
 
@@ -207,4 +210,19 @@ TEST_CASE("Inspector edits a live Song cue through the operator context menu") {
         QStringLiteral("cue-%1").arg(QString::fromStdString(song->slides[0].id.value)));
     REQUIRE(cue != nullptr);
     REQUIRE(cue->property("cue-summary").toString().contains(QStringLiteral("Changed live")));
+}
+
+TEST_CASE("project lifecycle resets generated content ids after a successful open") {
+    auto project = TestProject::create();
+    shekinah::storage::ProjectSession session;
+    shekinah::application::PresentationService presentation;
+    shekinah::ui::ServiceOrderCoordinator service_orders{session};
+    shekinah::ui::ContentIdAllocator content_ids{session};
+
+    REQUIRE(content_ids.allocate_song_id().value == "song-1");
+    shekinah::ui::ProjectLifecycleCoordinator lifecycle{
+        session, presentation, service_orders, content_ids};
+
+    REQUIRE(lifecycle.open(project.root() / "Sunday"));
+    REQUIRE(content_ids.allocate_song_id().value == "song-1");
 }
