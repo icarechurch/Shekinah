@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest implementation commit: `4d3faea refactor: narrow operator project dependencies`
+- Latest implementation commit: `8d95590 refactor: isolate audience output lifecycle`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -248,6 +248,11 @@ Since the previous handoff, the media and window seams were tightened further:
   composition no longer depends on the entire `ProjectFeatureServices` root;
   command dispatch, cue refresh, output behavior, and UI semantics remain
   unchanged.
+- `8d95590` isolates lazy Audience Output creation, icon setup, live-output
+  binding, program presentation, show/hide behavior, and post-creation live
+  media refresh behind `AudienceOutputCoordinator`. The public
+  `ShekinahWindow::audience_output()` compatibility boundary and all output
+  status interactions remain unchanged.
 
 ## Verification state
 
@@ -383,6 +388,10 @@ Since the previous handoff, the media and window seams were tightened further:
   completes in 58.69 seconds. The debug hotspot report remains clear, and
   `OperatorFeatureServices` has no remaining dependency on
   `ProjectFeatureServices`.
+- After isolating Audience Output lifecycle, the complete UI gate passes
+  129/129 in both debug and release configurations; the final release run
+  completes in 58.78 seconds. The debug hotspot report remains clear, and the
+  main window no longer owns the raw Audience Output lifetime directly.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
