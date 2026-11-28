@@ -11,6 +11,24 @@ Install MSYS2, then run from PowerShell:
 
 The repository presets use `C:/msys64/ucrt64/bin/g++.exe` and `C:/msys64/ucrt64` as the Qt/package prefix.
 
+## First-release Windows installer
+
+The repository includes a reproducible NSIS packaging script for the first release. It packages the release executable with the Qt, Qt Multimedia/FFmpeg, SQLite, and UCRT runtime closure used by the current MSYS2 UCRT64 build:
+
+```powershell
+.\tools\installer\build-installer.ps1
+```
+
+The default tool locations are `C:\msys64\ucrt64\bin\windeployqt.exe` and `C:\msys64\ucrt64\bin\makensis.exe`. Override them when the toolchain is installed elsewhere:
+
+```powershell
+.\tools\installer\build-installer.ps1 `
+  -QtBin "D:\msys64\ucrt64\bin" `
+  -NsisPath "D:\msys64\ucrt64\bin\makensis.exe"
+```
+
+The generated per-user installer is written to `out/installer/Shekinah-0.1.0-Setup.exe`. It installs under `%LOCALAPPDATA%\Programs\Shekinah`, creates a Start Menu shortcut, registers an uninstall entry for the current user, and does not require elevation.
+
 ## Build and test
 
 ```powershell

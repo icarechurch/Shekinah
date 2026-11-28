@@ -16,6 +16,7 @@ Shekinah is being built to keep worship presentation practical on modest Windows
 - [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Installation](#installation)
+  - [First-release installer](#first-release-installer)
   - [Environment Variables](#environment-variables)
 - [Usage](#usage)
 - [Project Structure](#project-structure)
@@ -93,6 +94,16 @@ cmake --build --preset windows-ucrt64-debug
 ```
 
 The debug executable is created at `build/windows-ucrt64-debug/shekinah_app.exe`.
+
+### First-release installer
+
+For a self-contained Windows release installer, install NSIS (`makensis.exe`) alongside the MSYS2 UCRT64 toolchain and run:
+
+```powershell
+.\tools\installer\build-installer.ps1
+```
+
+The script builds the release application, deploys the Qt, Multimedia/FFmpeg, SQLite, and UCRT runtime dependencies, and creates `out/installer/Shekinah-0.1.0-Setup.exe`. The installer is per-user and does not require administrator privileges.
 
 ### Environment Variables
 
