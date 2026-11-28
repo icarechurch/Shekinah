@@ -55,6 +55,7 @@ class SlideInspectionCoordinator;
 class ServiceOrderCoordinator;
 class ServiceOrderRefreshCoordinator;
 class ServiceOrderViewCoordinator;
+class OperatorPageProjectionCoordinator;
 class ProjectLifecycleCoordinator;
 class WindowResourceCoordinator;
 
@@ -104,6 +105,7 @@ private:
     std::unique_ptr<PresentationControlCoordinator> presentation_control_coordinator_;
     std::unique_ptr<main_window_internal::LiveMediaCoordinator> live_media_coordinator_;
     std::unique_ptr<main_window_internal::LiveOutputCoordinator> live_output_coordinator_;
+    std::unique_ptr<OperatorPageProjectionCoordinator> operator_page_projection_coordinator_;
     std::unique_ptr<LibraryCatalogCoordinator> library_catalog_coordinator_;
     std::unique_ptr<ProjectLifecycleCoordinator> project_lifecycle_coordinator_;
     std::unique_ptr<ServiceOrderCoordinator> service_order_coordinator_;

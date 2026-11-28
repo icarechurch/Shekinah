@@ -1,9 +1,7 @@
 #include "shekinah/ui/main_window.hpp"
 
 #include "shekinah/media/audience_output.hpp"
-#include "shekinah/ui/cue_grid_widget.hpp"
-#include "shekinah/ui/operator_page.hpp"
-#include "shekinah/ui/program_status_widget.hpp"
+#include "operator_page_projection_coordinator.hpp"
 #include "program_status_coordinator.hpp"
 
 #include <utility>
@@ -12,11 +10,10 @@ namespace shekinah::ui {
 
 void ShekinahWindow::update_program_status() {
     auto projection = program_status_coordinator_->project();
-    operator_page_->set_service_order_live_content(std::move(projection.live_content));
-    operator_page_->cue_grid()->set_live_cue(std::move(projection.selected_live_cue));
-    operator_page_->program_status()->set_program(projection.program);
+    const auto program = projection.program;
+    operator_page_projection_coordinator_->apply_program_status(std::move(projection));
     if (audience_output_) {
-        audience_output_->present(projection.program);
+        audience_output_->present(program);
     }
     present_live_media();
 }

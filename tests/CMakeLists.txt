@@ -51,6 +51,7 @@ add_executable(shekinah_ui_tests
     ui/library_search_test.cpp
     ui/main_window_test.cpp
     ui/operator_page_test.cpp
+    ui/operator_page_projection_test.cpp
     ui/program_status_widget_test.cpp
     ui/project_session_test.cpp
     ui/project_session_order_test.cpp

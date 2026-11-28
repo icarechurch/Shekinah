@@ -15,6 +15,7 @@
 #include "library_catalog_coordinator.hpp"
 #include "main_window_live_media.hpp"
 #include "live_output_coordinator.hpp"
+#include "operator_page_projection_coordinator.hpp"
 #include "presentation_control_coordinator.hpp"
 #include "program_status_coordinator.hpp"
 #include "project_lifecycle_coordinator.hpp"
@@ -89,6 +90,8 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
     operator_page_ = new OperatorPage{this};
     live_output_coordinator_ =
         std::make_unique<main_window_internal::LiveOutputCoordinator>(*operator_page_);
+    operator_page_projection_coordinator_ =
+        std::make_unique<OperatorPageProjectionCoordinator>(*operator_page_);
     setCentralWidget(operator_page_);
     configure_operator();
     library_dock_ = new LibraryDockWidget{this};
