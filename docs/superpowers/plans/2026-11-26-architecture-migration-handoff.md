@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest implementation commit: `dd4cdf3 refactor: group project operations services`
+- Latest implementation commit: `4d3faea refactor: narrow operator project dependencies`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -243,6 +243,11 @@ Since the previous handoff, the media and window seams were tightened further:
   now exposes session, assets, content, and operations capabilities; the
   project handlers and operator composition keep their existing command and
   refresh behavior.
+- `4d3faea` narrows `OperatorFeatureServices` to the `ProjectSession` and
+  `ServiceOrderCoordinator` capabilities it actually consumes. The operator
+  composition no longer depends on the entire `ProjectFeatureServices` root;
+  command dispatch, cue refresh, output behavior, and UI semantics remain
+  unchanged.
 
 ## Verification state
 
@@ -373,6 +378,11 @@ Since the previous handoff, the media and window seams were tightened further:
   completes in 57.89 seconds. The debug hotspot report remains clear, and the
   raw scan finds no remaining root-level library, lifecycle, or service-order
   accessors on `ProjectFeatureServices`.
+- After narrowing operator project dependencies, the complete UI gate passes
+  129/129 in both debug and release configurations; the final release run
+  completes in 58.69 seconds. The debug hotspot report remains clear, and
+  `OperatorFeatureServices` has no remaining dependency on
+  `ProjectFeatureServices`.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
