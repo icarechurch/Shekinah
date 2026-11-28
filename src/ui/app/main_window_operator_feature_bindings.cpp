@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "project_feature_services.hpp"
 #include "service_order_coordinator.hpp"
 #include "shekinah/ui/operator_page.hpp"
 
@@ -34,13 +35,13 @@ void ShekinahWindow::configure_operator_feature_handlers() {
             apply_asset_to_song(std::move(content), std::move(asset));
         });
     operator_page_->set_service_order_content_drop_handler([this](domain::ContentRef content) {
-        const auto appended = service_order_coordinator_->append(std::move(content));
+        const auto appended = project_services_->service_order().append(std::move(content));
         if (appended) {
             refresh_service_order();
         }
     });
     operator_page_->set_service_order_remove_handler([this](domain::ServiceOrderItemId item) {
-        if (service_order_coordinator_->remove(item)) {
+        if (project_services_->service_order().remove(item)) {
             refresh_service_order();
         }
     });

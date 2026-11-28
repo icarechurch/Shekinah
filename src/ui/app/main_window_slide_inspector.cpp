@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "project_feature_services.hpp"
 #include "slide_inspection_coordinator.hpp"
 #include "shekinah/ui/operator_page.hpp"
 
@@ -10,7 +11,7 @@ void ShekinahWindow::show_inspector(const domain::CueId& cue) {
     if (!selected.has_value()) {
         return;
     }
-    const auto inspection = slide_inspection_coordinator_->inspect(selected->content, cue);
+    const auto inspection = project_services_->slide_inspection().inspect(selected->content, cue);
     if (!inspection.has_value()) {
         return;
     }
@@ -29,7 +30,7 @@ void ShekinahWindow::save_inspected_slide(domain::CueId cue,
     if (!selected.has_value() || selected->content.kind != domain::ContentKind::song) {
         return;
     }
-    if (!slide_inspection_coordinator_->save_song_slide(
+    if (!project_services_->slide_inspection().save_song_slide(
             selected->content, cue, std::move(section), std::move(lines), fit)) {
         return;
     }

@@ -1,5 +1,7 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "project_feature_services.hpp"
+#include "shekinah/storage/project_session.hpp"
 #include "shekinah/application/song_authoring.hpp"
 #include "content_id_allocator.hpp"
 #include "song_import_coordinator.hpp"
@@ -12,7 +14,7 @@
 namespace shekinah::ui {
 
 void ShekinahWindow::import_song_text() {
-    if (!session_.is_open()) {
+    if (!project_services_->session().is_open()) {
         return;
     }
     const auto path = QFileDialog::getOpenFileName(
@@ -20,8 +22,8 @@ void ShekinahWindow::import_song_text() {
     if (path.isEmpty()) {
         return;
     }
-    const auto prepared = song_import_coordinator_->prepare_file(
-        content_id_allocator_->allocate_song_id(), path.toStdString());
+    const auto prepared = project_services_->song_import().prepare_file(
+        project_services_->content_ids().allocate_song_id(), path.toStdString());
     if (!prepared) {
         return;
     }
@@ -34,10 +36,10 @@ void ShekinahWindow::import_song_text() {
     editor->set_reflow_document(application::reflow_document_for_song(imported));
     QObject::connect(editor, &QDialog::accepted, this, [this, editor] {
         const auto draft = editor->draft_song();
-        if (!draft || !session_.is_open()) {
+        if (!draft || !project_services_->session().is_open()) {
             return;
         }
-        const auto saved = song_import_coordinator_->save_imported(*draft);
+        const auto saved = project_services_->song_import().save_imported(*draft);
         if (saved) {
             library_dock_->add_song(*saved);
         }

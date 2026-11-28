@@ -1,5 +1,7 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "project_feature_services.hpp"
+#include "shekinah/storage/project_session.hpp"
 #include "shekinah/application/song_authoring.hpp"
 #include "content_id_allocator.hpp"
 #include "content_persistence_coordinator.hpp"
@@ -9,21 +11,21 @@
 namespace shekinah::ui {
 
 void ShekinahWindow::create_song() {
-    if (!session_.is_open()) {
+    if (!project_services_->session().is_open()) {
         return;
     }
     auto* editor = new ReflowEditorDialog{this};
     editor->setAttribute(Qt::WA_DeleteOnClose);
-    editor->load_song(content_id_allocator_->allocate_song_id());
+    editor->load_song(project_services_->content_ids().allocate_song_id());
     editor->set_title(QStringLiteral("Untitled Song"));
     QObject::connect(editor, &QDialog::accepted, this, [this, editor] {
         const auto draft = editor->draft_song();
-        if (!draft || !session_.is_open()) {
+        if (!draft || !project_services_->session().is_open()) {
             return;
         }
         auto song = *draft;
         application::normalize_song_cue_ids(song);
-        const auto saved = content_persistence_coordinator_->save_song(song);
+        const auto saved = project_services_->content_persistence().save_song(song);
         if (saved) {
             library_dock_->add_song(*saved);
         }

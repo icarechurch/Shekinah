@@ -32,6 +32,7 @@
 #include "shekinah/ui/support/asset_drag.hpp"
 #include "shekinah/ui/support/content_drag.hpp"
 #include "shekinah/storage/content_repository.hpp"
+#include "shekinah/storage/project_session.hpp"
 #include "shekinah/storage/project_store.hpp"
 #include "shekinah/storage/song_repository.hpp"
 #include "service_order_coordinator.hpp"

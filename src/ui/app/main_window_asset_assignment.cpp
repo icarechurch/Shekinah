@@ -1,11 +1,12 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "project_feature_services.hpp"
 #include "song_asset_coordinator.hpp"
 
 namespace shekinah::ui {
 
 void ShekinahWindow::apply_asset_to_song(domain::ContentRef content, domain::AssetId asset) {
-    if (!song_asset_coordinator_->assign_default(content, asset)) {
+    if (!project_services_->song_asset().assign_default(content, asset)) {
         return;
     }
     refresh_cues();
@@ -17,7 +18,7 @@ void ShekinahWindow::apply_asset_to_slide(domain::CueId cue, domain::AssetId ass
     if (!selected.has_value() || selected->content.kind != domain::ContentKind::song) {
         return;
     }
-    if (!song_asset_coordinator_->assign_from_slide(selected->content, cue, asset)) {
+    if (!project_services_->song_asset().assign_from_slide(selected->content, cue, asset)) {
         return;
     }
     refresh_cues();

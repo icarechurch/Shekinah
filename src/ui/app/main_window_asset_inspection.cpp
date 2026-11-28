@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "project_feature_services.hpp"
 #include "asset_catalog_coordinator.hpp"
 
 namespace shekinah::ui {
@@ -13,7 +14,7 @@ QString ShekinahWindow::asset_name_for_cue(const domain::CueId& cue) const {
     if (!background || !background->has_value()) {
         return {};
     }
-    const auto filename = asset_catalog_coordinator_->filename(background->value().asset);
+    const auto filename = project_services_->asset_catalog().filename(background->value().asset);
     if (!filename.has_value()) {
         return {};
     }

@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "project_feature_services.hpp"
 #include "song_authoring_coordinator.hpp"
 #include "shekinah/ui/library_dock_widget.hpp"
 #include "shekinah/ui/reflow_editor_dialog.hpp"
@@ -7,7 +8,7 @@
 namespace shekinah::ui {
 
 void ShekinahWindow::edit_song(const domain::SongId& id) {
-    const auto edit_state = song_authoring_coordinator_->load_for_edit(id);
+    const auto edit_state = project_services_->song_authoring().load_for_edit(id);
     if (!edit_state.has_value()) {
         return;
     }
@@ -22,7 +23,7 @@ void ShekinahWindow::edit_song(const domain::SongId& id) {
         if (!draft) {
             return;
         }
-        const auto saved = song_authoring_coordinator_->save_edited_song(*draft, existing);
+        const auto saved = project_services_->song_authoring().save_edited_song(*draft, existing);
         if (saved) {
             refresh_library();
             refresh_cues();

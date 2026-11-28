@@ -13,7 +13,6 @@
 #include "shekinah/application/presentation_service.hpp"
 #include "shekinah/domain/model.hpp"
 #include "shekinah/domain/result.hpp"
-#include "shekinah/storage/project_session.hpp"
 #include "shekinah/ui/support/theme.hpp"
 
 namespace shekinah::media {
@@ -56,6 +55,7 @@ class ServiceOrderCoordinator;
 class ServiceOrderRefreshCoordinator;
 class ServiceOrderViewCoordinator;
 class OperatorPageProjectionCoordinator;
+class ProjectFeatureServices;
 class ProjectLifecycleCoordinator;
 class WindowResourceCoordinator;
 
@@ -73,8 +73,8 @@ public:
     void sample_memory_usage(std::size_t working_set_bytes);
     [[nodiscard]] std::size_t last_working_set_bytes() const noexcept;
     [[nodiscard]] bool live_media_admitted() const noexcept;
-    [[nodiscard]] bool project_open() const noexcept { return session_.is_open(); }
-    [[nodiscard]] const std::filesystem::path& project_root() const noexcept { return session_.root(); }
+    [[nodiscard]] bool project_open() const noexcept;
+    [[nodiscard]] const std::filesystem::path& project_root() const noexcept;
 
     [[nodiscard]] OperatorPage* operator_page() const noexcept { return operator_page_; }
     [[nodiscard]] LibraryDockWidget* library_dock() const noexcept { return library_dock_; }
@@ -84,21 +84,10 @@ public:
 private:
     OperatorPage* operator_page_{nullptr};
     LibraryDockWidget* library_dock_{nullptr};
-    storage::ProjectSession session_;
+    application::PresentationService presentation_;
+    std::unique_ptr<ProjectFeatureServices> project_services_;
     std::unique_ptr<media::AudienceOutput> audience_output_;
     std::unique_ptr<WindowResourceCoordinator> resource_coordinator_;
-    std::unique_ptr<AssetImportCoordinator> asset_import_coordinator_;
-    std::unique_ptr<AssetCatalogCoordinator> asset_catalog_coordinator_;
-    std::unique_ptr<SermonImportCoordinator> sermon_import_coordinator_;
-    std::unique_ptr<SermonAuthoringCoordinator> sermon_authoring_coordinator_;
-    std::unique_ptr<SongAuthoringCoordinator> song_authoring_coordinator_;
-    std::unique_ptr<SongImportCoordinator> song_import_coordinator_;
-    std::unique_ptr<ContentPersistenceCoordinator> content_persistence_coordinator_;
-    std::unique_ptr<ContentIdAllocator> content_id_allocator_;
-    std::unique_ptr<AssetSlideInsertionCoordinator> asset_slide_insertion_coordinator_;
-    std::unique_ptr<SongAssetCoordinator> song_asset_coordinator_;
-    std::unique_ptr<SlideMutationCoordinator> slide_mutation_coordinator_;
-    std::unique_ptr<SlideInspectionCoordinator> slide_inspection_coordinator_;
     std::unique_ptr<CuePresentationCoordinator> cue_presentation_coordinator_;
     std::unique_ptr<CueRefreshCoordinator> cue_refresh_coordinator_;
     std::unique_ptr<ProgramStatusCoordinator> program_status_coordinator_;
@@ -106,15 +95,10 @@ private:
     std::unique_ptr<main_window_internal::LiveMediaCoordinator> live_media_coordinator_;
     std::unique_ptr<main_window_internal::LiveOutputCoordinator> live_output_coordinator_;
     std::unique_ptr<OperatorPageProjectionCoordinator> operator_page_projection_coordinator_;
-    std::unique_ptr<LibraryCatalogCoordinator> library_catalog_coordinator_;
-    std::unique_ptr<ProjectLifecycleCoordinator> project_lifecycle_coordinator_;
-    std::unique_ptr<ServiceOrderCoordinator> service_order_coordinator_;
     std::unique_ptr<ServiceOrderRefreshCoordinator> service_order_refresh_coordinator_;
     std::unique_ptr<ServiceOrderViewCoordinator> service_order_view_coordinator_;
     QTimer* resource_timer_{nullptr};
     QActionGroup* theme_actions_{nullptr};
-    application::PresentationService presentation_;
-
     void apply_theme();
     void sync_theme_actions();
     void configure_window_actions();

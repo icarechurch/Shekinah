@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "project_feature_services.hpp"
 #include "slide_mutation_coordinator.hpp"
 
 namespace shekinah::ui {
@@ -9,7 +10,7 @@ void ShekinahWindow::duplicate_slide(const domain::CueId& cue) {
     if (!selected.has_value()) {
         return;
     }
-    if (!slide_mutation_coordinator_->duplicate(selected->content, cue)) {
+    if (!project_services_->slide_mutation().duplicate(selected->content, cue)) {
         return;
     }
     refresh_cues();

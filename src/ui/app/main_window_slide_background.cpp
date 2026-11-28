@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "project_feature_services.hpp"
 #include "song_asset_coordinator.hpp"
 #include "shekinah/ui/operator_page.hpp"
 
@@ -7,7 +8,7 @@ namespace shekinah::ui {
 
 domain::Status ShekinahWindow::set_slide_background(
     const domain::CueId& cue, const domain::AssetId& asset) {
-    const auto status = song_asset_coordinator_->set_slide_background(
+    const auto status = project_services_->song_asset().set_slide_background(
         presentation_.selected_item(), cue, asset);
     if (!status) {
         return status;
