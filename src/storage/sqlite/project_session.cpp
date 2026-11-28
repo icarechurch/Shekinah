@@ -32,7 +32,7 @@ domain::Status ProjectSession::open(const std::filesystem::path& root) {
     service_orders_ = std::make_unique<SqliteServiceOrderRepository>(*store_);
     content_archive_ = std::make_unique<SqliteContentArchiveRepository>(*store_);
     asset_importer_ = std::make_unique<AssetImporter>(*store_);
-    sermon_importer_ = std::make_unique<SermonDeckImporter>(*store_, *sermons());
+    sermon_importer_ = std::make_unique<SermonDeckImporter>(*store_, *sermons_);
     root_ = store_->root();
     return domain::success();
 }
@@ -203,46 +203,6 @@ void ProjectSession::close() noexcept {
     songs_.reset();
     store_.reset();
     root_.clear();
-}
-
-SongRepository* ProjectSession::songs() noexcept {
-    return songs_.get();
-}
-
-const SongRepository* ProjectSession::songs() const noexcept {
-    return songs_.get();
-}
-
-SermonRepository* ProjectSession::sermons() noexcept {
-    return sermons_.get();
-}
-
-const SermonRepository* ProjectSession::sermons() const noexcept {
-    return sermons_.get();
-}
-
-AssetRepository* ProjectSession::assets() noexcept {
-    return assets_.get();
-}
-
-const AssetRepository* ProjectSession::assets() const noexcept {
-    return assets_.get();
-}
-
-ServiceOrderRepository* ProjectSession::service_orders() noexcept {
-    return service_orders_.get();
-}
-
-const ServiceOrderRepository* ProjectSession::service_orders() const noexcept {
-    return service_orders_.get();
-}
-
-ContentArchiveRepository* ProjectSession::content_archive() noexcept {
-    return content_archive_.get();
-}
-
-const ContentArchiveRepository* ProjectSession::content_archive() const noexcept {
-    return content_archive_.get();
 }
 
 }  // namespace shekinah::storage

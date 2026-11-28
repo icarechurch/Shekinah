@@ -217,7 +217,7 @@ TEST_CASE("service-order refresh prepares a reusable-content projection") {
 
     const shekinah::domain::Song song{
         shekinah::domain::SongId{"song-a"}, "Goodness", std::nullopt, {}};
-    REQUIRE(session.songs()->save_song(song));
+    REQUIRE(session.save_song(song));
 
     shekinah::application::PresentationService presentation;
     shekinah::ui::ServiceOrderCoordinator service_orders{session};
@@ -248,7 +248,7 @@ TEST_CASE("cue refresh projection preserves empty-selection title semantics") {
         std::nullopt,
         {shekinah::domain::Slide{
             shekinah::domain::CueId{"cue-a"}, "Verse", {"You are good"}, std::nullopt}}};
-    REQUIRE(session.songs()->save_song(song));
+    REQUIRE(session.save_song(song));
 
     shekinah::ui::CuePresentationCoordinator cue_presentation{session};
     shekinah::ui::CueRefreshCoordinator refresh_coordinator{cue_presentation};

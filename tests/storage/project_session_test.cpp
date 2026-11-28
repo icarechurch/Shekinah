@@ -2,7 +2,6 @@
 
 #include "test_project.hpp"
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 #include <fstream>
 
@@ -16,11 +15,6 @@ TEST_CASE("project session opens a project and exposes typed feature boundaries"
     REQUIRE(session.open(project.root() / "Sunday"));
     REQUIRE(session.is_open());
     REQUIRE(session.root() == project.root() / "Sunday");
-    REQUIRE(session.songs() != nullptr);
-    REQUIRE(session.sermons() != nullptr);
-    REQUIRE(session.assets() != nullptr);
-    REQUIRE(session.service_orders() != nullptr);
-    REQUIRE(session.content_archive() != nullptr);
 
     const auto source = project.root() / "background.png";
     std::ofstream{source, std::ios::binary} << "image-bytes";
@@ -66,11 +60,10 @@ TEST_CASE("project session close releases the project boundary") {
 
     REQUIRE_FALSE(session.is_open());
     REQUIRE(session.root().empty());
-    REQUIRE(session.songs() == nullptr);
-    REQUIRE(session.sermons() == nullptr);
-    REQUIRE(session.assets() == nullptr);
-    REQUIRE(session.service_orders() == nullptr);
-    REQUIRE(session.content_archive() == nullptr);
+    REQUIRE_FALSE(session.load_song(shekinah::domain::SongId{"closed-song"}));
+    REQUIRE_FALSE(session.load_sermon(shekinah::domain::SermonId{"closed-sermon"}));
+    REQUIRE_FALSE(session.list_assets());
+    REQUIRE_FALSE(session.load_service_order(shekinah::domain::ServiceOrderId{"closed-order"}));
 }
 
 TEST_CASE("failed project open leaves the session closed") {
@@ -84,9 +77,7 @@ TEST_CASE("failed project open leaves the session closed") {
     REQUIRE_FALSE(session.open(invalid_root));
     REQUIRE_FALSE(session.is_open());
     REQUIRE(session.root().empty());
-    REQUIRE(session.songs() == nullptr);
-    REQUIRE(session.sermons() == nullptr);
-    REQUIRE(session.assets() == nullptr);
-    REQUIRE(session.service_orders() == nullptr);
-    REQUIRE(session.content_archive() == nullptr);
+    REQUIRE_FALSE(session.list_songs());
+    REQUIRE_FALSE(session.list_sermons());
+    REQUIRE_FALSE(session.list_assets());
 }
