@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `7d3ca7d refactor: route UI content operations through session`
+- Latest local commit: `e5904cb refactor: remove session repository accessors`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -202,6 +202,13 @@ Since the previous handoff, the media and window seams were tightened further:
   coordinators and Song authoring/import flows now use those operations instead
   of `session_.songs()` or `session_.sermons()`; the production `src/ui/app`
   layer has no remaining direct Song/Sermon repository access.
+- `a89defe` extends the typed session boundary to service-order creation,
+  append, removal, movement, and loading, and migrates
+  `ServiceOrderCoordinator` off the raw service-order repository pointer.
+- `e5904cb` removes the public raw repository accessors from `ProjectSession`
+  entirely. Characterization tests now exercise typed session operations and
+  open-session error policy; the repository adapters remain private composition
+  details.
 
 ## Verification state
 
@@ -293,6 +300,10 @@ Since the previous handoff, the media and window seams were tightened further:
   scan is clear for production `src/ui/app`; the first bounded parallel debug
   link reproduced the known recovered-Ninja archive race, so the debug target
   was clean-rebuilt serially before the green gates.
+- After service-order migration and removal of the session repository
+  accessors, the focused storage gate passes 22/22 and the focused UI gate
+  passes 128/128 in both debug and release. The raw repository-accessor scan is
+  clear across `src` and `tests`; no UI/UX behavior or test count changed.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
