@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest implementation commit: `e88d794 refactor: narrow content persistence boundary`
+- Latest implementation commit: `dd4cdf3 refactor: group project operations services`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -238,6 +238,11 @@ Since the previous handoff, the media and window seams were tightened further:
   `ContentFeatureServices::save_song(...)` instead of receiving a persistence
   coordinator accessor. Persistence remains an internal composition detail,
   while Song creation keeps its existing save and Library-refresh behavior.
+- `dd4cdf3` groups library catalog refresh, service-order operations, and
+  project lifecycle behind `ProjectOperationsServices`. `ProjectFeatureServices`
+  now exposes session, assets, content, and operations capabilities; the
+  project handlers and operator composition keep their existing command and
+  refresh behavior.
 
 ## Verification state
 
@@ -363,6 +368,11 @@ Since the previous handoff, the media and window seams were tightened further:
   both debug and release configurations; the final release run completes in
   59.53 seconds. The debug hotspot report remains clear, and the raw UI scan
   shows no persistence accessor exposed by `ContentFeatureServices`.
+- After project-operations composition extraction, the complete UI gate passes
+  129/129 in both debug and release configurations; the final release run
+  completes in 57.89 seconds. The debug hotspot report remains clear, and the
+  raw scan finds no remaining root-level library, lifecycle, or service-order
+  accessors on `ProjectFeatureServices`.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
