@@ -1,5 +1,6 @@
 #pragma once
 
+#include "shekinah/application/song_reflow.hpp"
 #include "shekinah/domain/model.hpp"
 #include "shekinah/domain/result.hpp"
 
@@ -41,8 +42,14 @@ public:
     domain::Result<std::vector<domain::AssetRecord>> list_assets() const;
     domain::Result<domain::AssetRecord> load_asset(const domain::AssetId& id) const;
     domain::Result<std::filesystem::path> resolve_asset_path(const domain::AssetId& id) const;
+    domain::Result<domain::Song> save_song(const domain::Song& song);
     domain::Result<domain::Song> load_song(const domain::SongId& id) const;
+    domain::Result<application::SongReflowDocument> load_song_reflow(
+        const domain::SongId& id) const;
+    domain::Result<std::vector<domain::Song>> list_songs() const;
+    domain::Result<domain::SermonDeck> save_sermon(const domain::SermonDeck& sermon);
     domain::Result<domain::SermonDeck> load_sermon(const domain::SermonId& id) const;
+    domain::Result<std::vector<domain::SermonDeck>> list_sermons() const;
 
     [[nodiscard]] bool is_open() const noexcept { return store_ != nullptr; }
     [[nodiscard]] const std::filesystem::path& root() const noexcept { return root_; }

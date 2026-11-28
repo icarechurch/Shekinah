@@ -2,8 +2,6 @@
 
 #include "asset_catalog_coordinator.hpp"
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/sermon_repository.hpp"
-#include "shekinah/storage/song_repository.hpp"
 #include "shekinah/ui/library_dock_widget.hpp"
 
 namespace shekinah::ui {
@@ -15,9 +13,7 @@ LibraryCatalogCoordinator::LibraryCatalogCoordinator(
 void LibraryCatalogCoordinator::refresh(LibraryDockWidget& library) {
     library.clear_contents();
 
-    auto* songs = session_.songs();
-    auto* sermons = session_.sermons();
-    if (!assets_.available() || songs == nullptr || sermons == nullptr) {
+    if (!session_.is_open() || !assets_.available()) {
         return;
     }
 
@@ -29,14 +25,14 @@ void LibraryCatalogCoordinator::refresh(LibraryDockWidget& library) {
         }
     }
 
-    const auto song_records = songs->list_songs();
+    const auto song_records = session_.list_songs();
     if (song_records) {
         for (const auto& song : *song_records) {
             library.add_song(song);
         }
     }
 
-    const auto sermon_records = sermons->list_decks();
+    const auto sermon_records = session_.list_sermons();
     if (sermon_records) {
         for (const auto& sermon : *sermon_records) {
             library.add_sermon(sermon);

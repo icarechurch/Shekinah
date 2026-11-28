@@ -2,8 +2,6 @@
 
 #include "content_persistence_coordinator.hpp"
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/sermon_repository.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 #include <algorithm>
 #include <string>
@@ -57,11 +55,11 @@ SlideMutationCoordinator::SlideMutationCoordinator(
 
 domain::Status SlideMutationCoordinator::erase(
     const domain::ContentRef& content, const domain::CueId& cue) const {
-    if (!session_.songs() || !session_.sermons()) {
+    if (!session_.is_open()) {
         return mutation_unavailable();
     }
     if (content.kind == domain::ContentKind::song) {
-        auto song = session_.songs()->load_song(std::get<domain::SongId>(content.id));
+        auto song = session_.load_song(std::get<domain::SongId>(content.id));
         if (!song) {
             return mutation_unavailable();
         }
@@ -69,7 +67,7 @@ domain::Status SlideMutationCoordinator::erase(
                                [&](const auto& value) { return persistence_.save_song(value); });
     }
 
-    auto sermon = session_.sermons()->load_deck(std::get<domain::SermonId>(content.id));
+    auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
     if (!sermon) {
         return mutation_unavailable();
     }
@@ -79,11 +77,11 @@ domain::Status SlideMutationCoordinator::erase(
 
 domain::Status SlideMutationCoordinator::duplicate(
     const domain::ContentRef& content, const domain::CueId& cue) const {
-    if (!session_.songs() || !session_.sermons()) {
+    if (!session_.is_open()) {
         return mutation_unavailable();
     }
     if (content.kind == domain::ContentKind::song) {
-        auto song = session_.songs()->load_song(std::get<domain::SongId>(content.id));
+        auto song = session_.load_song(std::get<domain::SongId>(content.id));
         if (!song) {
             return mutation_unavailable();
         }
@@ -91,7 +89,7 @@ domain::Status SlideMutationCoordinator::duplicate(
             *song, cue, [&](const auto& value) { return persistence_.save_song(value); });
     }
 
-    auto sermon = session_.sermons()->load_deck(std::get<domain::SermonId>(content.id));
+    auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
     if (!sermon) {
         return mutation_unavailable();
     }

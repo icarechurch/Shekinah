@@ -1,8 +1,6 @@
 #include "content_id_allocator.hpp"
 
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/sermon_repository.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 #include <string>
 
@@ -14,7 +12,7 @@ ContentIdAllocator::ContentIdAllocator(storage::ProjectSession& session) noexcep
 domain::SongId ContentIdAllocator::allocate_song_id() {
     for (;;) {
         const auto candidate = "song-" + std::to_string(next_content_id_++);
-        if (!session_.songs() || !session_.songs()->load_song(domain::SongId{candidate})) {
+        if (!session_.is_open() || !session_.load_song(domain::SongId{candidate})) {
             return domain::SongId{candidate};
         }
     }
@@ -23,8 +21,7 @@ domain::SongId ContentIdAllocator::allocate_song_id() {
 domain::SermonId ContentIdAllocator::allocate_sermon_id() {
     for (;;) {
         const auto candidate = "sermon-" + std::to_string(next_content_id_++);
-        if (!session_.sermons() ||
-            !session_.sermons()->load_deck(domain::SermonId{candidate})) {
+        if (!session_.is_open() || !session_.load_sermon(domain::SermonId{candidate})) {
             return domain::SermonId{candidate};
         }
     }

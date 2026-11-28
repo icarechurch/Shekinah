@@ -2,7 +2,6 @@
 
 #include "content_persistence_coordinator.hpp"
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 #include <cstddef>
 #include <string>
@@ -24,11 +23,11 @@ SongAuthoringCoordinator::SongAuthoringCoordinator(
 
 std::optional<SongEditState> SongAuthoringCoordinator::load_for_edit(
     const domain::SongId& id) const {
-    if (!session_.songs()) {
+    if (!session_.is_open()) {
         return std::nullopt;
     }
-    const auto existing = session_.songs()->load_song(id);
-    const auto reflow = session_.songs()->load_song_reflow(id);
+    const auto existing = session_.load_song(id);
+    const auto reflow = session_.load_song_reflow(id);
     if (!existing || !reflow) {
         return std::nullopt;
     }
@@ -37,7 +36,7 @@ std::optional<SongEditState> SongAuthoringCoordinator::load_for_edit(
 
 domain::Result<domain::Song> SongAuthoringCoordinator::save_edited_song(
     domain::Song draft, const domain::Song& existing) const {
-    if (!session_.songs()) {
+    if (!session_.is_open()) {
         return authoring_unavailable();
     }
     draft.default_background = existing.default_background;

@@ -2,8 +2,6 @@
 
 #include "content_persistence_coordinator.hpp"
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/sermon_repository.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 #include <algorithm>
 #include <utility>
@@ -25,11 +23,11 @@ SlideInspectionCoordinator::SlideInspectionCoordinator(
 
 std::optional<SlideInspection> SlideInspectionCoordinator::inspect(
     const domain::ContentRef& content, const domain::CueId& cue) const {
-    if (!session_.songs() || !session_.sermons()) {
+    if (!session_.is_open()) {
         return std::nullopt;
     }
     if (content.kind == domain::ContentKind::song) {
-        const auto song = session_.songs()->load_song(std::get<domain::SongId>(content.id));
+        const auto song = session_.load_song(std::get<domain::SongId>(content.id));
         if (!song) {
             return std::nullopt;
         }
@@ -46,7 +44,7 @@ std::optional<SlideInspection> SlideInspectionCoordinator::inspect(
                                                              : domain::FitMode::cover};
     }
 
-    const auto sermon = session_.sermons()->load_deck(std::get<domain::SermonId>(content.id));
+    const auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
     if (!sermon) {
         return std::nullopt;
     }
@@ -65,10 +63,10 @@ domain::Status SlideInspectionCoordinator::save_song_slide(
     std::string section,
     std::vector<std::string> lines,
     domain::FitMode fit) const {
-    if (!session_.songs() || content.kind != domain::ContentKind::song) {
+    if (!session_.is_open() || content.kind != domain::ContentKind::song) {
         return inspection_unavailable();
     }
-    auto song = session_.songs()->load_song(std::get<domain::SongId>(content.id));
+    auto song = session_.load_song(std::get<domain::SongId>(content.id));
     if (!song) {
         return inspection_unavailable();
     }

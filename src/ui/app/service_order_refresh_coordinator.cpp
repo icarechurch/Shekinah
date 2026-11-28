@@ -4,8 +4,6 @@
 #include "service_order_view_coordinator.hpp"
 #include "shekinah/application/presentation_service.hpp"
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/sermon_repository.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 namespace shekinah::ui {
 
@@ -22,7 +20,7 @@ ServiceOrderRefreshCoordinator::ServiceOrderRefreshCoordinator(
 ServiceOrderRefreshProjection ServiceOrderRefreshCoordinator::refresh() {
     presentation_.reset();
     ServiceOrderRefreshProjection projection;
-    if (session_.songs() == nullptr || session_.sermons() == nullptr) {
+    if (!session_.is_open()) {
         return projection;
     }
 

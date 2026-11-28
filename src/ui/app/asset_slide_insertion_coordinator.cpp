@@ -3,8 +3,6 @@
 #include "content_persistence_coordinator.hpp"
 #include "shekinah/application/slide_insertion.hpp"
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/sermon_repository.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 #include <variant>
 
@@ -25,10 +23,7 @@ std::optional<int> AssetSlideInsertionCoordinator::insert(
     }
 
     if (content.kind == domain::ContentKind::song) {
-        if (session_.songs() == nullptr) {
-            return std::nullopt;
-        }
-        auto song = session_.songs()->load_song(std::get<domain::SongId>(content.id));
+        auto song = session_.load_song(std::get<domain::SongId>(content.id));
         if (!song) {
             return std::nullopt;
         }
@@ -44,10 +39,7 @@ std::optional<int> AssetSlideInsertionCoordinator::insert(
         return static_cast<int>(saved->slides.size());
     }
 
-    if (session_.sermons() == nullptr) {
-        return std::nullopt;
-    }
-    auto sermon = session_.sermons()->load_deck(std::get<domain::SermonId>(content.id));
+    auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
     if (!sermon) {
         return std::nullopt;
     }

@@ -42,8 +42,10 @@ TEST_CASE("project session opens a project and exposes typed feature boundaries"
         {shekinah::domain::Slide{
             shekinah::domain::CueId{"session-cue"}, "Verse", {"Lyrics"}, std::nullopt}},
     };
-    REQUIRE(session.songs()->save_song(song));
+    REQUIRE(session.save_song(song));
     REQUIRE(session.load_song(song.id));
+    REQUIRE(session.list_songs());
+    REQUIRE(session.load_song_reflow(song.id));
 }
 
 TEST_CASE("project session close releases the project boundary") {

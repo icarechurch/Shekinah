@@ -4,7 +4,6 @@
 #include "shekinah/application/song_authoring.hpp"
 #include "shekinah/application/song_text_importer.hpp"
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 #include <fstream>
 #include <iterator>
@@ -27,7 +26,7 @@ SongImportCoordinator::SongImportCoordinator(
 
 domain::Result<domain::Song> SongImportCoordinator::prepare_file(
     domain::SongId id, const std::filesystem::path& source) const {
-    if (!session_.songs()) {
+    if (!session_.is_open()) {
         return project_not_open();
     }
     std::ifstream input(source, std::ios::binary);
@@ -41,7 +40,7 @@ domain::Result<domain::Song> SongImportCoordinator::prepare_file(
 
 domain::Result<domain::Song> SongImportCoordinator::prepare_text(
     domain::SongId id, std::string_view text) const {
-    if (!session_.songs()) {
+    if (!session_.is_open()) {
         return project_not_open();
     }
     const auto parsed = application::SongTextImporter::parse(text);
@@ -55,7 +54,7 @@ domain::Result<domain::Song> SongImportCoordinator::prepare_text(
 }
 
 domain::Result<domain::Song> SongImportCoordinator::save_imported(domain::Song song) const {
-    if (!session_.songs()) {
+    if (!session_.is_open()) {
         return project_not_open();
     }
     application::normalize_song_cue_ids(song);

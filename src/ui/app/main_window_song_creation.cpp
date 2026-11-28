@@ -9,7 +9,7 @@
 namespace shekinah::ui {
 
 void ShekinahWindow::create_song() {
-    if (!session_.songs()) {
+    if (!session_.is_open()) {
         return;
     }
     auto* editor = new ReflowEditorDialog{this};
@@ -18,7 +18,7 @@ void ShekinahWindow::create_song() {
     editor->set_title(QStringLiteral("Untitled Song"));
     QObject::connect(editor, &QDialog::accepted, this, [this, editor] {
         const auto draft = editor->draft_song();
-        if (!draft || !session_.songs()) {
+        if (!draft || !session_.is_open()) {
             return;
         }
         auto song = *draft;

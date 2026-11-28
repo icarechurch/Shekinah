@@ -3,7 +3,6 @@
 #include "content_persistence_coordinator.hpp"
 #include "shekinah/application/song_backgrounds.hpp"
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 #include <algorithm>
 #include <variant>
@@ -23,7 +22,7 @@ SongAssetCoordinator::SongAssetCoordinator(
 
 domain::Status SongAssetCoordinator::assign_default(
     const domain::ContentRef& content, const domain::AssetId& asset) const {
-    if (!session_.is_open() || !session_.songs() || !is_song(content)) {
+    if (!session_.is_open() || !is_song(content)) {
         return domain::Status::fail(
             {domain::ErrorCode::storage_failure, "Song background assignment is unavailable"});
     }
@@ -31,7 +30,7 @@ domain::Status SongAssetCoordinator::assign_default(
     if (!asset_record) {
         return domain::Status::fail(asset_record.error());
     }
-    auto song = session_.songs()->load_song(std::get<domain::SongId>(content.id));
+    auto song = session_.load_song(std::get<domain::SongId>(content.id));
     if (!song) {
         return domain::Status::fail(song.error());
     }
@@ -45,7 +44,7 @@ domain::Status SongAssetCoordinator::assign_from_slide(
     const domain::ContentRef& content,
     const domain::CueId& cue,
     const domain::AssetId& asset) const {
-    if (!session_.is_open() || !session_.songs() || !is_song(content)) {
+    if (!session_.is_open() || !is_song(content)) {
         return domain::Status::fail(
             {domain::ErrorCode::storage_failure, "Song background assignment is unavailable"});
     }
@@ -53,7 +52,7 @@ domain::Status SongAssetCoordinator::assign_from_slide(
     if (!asset_record) {
         return domain::Status::fail(asset_record.error());
     }
-    auto song = session_.songs()->load_song(std::get<domain::SongId>(content.id));
+    auto song = session_.load_song(std::get<domain::SongId>(content.id));
     if (!song) {
         return domain::Status::fail(song.error());
     }
@@ -68,11 +67,11 @@ domain::Status SongAssetCoordinator::assign_from_slide(
 
 domain::Status SongAssetCoordinator::remove(
     const domain::ContentRef& content, const domain::AssetId& asset) const {
-    if (!session_.songs() || !is_song(content)) {
+    if (!session_.is_open() || !is_song(content)) {
         return domain::Status::fail(
             {domain::ErrorCode::storage_failure, "Song asset removal is unavailable"});
     }
-    auto song = session_.songs()->load_song(std::get<domain::SongId>(content.id));
+    auto song = session_.load_song(std::get<domain::SongId>(content.id));
     if (!song) {
         return domain::Status::fail(song.error());
     }
@@ -85,7 +84,7 @@ domain::Status SongAssetCoordinator::set_slide_background(
     const std::optional<domain::ServiceOrderItem>& selected_item,
     const domain::CueId& cue,
     const domain::AssetId& asset) const {
-    if (!session_.is_open() || !session_.songs()) {
+    if (!session_.is_open()) {
         return domain::Status::fail(
             {domain::ErrorCode::storage_failure, "Open a project before setting a background"});
     }
@@ -97,7 +96,7 @@ domain::Status SongAssetCoordinator::set_slide_background(
     if (!asset_record) {
         return domain::Status::fail(asset_record.error());
     }
-    auto song = session_.songs()->load_song(
+    auto song = session_.load_song(
         std::get<domain::SongId>(selected_item->content.id));
     if (!song) {
         return domain::Status::fail(song.error());

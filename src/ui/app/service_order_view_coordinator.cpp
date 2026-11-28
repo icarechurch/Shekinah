@@ -3,8 +3,6 @@
 #include "shekinah/application/presentation_service.hpp"
 #include "shekinah/application/service_order_presenter.hpp"
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/sermon_repository.hpp"
-#include "shekinah/storage/song_repository.hpp"
 
 #include <QString>
 
@@ -19,9 +17,7 @@ std::vector<ServiceOrderView> ServiceOrderViewCoordinator::make_views(
     std::vector<ServiceOrderView> views;
     views.reserve(items.size());
 
-    const auto* songs = session_.songs();
-    const auto* sermons = session_.sermons();
-    if (songs == nullptr || sermons == nullptr) {
+    if (!session_.is_open()) {
         return views;
     }
 
@@ -29,7 +25,7 @@ std::vector<ServiceOrderView> ServiceOrderViewCoordinator::make_views(
         application::ServiceOrderItemPresentation presented;
         if (item.content.kind == domain::ContentKind::song) {
             const auto content_id = std::get<domain::SongId>(item.content.id);
-            const auto song = songs->load_song(content_id);
+            const auto song = session_.load_song(content_id);
             if (song) {
                 presentation_.register_song(*song);
                 presented = application::present_service_order_item(
@@ -40,7 +36,7 @@ std::vector<ServiceOrderView> ServiceOrderViewCoordinator::make_views(
             }
         } else {
             const auto content_id = std::get<domain::SermonId>(item.content.id);
-            const auto sermon = sermons->load_deck(content_id);
+            const auto sermon = session_.load_sermon(content_id);
             if (sermon) {
                 presentation_.register_sermon(*sermon);
                 presented = application::present_service_order_item(

@@ -84,12 +84,46 @@ domain::Result<std::filesystem::path> ProjectSession::resolve_asset_path(
     return assets_->resolve_asset_path(id);
 }
 
+domain::Result<domain::Song> ProjectSession::save_song(const domain::Song& song) {
+    if (songs_ == nullptr) {
+        return domain::Result<domain::Song>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before saving songs"});
+    }
+    return songs_->save_song(song);
+}
+
 domain::Result<domain::Song> ProjectSession::load_song(const domain::SongId& id) const {
     if (songs_ == nullptr) {
         return domain::Result<domain::Song>::fail(
             {domain::ErrorCode::storage_failure, "Open a project before loading songs"});
     }
     return songs_->load_song(id);
+}
+
+domain::Result<application::SongReflowDocument> ProjectSession::load_song_reflow(
+    const domain::SongId& id) const {
+    if (songs_ == nullptr) {
+        return domain::Result<application::SongReflowDocument>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before loading song text"});
+    }
+    return songs_->load_song_reflow(id);
+}
+
+domain::Result<std::vector<domain::Song>> ProjectSession::list_songs() const {
+    if (songs_ == nullptr) {
+        return domain::Result<std::vector<domain::Song>>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before listing songs"});
+    }
+    return songs_->list_songs();
+}
+
+domain::Result<domain::SermonDeck> ProjectSession::save_sermon(
+    const domain::SermonDeck& sermon) {
+    if (sermons_ == nullptr) {
+        return domain::Result<domain::SermonDeck>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before saving sermons"});
+    }
+    return sermons_->save_deck(sermon);
 }
 
 domain::Result<domain::SermonDeck> ProjectSession::load_sermon(
@@ -99,6 +133,14 @@ domain::Result<domain::SermonDeck> ProjectSession::load_sermon(
             {domain::ErrorCode::storage_failure, "Open a project before loading sermons"});
     }
     return sermons_->load_deck(id);
+}
+
+domain::Result<std::vector<domain::SermonDeck>> ProjectSession::list_sermons() const {
+    if (sermons_ == nullptr) {
+        return domain::Result<std::vector<domain::SermonDeck>>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before listing sermons"});
+    }
+    return sermons_->list_decks();
 }
 
 void ProjectSession::close() noexcept {

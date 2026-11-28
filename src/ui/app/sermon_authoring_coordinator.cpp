@@ -3,7 +3,6 @@
 #include "asset_import_coordinator.hpp"
 #include "content_persistence_coordinator.hpp"
 #include "shekinah/storage/project_session.hpp"
-#include "shekinah/storage/sermon_repository.hpp"
 
 #include <cstddef>
 #include <string>
@@ -27,10 +26,10 @@ SermonAuthoringCoordinator::SermonAuthoringCoordinator(
 
 std::optional<SermonEditState> SermonAuthoringCoordinator::load_for_edit(
     const domain::SermonId& id) const {
-    if (!session_.is_open() || !session_.sermons()) {
+    if (!session_.is_open()) {
         return std::nullopt;
     }
-    const auto existing = session_.sermons()->load_deck(id);
+    const auto existing = session_.load_sermon(id);
     if (!existing) {
         return std::nullopt;
     }
@@ -50,7 +49,7 @@ domain::Result<domain::SermonDeck> SermonAuthoringCoordinator::save_edited_deck(
     domain::SermonDeck existing,
     std::string title,
     std::vector<std::filesystem::path> files) const {
-    if (!session_.is_open() || !session_.sermons()) {
+    if (!session_.is_open()) {
         return authoring_unavailable();
     }
     std::vector<domain::SermonSlide> slides;
