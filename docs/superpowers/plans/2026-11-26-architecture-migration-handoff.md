@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `7aea279 refactor: isolate operator page projection application`
+- Latest implementation commit: `47056ed refactor: group project feature services`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -214,6 +214,11 @@ Since the previous handoff, the media and window seams were tightened further:
   command policy, Audience Output synchronization, and refresh sequencing;
   the adapter owns only the existing Operator-page widget mutations. The
   projection boundary has a focused UI characterization test.
+- `47056ed` groups project-scoped session and feature coordinators behind
+  `ProjectFeatureServices`. `ShekinahWindow` now owns one project composition
+  handle instead of individually owning every project use case; feature files
+  consume the same coordinator APIs through that boundary. Construction order,
+  project-session semantics, and all existing UI interactions remain unchanged.
 
 ## Verification state
 
@@ -315,6 +320,11 @@ Since the previous handoff, the media and window seams were tightened further:
   and the debug hotspot report remains clear. The first bounded parallel
   rebuild reproduced the known recovered-Ninja archive race; a clean serial
   rebuild restored the previously established storage/import and UI results.
+- After project-feature composition extraction, the clean debug UI gate passes
+  129/129 in 59.24 seconds and the release UI gate passes 129/129 in 58.94
+  seconds. The debug hotspot report remains clear: no source files exceed 500
+  LOC. Both configurations were rebuilt serially after the public window-header
+  and ownership changes to avoid the known recovered-Ninja artifact race.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
