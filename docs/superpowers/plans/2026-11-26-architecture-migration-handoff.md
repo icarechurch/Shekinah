@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest implementation commit: `8d95590 refactor: isolate audience output lifecycle`
+- Latest implementation commit: `c7a79fe refactor: isolate library feature services`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -253,6 +253,10 @@ Since the previous handoff, the media and window seams were tightened further:
   media refresh behind `AudienceOutputCoordinator`. The public
   `ShekinahWindow::audience_output()` compatibility boundary and all output
   status interactions remain unchanged.
+- `c7a79fe` isolates Library catalog refresh behind `LibraryFeatureServices`.
+  `ProjectOperationsServices` now owns only project lifecycle and service-order
+  operations; the Library dock refresh path and its existing UI behavior remain
+  unchanged.
 
 ## Verification state
 
@@ -392,6 +396,11 @@ Since the previous handoff, the media and window seams were tightened further:
   129/129 in both debug and release configurations; the final release run
   completes in 58.78 seconds. The debug hotspot report remains clear, and the
   main window no longer owns the raw Audience Output lifetime directly.
+- After isolating Library feature services, the clean serial debug UI gate
+  passes 129/129 in 59.66 seconds and the release UI gate passes 129/129 in
+  59.18 seconds. The incremental debug run reproduced recovered-Ninja heap and
+  segfault failures; cleaning all generated debug artifacts and rebuilding
+  serially restored the full green result. The hotspot report remains clear.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
