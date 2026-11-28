@@ -4,6 +4,8 @@ add_library(shekinah_ui STATIC
     app/window_resource_pools.hpp
     app/window_resource_coordinator.cpp
     app/window_resource_coordinator.hpp
+    app/window_resource_services.cpp
+    app/window_resource_services.hpp
     app/main_window_output.cpp
     app/main_window_memory.cpp
     app/main_window_projects.cpp

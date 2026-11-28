@@ -9,7 +9,7 @@
 #include "operator_feature_services.hpp"
 #include "project_feature_services.hpp"
 #include "project_operations_services.hpp"
-#include "window_resource_coordinator.hpp"
+#include "window_resource_services.hpp"
 
 #include <QTimer>
 
@@ -30,7 +30,7 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
         operator_services_->live_output(), presentation_);
     audience_output_services_->set_present_live_media_callback(
         [this] { present_live_media(); });
-    resource_coordinator_ = std::make_unique<WindowResourceCoordinator>();
+    resource_services_ = std::make_unique<WindowResourceServices>(*operator_page_);
     resource_timer_ = new QTimer{this};
     resource_timer_->setInterval(1000);
     QObject::connect(resource_timer_, &QTimer::timeout, this, [this] {
@@ -41,7 +41,7 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
     setCentralWidget(operator_page_);
     configure_operator();
     library_dock_ = new LibraryDockWidget{this};
-    resource_coordinator_->set_purge_callback([this] {
+    resource_services_->set_purge_callback([this] {
         if (library_dock_ != nullptr) {
             library_dock_->purge_non_live_caches();
         }

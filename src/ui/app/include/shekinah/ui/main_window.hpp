@@ -29,7 +29,7 @@ class OperatorPage;
 class ProjectFeatureServices;
 class OperatorFeatureServices;
 class AudienceOutputCoordinator;
-class WindowResourceCoordinator;
+class WindowResourceServices;
 
 class ShekinahWindow final : public QMainWindow {
 public:
@@ -60,7 +60,7 @@ private:
     std::unique_ptr<ProjectFeatureServices> project_services_;
     std::unique_ptr<OperatorFeatureServices> operator_services_;
     std::unique_ptr<AudienceOutputCoordinator> audience_output_services_;
-    std::unique_ptr<WindowResourceCoordinator> resource_coordinator_;
+    std::unique_ptr<WindowResourceServices> resource_services_;
     QTimer* resource_timer_{nullptr};
     QActionGroup* theme_actions_{nullptr};
     void apply_theme();
