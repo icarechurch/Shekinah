@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "asset_feature_services.hpp"
 #include "project_feature_services.hpp"
 #include "asset_slide_insertion_coordinator.hpp"
 
@@ -14,7 +15,7 @@ void ShekinahWindow::insert_asset_at_slide_position(std::size_t index, domain::A
         return;
     }
     const auto inserted_count =
-        project_services_->asset_slide_insertion().insert(index, selected->content, asset);
+        project_services_->assets().slide_insertion().insert(index, selected->content, asset);
     if (!inserted_count.has_value()) {
         return;
     }

@@ -12,9 +12,7 @@ class ProjectSession;
 
 namespace shekinah::ui {
 
-class AssetCatalogCoordinator;
-class AssetImportCoordinator;
-class AssetSlideInsertionCoordinator;
+class AssetFeatureServices;
 class ContentIdAllocator;
 class ContentPersistenceCoordinator;
 class LibraryCatalogCoordinator;
@@ -24,7 +22,6 @@ class SermonImportCoordinator;
 class SlideInspectionCoordinator;
 class SlideMutationCoordinator;
 class ServiceOrderCoordinator;
-class SongAssetCoordinator;
 class SongAuthoringCoordinator;
 class SongImportCoordinator;
 
@@ -40,9 +37,7 @@ public:
     ProjectFeatureServices& operator=(const ProjectFeatureServices&) = delete;
 
     storage::ProjectSession& session() noexcept;
-    AssetCatalogCoordinator& asset_catalog() noexcept;
-    AssetImportCoordinator& asset_import() noexcept;
-    AssetSlideInsertionCoordinator& asset_slide_insertion() noexcept;
+    AssetFeatureServices& assets() noexcept;
     ContentIdAllocator& content_ids() noexcept;
     ContentPersistenceCoordinator& content_persistence() noexcept;
     LibraryCatalogCoordinator& library_catalog() noexcept;
@@ -52,17 +47,14 @@ public:
     SlideInspectionCoordinator& slide_inspection() noexcept;
     SlideMutationCoordinator& slide_mutation() noexcept;
     ServiceOrderCoordinator& service_order() noexcept;
-    SongAssetCoordinator& song_asset() noexcept;
     SongAuthoringCoordinator& song_authoring() noexcept;
     SongImportCoordinator& song_import() noexcept;
 
 private:
     std::unique_ptr<storage::ProjectSession> session_;
-    std::unique_ptr<AssetCatalogCoordinator> asset_catalog_;
-    std::unique_ptr<AssetImportCoordinator> asset_import_;
-    std::unique_ptr<AssetSlideInsertionCoordinator> asset_slide_insertion_;
     std::unique_ptr<ContentIdAllocator> content_ids_;
     std::unique_ptr<ContentPersistenceCoordinator> content_persistence_;
+    std::unique_ptr<AssetFeatureServices> assets_;
     std::unique_ptr<LibraryCatalogCoordinator> library_catalog_;
     std::unique_ptr<ProjectLifecycleCoordinator> lifecycle_;
     std::unique_ptr<SermonAuthoringCoordinator> sermon_authoring_;
@@ -70,7 +62,6 @@ private:
     std::unique_ptr<SlideInspectionCoordinator> slide_inspection_;
     std::unique_ptr<SlideMutationCoordinator> slide_mutation_;
     std::unique_ptr<ServiceOrderCoordinator> service_order_;
-    std::unique_ptr<SongAssetCoordinator> song_asset_;
     std::unique_ptr<SongAuthoringCoordinator> song_authoring_;
     std::unique_ptr<SongImportCoordinator> song_import_;
 };

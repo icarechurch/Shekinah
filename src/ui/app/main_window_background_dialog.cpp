@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "asset_feature_services.hpp"
 #include "project_feature_services.hpp"
 #include "asset_catalog_coordinator.hpp"
 
@@ -9,7 +10,7 @@
 namespace shekinah::ui {
 
 void ShekinahWindow::choose_background(const domain::CueId& cue) {
-    const auto asset_records = project_services_->asset_catalog().list();
+    const auto asset_records = project_services_->assets().catalog().list();
     if (!asset_records || asset_records->empty()) {
         return;
     }
