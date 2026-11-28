@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest implementation commit: `eee5017 refactor: group content feature services`
+- Latest implementation commit: `e88d794 refactor: narrow content persistence boundary`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -234,6 +234,10 @@ Since the previous handoff, the media and window seams were tightened further:
   coordinator getters; shared persistence remains project-owned and is
   injected into the asset and content feature groups. Existing content flows,
   UI behavior, and construction semantics remain unchanged.
+- `e88d794` narrows the content boundary further: the window uses
+  `ContentFeatureServices::save_song(...)` instead of receiving a persistence
+  coordinator accessor. Persistence remains an internal composition detail,
+  while Song creation keeps its existing save and Library-refresh behavior.
 
 ## Verification state
 
@@ -355,6 +359,10 @@ Since the previous handoff, the media and window seams were tightened further:
   composition declaration-order correction. The debug hotspot report remains
   clear: no source files exceed 500 LOC, and the raw window-to-content-service
   accessor scan is clear.
+- After narrowing content persistence, the complete UI gate passes 129/129 in
+  both debug and release configurations; the final release run completes in
+  59.53 seconds. The debug hotspot report remains clear, and the raw UI scan
+  shows no persistence accessor exposed by `ContentFeatureServices`.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
