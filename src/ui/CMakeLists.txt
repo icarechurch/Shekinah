@@ -103,6 +103,8 @@ add_library(shekinah_ui STATIC
     app/cue_presentation_coordinator.hpp
     app/library_catalog_coordinator.cpp
     app/library_catalog_coordinator.hpp
+    app/library_feature_services.cpp
+    app/library_feature_services.hpp
     app/service_order_coordinator.cpp
     app/service_order_coordinator.hpp
     features/edit_song/reflow_editor_dialog.cpp
