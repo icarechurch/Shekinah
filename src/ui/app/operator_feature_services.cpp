@@ -8,7 +8,9 @@
 #include "presentation_control_coordinator.hpp"
 #include "program_status_coordinator.hpp"
 #include "project_feature_services.hpp"
+#include "project_operations_services.hpp"
 #include "service_order_refresh_coordinator.hpp"
+#include "service_order_coordinator.hpp"
 #include "service_order_view_coordinator.hpp"
 
 #include "shekinah/ui/operator_page.hpp"
@@ -28,7 +30,7 @@ OperatorFeatureServices::OperatorFeatureServices(
     service_order_view_ =
         std::make_unique<ServiceOrderViewCoordinator>(session, presentation);
     service_order_refresh_ = std::make_unique<ServiceOrderRefreshCoordinator>(
-        session, presentation, project.service_order(), *service_order_view_);
+        session, presentation, project.operations().service_order(), *service_order_view_);
     live_output_ =
         std::make_unique<main_window_internal::LiveOutputCoordinator>(operator_page);
     page_projection_ = std::make_unique<OperatorPageProjectionCoordinator>(operator_page);

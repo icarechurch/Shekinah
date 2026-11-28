@@ -2,12 +2,13 @@
 
 #include "project_feature_services.hpp"
 #include "shekinah/storage/project_session.hpp"
+#include "project_operations_services.hpp"
 #include "project_lifecycle_coordinator.hpp"
 
 namespace shekinah::ui {
 
 domain::Status ShekinahWindow::open_project(const std::filesystem::path& root) {
-    const auto opened = project_services_->lifecycle().open(root);
+    const auto opened = project_services_->operations().lifecycle().open(root);
     if (!opened) {
         return opened;
     }
@@ -18,7 +19,7 @@ domain::Status ShekinahWindow::open_project(const std::filesystem::path& root) {
 }
 
 void ShekinahWindow::close_project() {
-    project_services_->lifecycle().close();
+    project_services_->operations().lifecycle().close();
     refresh_library();
     refresh_service_order();
 }

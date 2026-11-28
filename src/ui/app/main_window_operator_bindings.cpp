@@ -3,6 +3,7 @@
 #include "project_feature_services.hpp"
 #include "operator_feature_services.hpp"
 #include "presentation_control_coordinator.hpp"
+#include "project_operations_services.hpp"
 #include "service_order_coordinator.hpp"
 #include "shekinah/ui/operator_page.hpp"
 #include "shekinah/ui/program_status_widget.hpp"
@@ -17,7 +18,7 @@ void ShekinahWindow::configure_operator() {
     });
     operator_page_->set_service_order_move_handler(
         [this](domain::ServiceOrderItemId item_id, std::int64_t target_ordinal) {
-            if (project_services_->service_order().move(item_id, target_ordinal)) {
+            if (project_services_->operations().service_order().move(item_id, target_ordinal)) {
                 refresh_service_order();
             }
         });

@@ -1,6 +1,7 @@
 #include "shekinah/ui/main_window.hpp"
 
 #include "project_feature_services.hpp"
+#include "project_operations_services.hpp"
 #include "service_order_coordinator.hpp"
 #include "shekinah/ui/library_dock_widget.hpp"
 
@@ -18,7 +19,7 @@ void ShekinahWindow::configure_library_handlers() {
     library_dock_->set_edit_song_handler([this](domain::SongId id) { edit_song(id); });
 
     library_dock_->set_add_content_handler([this](domain::ContentRef content) {
-        const auto appended = project_services_->service_order().append(std::move(content));
+        const auto appended = project_services_->operations().service_order().append(std::move(content));
         if (appended) {
             refresh_service_order();
         }

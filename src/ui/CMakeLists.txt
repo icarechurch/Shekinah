@@ -32,6 +32,8 @@ add_library(shekinah_ui STATIC
     app/operator_feature_services.hpp
     app/project_feature_services.cpp
     app/project_feature_services.hpp
+    app/project_operations_services.cpp
+    app/project_operations_services.hpp
     app/main_window_service_order_refresh.cpp
     app/service_order_refresh_coordinator.cpp
     app/service_order_refresh_coordinator.hpp
