@@ -7,6 +7,7 @@
 #include "shekinah/ui/support/app_icon.hpp"
 #include "operator_feature_services.hpp"
 #include "project_feature_services.hpp"
+#include "project_operations_services.hpp"
 #include "window_resource_coordinator.hpp"
 
 #include <QTimer>
@@ -21,8 +22,9 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
 
     project_services_ = std::make_unique<ProjectFeatureServices>(presentation_);
     operator_page_ = new OperatorPage{this};
-    operator_services_ =
-        std::make_unique<OperatorFeatureServices>(*project_services_, presentation_, *operator_page_);
+    operator_services_ = std::make_unique<OperatorFeatureServices>(
+        project_services_->session(), project_services_->operations().service_order(),
+        presentation_, *operator_page_);
     resource_coordinator_ = std::make_unique<WindowResourceCoordinator>();
     resource_timer_ = new QTimer{this};
     resource_timer_->setInterval(1000);

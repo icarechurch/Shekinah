@@ -6,6 +6,10 @@ namespace shekinah::application {
 class PresentationService;
 }
 
+namespace shekinah::storage {
+class ProjectSession;
+}
+
 namespace shekinah::ui {
 
 class CuePresentationCoordinator;
@@ -14,7 +18,7 @@ class OperatorPage;
 class OperatorPageProjectionCoordinator;
 class PresentationControlCoordinator;
 class ProgramStatusCoordinator;
-class ProjectFeatureServices;
+class ServiceOrderCoordinator;
 class ServiceOrderRefreshCoordinator;
 class ServiceOrderViewCoordinator;
 
@@ -25,7 +29,8 @@ class LiveOutputCoordinator;
 
 class OperatorFeatureServices final {
 public:
-    OperatorFeatureServices(ProjectFeatureServices& project,
+    OperatorFeatureServices(storage::ProjectSession& session,
+                            ServiceOrderCoordinator& service_order,
                             application::PresentationService& presentation,
                             OperatorPage& operator_page);
     ~OperatorFeatureServices();
