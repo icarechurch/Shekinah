@@ -26,6 +26,8 @@ add_library(shekinah_ui STATIC
     app/main_window_program_status.cpp
     app/live_output_coordinator.cpp
     app/live_output_coordinator.hpp
+    app/audience_output_coordinator.cpp
+    app/audience_output_coordinator.hpp
     app/operator_page_projection_coordinator.cpp
     app/operator_page_projection_coordinator.hpp
     app/operator_feature_services.cpp

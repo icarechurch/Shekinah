@@ -5,6 +5,7 @@
 #include "shekinah/ui/library_dock_widget.hpp"
 #include "shekinah/ui/operator_page.hpp"
 #include "shekinah/ui/support/app_icon.hpp"
+#include "audience_output_coordinator.hpp"
 #include "operator_feature_services.hpp"
 #include "project_feature_services.hpp"
 #include "project_operations_services.hpp"
@@ -25,6 +26,10 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
     operator_services_ = std::make_unique<OperatorFeatureServices>(
         project_services_->session(), project_services_->operations().service_order(),
         presentation_, *operator_page_);
+    audience_output_services_ = std::make_unique<AudienceOutputCoordinator>(
+        operator_services_->live_output(), presentation_);
+    audience_output_services_->set_present_live_media_callback(
+        [this] { present_live_media(); });
     resource_coordinator_ = std::make_unique<WindowResourceCoordinator>();
     resource_timer_ = new QTimer{this};
     resource_timer_->setInterval(1000);

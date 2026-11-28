@@ -28,6 +28,7 @@ class LibraryDockWidget;
 class OperatorPage;
 class ProjectFeatureServices;
 class OperatorFeatureServices;
+class AudienceOutputCoordinator;
 class WindowResourceCoordinator;
 
 class ShekinahWindow final : public QMainWindow {
@@ -58,7 +59,7 @@ private:
     application::PresentationService presentation_;
     std::unique_ptr<ProjectFeatureServices> project_services_;
     std::unique_ptr<OperatorFeatureServices> operator_services_;
-    std::unique_ptr<media::AudienceOutput> audience_output_;
+    std::unique_ptr<AudienceOutputCoordinator> audience_output_services_;
     std::unique_ptr<WindowResourceCoordinator> resource_coordinator_;
     QTimer* resource_timer_{nullptr};
     QActionGroup* theme_actions_{nullptr};
