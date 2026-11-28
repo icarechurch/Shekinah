@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest implementation commit: `c9e9610 refactor: group asset feature services`
+- Latest implementation commit: `eee5017 refactor: group content feature services`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -228,6 +228,12 @@ Since the previous handoff, the media and window seams were tightened further:
   mutation behind `AssetFeatureServices`. `ProjectFeatureServices` exposes one
   asset capability instead of four direct coordinator getters, while the
   existing asset flows and their UI behavior remain unchanged.
+- `eee5017` groups content IDs, persistence access, authoring, importing, and
+  slide operations behind `ContentFeatureServices`. `ProjectFeatureServices`
+  now exposes one content capability instead of the individual content
+  coordinator getters; shared persistence remains project-owned and is
+  injected into the asset and content feature groups. Existing content flows,
+  UI behavior, and construction semantics remain unchanged.
 
 ## Verification state
 
@@ -343,6 +349,12 @@ Since the previous handoff, the media and window seams were tightened further:
 - After asset-feature composition extraction, the debug UI gate passes 129/129
   in 59.05 seconds and the release UI gate passes 129/129 in 57.81 seconds.
   The debug hotspot report remains clear: no source files exceed 500 LOC.
+- After content-feature composition extraction, the debug UI gate passes
+  129/129 in 57.68 seconds and the release UI gate passes 129/129 in 58.64
+  seconds. Both configurations were rebuilt serially after the final
+  composition declaration-order correction. The debug hotspot report remains
+  clear: no source files exceed 500 LOC, and the raw window-to-content-service
+  accessor scan is clear.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
