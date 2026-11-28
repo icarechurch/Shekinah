@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest implementation commit: `c7a79fe refactor: isolate library feature services`
+- Latest implementation commit: `a844ae2 refactor: group window resource services`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -257,6 +257,10 @@ Since the previous handoff, the media and window seams were tightened further:
   `ProjectOperationsServices` now owns only project lifecycle and service-order
   operations; the Library dock refresh path and its existing UI behavior remain
   unchanged.
+- `a844ae2` groups window resource-pressure sampling and Program Status memory
+  admission projection behind `WindowResourceServices`. The existing 100 MB
+  typical target, 300 MB regular-workflow benchmark, graceful fallback policy,
+  cache-purge callback, and public window diagnostics remain unchanged.
 
 ## Verification state
 
@@ -401,6 +405,10 @@ Since the previous handoff, the media and window seams were tightened further:
   59.18 seconds. The incremental debug run reproduced recovered-Ninja heap and
   segfault failures; cleaning all generated debug artifacts and rebuilding
   serially restored the full green result. The hotspot report remains clear.
+- After grouping window resource services, the complete UI gate passes 129/129
+  in both debug and release configurations; the final release run completes in
+  58.15 seconds. The hotspot report remains clear, and resource-pressure
+  policy is now isolated from the main-window composition handlers.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
