@@ -5,7 +5,6 @@
 #include "shekinah/storage/project_session.hpp"
 #include "shekinah/application/song_authoring.hpp"
 #include "content_id_allocator.hpp"
-#include "content_persistence_coordinator.hpp"
 #include "shekinah/ui/library_dock_widget.hpp"
 #include "shekinah/ui/reflow_editor_dialog.hpp"
 
@@ -26,7 +25,7 @@ void ShekinahWindow::create_song() {
         }
         auto song = *draft;
         application::normalize_song_cue_ids(song);
-        const auto saved = project_services_->content().persistence().save_song(song);
+        const auto saved = project_services_->content().save_song(song);
         if (saved) {
             library_dock_->add_song(*saved);
         }

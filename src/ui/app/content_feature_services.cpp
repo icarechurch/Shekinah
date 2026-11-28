@@ -33,8 +33,8 @@ ContentFeatureServices::~ContentFeatureServices() = default;
 
 ContentIdAllocator& ContentFeatureServices::ids() noexcept { return *ids_; }
 
-ContentPersistenceCoordinator& ContentFeatureServices::persistence() noexcept {
-    return persistence_;
+domain::Result<domain::Song> ContentFeatureServices::save_song(const domain::Song& song) {
+    return persistence_.save_song(song);
 }
 
 SermonAuthoringCoordinator& ContentFeatureServices::sermon_authoring() noexcept {

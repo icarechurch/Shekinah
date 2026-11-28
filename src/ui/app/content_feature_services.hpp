@@ -2,6 +2,9 @@
 
 #include <memory>
 
+#include "shekinah/domain/model.hpp"
+#include "shekinah/domain/result.hpp"
+
 namespace shekinah::storage {
 class ProjectSession;
 }
@@ -29,7 +32,7 @@ public:
     ContentFeatureServices& operator=(const ContentFeatureServices&) = delete;
 
     ContentIdAllocator& ids() noexcept;
-    ContentPersistenceCoordinator& persistence() noexcept;
+    domain::Result<domain::Song> save_song(const domain::Song& song);
     SermonAuthoringCoordinator& sermon_authoring() noexcept;
     SermonImportCoordinator& sermon_import() noexcept;
     SlideInspectionCoordinator& slide_inspection() noexcept;
