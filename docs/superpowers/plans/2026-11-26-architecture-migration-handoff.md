@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest implementation commit: `47056ed refactor: group project feature services`
+- Latest implementation commit: `80ba3fb refactor: group operator feature services`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -219,6 +219,11 @@ Since the previous handoff, the media and window seams were tightened further:
   handle instead of individually owning every project use case; feature files
   consume the same coordinator APIs through that boundary. Construction order,
   project-session semantics, and all existing UI interactions remain unchanged.
+- `80ba3fb` groups cue refresh, program status, presentation commands, live
+  media/output, service-order refresh, and Operator-page projection behind
+  `OperatorFeatureServices`. `ShekinahWindow` now owns one operator-runtime
+  composition handle; interaction policy remains in the existing handler files,
+  and widget construction, output behavior, and UI semantics are unchanged.
 
 ## Verification state
 
@@ -325,6 +330,12 @@ Since the previous handoff, the media and window seams were tightened further:
   seconds. The debug hotspot report remains clear: no source files exceed 500
   LOC. Both configurations were rebuilt serially after the public window-header
   and ownership changes to avoid the known recovered-Ninja artifact race.
+- After operator-feature composition extraction, the clean debug UI gate passes
+  129/129 in 59.60 seconds and the clean release UI gate passes 129/129 in
+  58.58 seconds. The debug hotspot report remains clear: no source files exceed
+  500 LOC. An initial incremental debug run reproduced the known stale-object
+  failures in live-output and memory paths; clean serial rebuilds restored all
+  129 tests in both configurations.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
