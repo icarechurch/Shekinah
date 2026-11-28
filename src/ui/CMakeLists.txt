@@ -28,6 +28,8 @@ add_library(shekinah_ui STATIC
     app/live_output_coordinator.hpp
     app/operator_page_projection_coordinator.cpp
     app/operator_page_projection_coordinator.hpp
+    app/operator_feature_services.cpp
+    app/operator_feature_services.hpp
     app/project_feature_services.cpp
     app/project_feature_services.hpp
     app/main_window_service_order_refresh.cpp

@@ -1,6 +1,7 @@
 #include "shekinah/ui/main_window.hpp"
 
 #include "project_feature_services.hpp"
+#include "operator_feature_services.hpp"
 #include "presentation_control_coordinator.hpp"
 #include "service_order_coordinator.hpp"
 #include "shekinah/ui/operator_page.hpp"
@@ -10,7 +11,7 @@ namespace shekinah::ui {
 
 void ShekinahWindow::configure_operator() {
     operator_page_->set_service_order_selection_handler([this](domain::ServiceOrderItemId item_id) {
-        if (presentation_control_coordinator_->select_service_item(item_id)) {
+        if (operator_services_->presentation_control().select_service_item(item_id)) {
             refresh_cues();
         }
     });
@@ -21,27 +22,27 @@ void ShekinahWindow::configure_operator() {
             }
         });
     operator_page_->set_take_live_handler([this](domain::CueId cue) {
-        if (presentation_control_coordinator_->take_live(cue)) {
+        if (operator_services_->presentation_control().take_live(cue)) {
             update_program_status();
         }
     });
     operator_page_->set_background_handler([this](domain::CueId cue) { choose_background(cue); });
     operator_page_->set_previous_handler([this] {
-        if (presentation_control_coordinator_->previous()) {
+        if (operator_services_->presentation_control().previous()) {
             update_program_status();
         }
     });
     operator_page_->set_next_handler([this] {
-        if (presentation_control_coordinator_->next()) {
+        if (operator_services_->presentation_control().next()) {
             update_program_status();
         }
     });
     operator_page_->set_clear_handler([this] {
-        presentation_control_coordinator_->clear();
+        operator_services_->presentation_control().clear();
         update_program_status();
     });
     operator_page_->set_black_handler([this] {
-        presentation_control_coordinator_->black();
+        operator_services_->presentation_control().black();
         update_program_status();
     });
     operator_page_->set_inspect_live_handler([this] {

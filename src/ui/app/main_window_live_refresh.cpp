@@ -2,23 +2,24 @@
 
 #include "main_window_live_media.hpp"
 #include "live_output_coordinator.hpp"
+#include "operator_feature_services.hpp"
 
 namespace shekinah::ui {
 using namespace main_window_internal;
 
 void ShekinahWindow::present_live_media() {
-    if (!live_media_coordinator_->ready()) {
-        live_output_coordinator_->clear_preview();
+    if (!operator_services_->live_media().ready()) {
+        operator_services_->live_output().clear_preview();
         return;
     }
-    const auto snapshot = live_media_coordinator_->resolve(presentation_.program());
+    const auto snapshot = operator_services_->live_media().resolve(presentation_.program());
     if (!snapshot.has_value()) {
-        live_output_coordinator_->clear_output();
+        operator_services_->live_output().clear_output();
         return;
     }
 
     const auto& presented = snapshot->presentation;
-    live_output_coordinator_->present(
+    operator_services_->live_output().present(
         *snapshot,
         QString::fromStdString(presented.slide_text),
         make_live_details(presented, snapshot->asset),

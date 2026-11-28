@@ -24,39 +24,10 @@ class QTimer;
 
 namespace shekinah::ui {
 
-namespace main_window_internal {
-struct LiveMediaSnapshot;
-class LiveMediaCoordinator;
-class LiveOutputCoordinator;
-}
-
-struct LiveSlideDetails;
-
 class LibraryDockWidget;
-class LibraryCatalogCoordinator;
-class AssetImportCoordinator;
-class AssetCatalogCoordinator;
-class SermonImportCoordinator;
-class SermonAuthoringCoordinator;
-class SongAuthoringCoordinator;
-class SongImportCoordinator;
 class OperatorPage;
-class ContentPersistenceCoordinator;
-class ContentIdAllocator;
-class CuePresentationCoordinator;
-class CueRefreshCoordinator;
-class ProgramStatusCoordinator;
-class PresentationControlCoordinator;
-class AssetSlideInsertionCoordinator;
-class SongAssetCoordinator;
-class SlideMutationCoordinator;
-class SlideInspectionCoordinator;
-class ServiceOrderCoordinator;
-class ServiceOrderRefreshCoordinator;
-class ServiceOrderViewCoordinator;
-class OperatorPageProjectionCoordinator;
 class ProjectFeatureServices;
-class ProjectLifecycleCoordinator;
+class OperatorFeatureServices;
 class WindowResourceCoordinator;
 
 class ShekinahWindow final : public QMainWindow {
@@ -86,17 +57,9 @@ private:
     LibraryDockWidget* library_dock_{nullptr};
     application::PresentationService presentation_;
     std::unique_ptr<ProjectFeatureServices> project_services_;
+    std::unique_ptr<OperatorFeatureServices> operator_services_;
     std::unique_ptr<media::AudienceOutput> audience_output_;
     std::unique_ptr<WindowResourceCoordinator> resource_coordinator_;
-    std::unique_ptr<CuePresentationCoordinator> cue_presentation_coordinator_;
-    std::unique_ptr<CueRefreshCoordinator> cue_refresh_coordinator_;
-    std::unique_ptr<ProgramStatusCoordinator> program_status_coordinator_;
-    std::unique_ptr<PresentationControlCoordinator> presentation_control_coordinator_;
-    std::unique_ptr<main_window_internal::LiveMediaCoordinator> live_media_coordinator_;
-    std::unique_ptr<main_window_internal::LiveOutputCoordinator> live_output_coordinator_;
-    std::unique_ptr<OperatorPageProjectionCoordinator> operator_page_projection_coordinator_;
-    std::unique_ptr<ServiceOrderRefreshCoordinator> service_order_refresh_coordinator_;
-    std::unique_ptr<ServiceOrderViewCoordinator> service_order_view_coordinator_;
     QTimer* resource_timer_{nullptr};
     QActionGroup* theme_actions_{nullptr};
     void apply_theme();
