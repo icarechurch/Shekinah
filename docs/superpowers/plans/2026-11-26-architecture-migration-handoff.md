@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `6b9d657 refactor: encapsulate session content loading`
+- Latest local commit: `7d3ca7d refactor: route UI content operations through session`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -197,6 +197,11 @@ Since the previous handoff, the media and window seams were tightened further:
   migrates `CuePresentationCoordinator` to those operations. Cue loading now
   depends on a session-owned content boundary instead of raw repository
   pointers; the existing cue projections and failure behavior are unchanged.
+- `7d3ca7d` extends the typed `ProjectSession` content boundary with Song and
+  Sermon save, list, and Song Reflow-load operations. The remaining UI
+  coordinators and Song authoring/import flows now use those operations instead
+  of `session_.songs()` or `session_.sermons()`; the production `src/ui/app`
+  layer has no remaining direct Song/Sermon repository access.
 
 ## Verification state
 
@@ -281,6 +286,13 @@ Since the previous handoff, the media and window seams were tightened further:
   seconds for debug and 2.45 seconds for release. The complete UI gate passes
   128/128 in 71.24 seconds for debug and 67.19 seconds for release. The debug
   hotspot report remains clear with no source files over 500 LOC.
+- After routing UI content operations through the session, the targeted storage
+  gate passes 22/22 and the UI gate passes 128/128 in debug. The complete debug
+  gate passes 213/213 in 92.10 seconds, and the complete release gate passes
+  213/213 in 92.67 seconds. The raw `session_.songs()`/`session_.sermons()`
+  scan is clear for production `src/ui/app`; the first bounded parallel debug
+  link reproduced the known recovered-Ninja archive race, so the debug target
+  was clean-rebuilt serially before the green gates.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
