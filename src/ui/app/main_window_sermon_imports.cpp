@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "content_feature_services.hpp"
 #include "project_feature_services.hpp"
 #include "content_id_allocator.hpp"
 #include "sermon_import_coordinator.hpp"
@@ -52,9 +53,9 @@ domain::Result<domain::SermonDeck> ShekinahWindow::import_sermon_files(
         return domain::Result<domain::SermonDeck>::fail(
             {domain::ErrorCode::storage_failure, "Open a project before importing sermons"});
     }
-    return project_services_->sermon_import().import_files(
-        project_services_->content_ids().allocate_sermon_id(), std::move(title), std::move(sources),
-        preserve_order);
+    return project_services_->content().sermon_import().import_files(
+        project_services_->content().ids().allocate_sermon_id(), std::move(title),
+        std::move(sources), preserve_order);
 }
 
 }  // namespace shekinah::ui

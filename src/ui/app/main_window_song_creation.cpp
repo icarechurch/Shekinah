@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "content_feature_services.hpp"
 #include "project_feature_services.hpp"
 #include "shekinah/storage/project_session.hpp"
 #include "shekinah/application/song_authoring.hpp"
@@ -16,7 +17,7 @@ void ShekinahWindow::create_song() {
     }
     auto* editor = new ReflowEditorDialog{this};
     editor->setAttribute(Qt::WA_DeleteOnClose);
-    editor->load_song(project_services_->content_ids().allocate_song_id());
+    editor->load_song(project_services_->content().ids().allocate_song_id());
     editor->set_title(QStringLiteral("Untitled Song"));
     QObject::connect(editor, &QDialog::accepted, this, [this, editor] {
         const auto draft = editor->draft_song();
@@ -25,7 +26,7 @@ void ShekinahWindow::create_song() {
         }
         auto song = *draft;
         application::normalize_song_cue_ids(song);
-        const auto saved = project_services_->content_persistence().save_song(song);
+        const auto saved = project_services_->content().persistence().save_song(song);
         if (saved) {
             library_dock_->add_song(*saved);
         }

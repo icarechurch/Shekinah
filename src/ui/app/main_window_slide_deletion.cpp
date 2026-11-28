@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "content_feature_services.hpp"
 #include "project_feature_services.hpp"
 #include "slide_mutation_coordinator.hpp"
 
@@ -10,7 +11,7 @@ void ShekinahWindow::delete_slide(const domain::CueId& cue) {
     if (!selected.has_value()) {
         return;
     }
-    if (!project_services_->slide_mutation().erase(selected->content, cue)) {
+    if (!project_services_->content().slide_mutation().erase(selected->content, cue)) {
         return;
     }
     if (presentation_.program().live_cue.has_value() &&

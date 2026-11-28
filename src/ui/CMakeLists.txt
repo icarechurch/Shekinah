@@ -87,6 +87,8 @@ add_library(shekinah_ui STATIC
     app/content_persistence_coordinator.hpp
     app/content_id_allocator.cpp
     app/content_id_allocator.hpp
+    app/content_feature_services.cpp
+    app/content_feature_services.hpp
     app/cue_refresh_coordinator.cpp
     app/cue_refresh_coordinator.hpp
     app/program_status_coordinator.cpp

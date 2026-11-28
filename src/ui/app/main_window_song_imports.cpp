@@ -1,5 +1,6 @@
 #include "shekinah/ui/main_window.hpp"
 
+#include "content_feature_services.hpp"
 #include "project_feature_services.hpp"
 #include "shekinah/storage/project_session.hpp"
 #include "shekinah/application/song_authoring.hpp"
@@ -22,8 +23,8 @@ void ShekinahWindow::import_song_text() {
     if (path.isEmpty()) {
         return;
     }
-    const auto prepared = project_services_->song_import().prepare_file(
-        project_services_->content_ids().allocate_song_id(), path.toStdString());
+    const auto prepared = project_services_->content().song_import().prepare_file(
+        project_services_->content().ids().allocate_song_id(), path.toStdString());
     if (!prepared) {
         return;
     }
@@ -39,7 +40,7 @@ void ShekinahWindow::import_song_text() {
         if (!draft || !project_services_->session().is_open()) {
             return;
         }
-        const auto saved = project_services_->song_import().save_imported(*draft);
+        const auto saved = project_services_->content().song_import().save_imported(*draft);
         if (saved) {
             library_dock_->add_song(*saved);
         }
