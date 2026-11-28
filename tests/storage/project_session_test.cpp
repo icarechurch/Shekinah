@@ -46,6 +46,15 @@ TEST_CASE("project session opens a project and exposes typed feature boundaries"
     REQUIRE(session.load_song(song.id));
     REQUIRE(session.list_songs());
     REQUIRE(session.load_song_reflow(song.id));
+
+    const shekinah::domain::ServiceOrderId order_id{"session-order"};
+    REQUIRE(session.ensure_service_order(order_id, "Session Order"));
+    const auto appended = session.append_to_service_order(
+        order_id, shekinah::domain::ContentRef::song(song.id.value));
+    REQUIRE(appended);
+    REQUIRE(session.load_service_order(order_id));
+    REQUIRE(session.move_service_order_item(appended->id, 0));
+    REQUIRE(session.remove_service_order_item(appended->id));
 }
 
 TEST_CASE("project session close releases the project boundary") {

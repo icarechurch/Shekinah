@@ -50,6 +50,14 @@ public:
     domain::Result<domain::SermonDeck> save_sermon(const domain::SermonDeck& sermon);
     domain::Result<domain::SermonDeck> load_sermon(const domain::SermonId& id) const;
     domain::Result<std::vector<domain::SermonDeck>> list_sermons() const;
+    domain::Status ensure_service_order(const domain::ServiceOrderId& id, std::string title);
+    domain::Result<domain::ServiceOrderItem> append_to_service_order(
+        const domain::ServiceOrderId& order_id, domain::ContentRef content);
+    domain::Status remove_service_order_item(const domain::ServiceOrderItemId& item_id);
+    domain::Status move_service_order_item(
+        const domain::ServiceOrderItemId& item_id, std::int64_t target_ordinal);
+    domain::Result<std::vector<domain::ServiceOrderItem>> load_service_order(
+        const domain::ServiceOrderId& order_id) const;
 
     [[nodiscard]] bool is_open() const noexcept { return store_ != nullptr; }
     [[nodiscard]] const std::filesystem::path& root() const noexcept { return root_; }
