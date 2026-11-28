@@ -62,7 +62,7 @@ over 500 LOC without failing the build.
 ## Repository state at handoff
 
 - Branch: `master`
-- Latest local commit: `e5904cb refactor: remove session repository accessors`
+- Latest local commit: `7aea279 refactor: isolate operator page projection application`
 - Worktree is clean at this handoff.
 - The user confirmed that the previously accumulated migration history through
   `b7bd33d` was pushed before the current sprint. The migration commits after
@@ -209,6 +209,11 @@ Since the previous handoff, the media and window seams were tightened further:
   entirely. Characterization tests now exercise typed session operations and
   open-session error policy; the repository adapters remain private composition
   details.
+- `7aea279` isolates application of cue, service-order, and program-status
+  projections behind `OperatorPageProjectionCoordinator`. The window retains
+  command policy, Audience Output synchronization, and refresh sequencing;
+  the adapter owns only the existing Operator-page widget mutations. The
+  projection boundary has a focused UI characterization test.
 
 ## Verification state
 
@@ -304,6 +309,12 @@ Since the previous handoff, the media and window seams were tightened further:
   accessors, the focused storage gate passes 22/22 and the focused UI gate
   passes 128/128 in both debug and release. The raw repository-accessor scan is
   clear across `src` and `tests`; no UI/UX behavior or test count changed.
+- After Operator-page projection extraction, the complete UI gate passes
+  129/129 in debug in 59.53 seconds and 129/129 in release in 58.71 seconds.
+  The focused projection test passes 7/7 assertions in both configurations,
+  and the debug hotspot report remains clear. The first bounded parallel
+  rebuild reproduced the known recovered-Ninja archive race; a clean serial
+  rebuild restored the previously established storage/import and UI results.
 - The current media gate passes 19/19 in both debug and release configurations
   after the renderer and audience-video extractions.
 - Earlier UI gates passed 122/122 in both debug and release configurations
