@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "target": {
+    "video_width": 1280,
+    "video_height": 720,
+    "video_codec": "H.264",
+    "video_frame_rate": 30,
+    "transition_duration_ms": 350,
+    "required_duration_seconds": 7200
+  },
+  "workloads": [
+    {"id": "static-lyrics-static-background", "lyrics_transition": "instant_cut", "moving_video": false, "outputs": 1},
+    {"id": "animated-lyrics-static-background", "lyrics_transition": "crossfade", "moving_video": false, "outputs": 1},
+    {"id": "static-lyrics-moving-video-background", "lyrics_transition": "instant_cut", "moving_video": true, "outputs": 1},
+    {"id": "animated-lyrics-moving-video-background", "lyrics_transition": "crossfade", "moving_video": true, "outputs": 1},
+    {"id": "rapid-lyrics-fast-video", "lyrics_transition": "slide_left", "moving_video": true, "outputs": 1},
+    {"id": "simultaneous-multi-display", "lyrics_transition": "crossfade", "moving_video": true, "outputs": 4},
+    {"id": "continuous-playback-stress", "lyrics_transition": "crossfade", "moving_video": true, "outputs": 1}
+  ]
+}
