@@ -31,7 +31,9 @@ backward compatibility.
 
 View > Performance Mode selects Balanced or Low Resource. Low Resource is
 explicit and observable: it uses a 24 FPS overlay schedule, a 640x360 operator
-preview target, 720p video target, and smaller cache budgets. It does not
+preview target, a 720p video target declaration, and a smaller shared still
+cache budget. The lyric overlay keeps at most one incoming and one outgoing
+layer while active and releases the outgoing layer on completion. It does not
 silently change or disable the selected transition.
 
 ## Reliability behavior
