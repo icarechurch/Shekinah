@@ -61,3 +61,16 @@ TEST_CASE("decoded image cache clear does not invalidate output-held image handl
     REQUIRE(retained != nullptr);
     REQUIRE(retained->pixelColor(0, 0) == QColor{Qt::yellow});
 }
+
+TEST_CASE("decoded image cache can shed entries when the performance budget changes") {
+    DecodedImageCache cache{2048};
+    QImage image{16, 16, QImage::Format_RGB32};
+    image.fill(Qt::cyan);
+    cache.put("cyan", image);
+    REQUIRE(cache.resident_bytes() > 0);
+
+    cache.set_byte_cap(1);
+
+    REQUIRE(cache.resident_bytes() == 0);
+    REQUIRE(cache.find("cyan") == nullptr);
+}
