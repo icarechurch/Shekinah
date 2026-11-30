@@ -144,15 +144,16 @@ ctest --test-dir build/windows-ucrt64-debug --output-on-failure
 
 ### Low-End Verification
 
-The minimum performance target is an Intel Celeron N4000-class machine with UHD 600 graphics and 4 GB of RAM. The runtime bounds still-image decoding to 1920×1080, permits one active loop video, samples process working set, and stops admitting new live video at 270,000,000 bytes. The hard process-memory gate is 300,000,000 bytes.
+The minimum performance target is an Intel Celeron N4000-class machine with UHD 600 graphics and 4 GB of RAM. The runtime bounds still-image decoding to 1920×1080, permits one active loop video, samples process working set, and stops admitting new live video at 270,000,000 bytes. The hard process-memory gate is 300,000,000 bytes. Minimum-spec acceptance still requires a real N4000 run.
 
-Run the dedicated benchmark after building the debug configuration:
+Build and run the bounded transition-policy benchmark after building the debug configuration:
 
 ```powershell
-.\build\windows-ucrt64-debug\shekinah_n4000_bench.exe --json shekinah-n4000.json
+cmake --build --preset windows-ucrt64-debug --target shekinah_n4000_bench -- -j1
+.\build\windows-ucrt64-debug\shekinah_n4000_bench.exe --duration-seconds 5 --json transition-policy.json --summary transition-policy.txt
 ```
 
-The benchmark report records working set, measured cue-latency p95, CPU time, decode-path policy, and resource-governor transitions.
+This developer benchmark reports synthetic transition-policy timings and explicitly does not claim H.264, GPU, or N4000 compatibility. See [the full benchmark procedure](docs/performance/transition-benchmark.md) for the actual hardware acceptance run.
 
 ---
 
@@ -167,7 +168,8 @@ src/media/             Audience output, rendering, caching, and low-end resource
 src/storage/sqlite/    SQLite project storage and asset import
 src/ui/                Qt application shell, operator page, editors, and widgets
 tests/                 Catch2, Qt Test, integration, end-to-end, and performance tests
-tools/n4000_bench/     Celeron N4000-oriented benchmark executable
+tools/n4000_bench/     Bounded transition-policy benchmark executable
+tools/benchmarks/      Reproducible workload matrix and benchmark inputs
 ```
 
 ---

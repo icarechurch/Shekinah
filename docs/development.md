@@ -59,4 +59,4 @@ ctest --test-dir build/windows-ucrt64-debug -L performance --output-on-failure
 .\build\windows-ucrt64-debug\shekinah_n4000_bench.exe --json shekinah-n4000.json
 ```
 
-The benchmark report records working set, measured cue latency p95, CPU time, decode-path policy, and governor transitions. CI uploads this JSON report as the `shekinah-n4000-benchmark` artifact.
+The benchmark executable reports bounded synthetic transition-policy timings. It does not establish N4000 compatibility or measure H.264/GPU performance. Follow [the transition benchmark procedure](performance/transition-benchmark.md) for the actual target-device run; missing measurements must remain unavailable rather than being fabricated.
