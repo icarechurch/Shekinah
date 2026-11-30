@@ -457,6 +457,24 @@ TEST_CASE("audience output interrupts a lyric transition for rapid slide changes
     REQUIRE(output.lyrics_transition_active());
 }
 
+TEST_CASE("audience output records bounded lyric frame timings") {
+    ensure_qapplication();
+    AudienceOutput output;
+    output.resize(320, 180);
+    output.present(ProgramState{
+        ProgramMode::cue,
+        CueRef{ContentRef::song("song-a"), CueId{"slide-1"}},
+    });
+    output.set_live_text(QStringLiteral("Measured lyrics"));
+
+    QImage rendered{output.size(), QImage::Format_ARGB32_Premultiplied};
+    rendered.fill(Qt::transparent);
+    output.render(&rendered);
+
+    REQUIRE(output.render_metrics().frame_count >= 1);
+    REQUIRE(output.render_metrics().frame_times.sample_count >= 1);
+}
+
 TEST_CASE("audience output decodes one bounded slide image and releases it") {
     ensure_qapplication();
     QTemporaryFile temporary;
