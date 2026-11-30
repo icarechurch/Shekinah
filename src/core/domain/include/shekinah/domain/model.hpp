@@ -64,6 +64,25 @@ struct ContentRef {
 
 enum class FitMode { contain, cover, stretch };
 
+enum class LyricsTransitionType {
+    instant_cut,
+    fade,
+    crossfade,
+    slide_left,
+    slide_right,
+    slide_up,
+    slide_down,
+    scale_in,
+    scale_out,
+};
+
+struct LyricsTransition {
+    LyricsTransitionType type{LyricsTransitionType::instant_cut};
+    int duration_ms{0};
+
+    friend bool operator==(const LyricsTransition&, const LyricsTransition&) = default;
+};
+
 struct BackgroundRef {
     AssetId asset;
     FitMode fit{FitMode::cover};
@@ -75,6 +94,20 @@ struct Slide {
     std::string section;
     std::vector<std::string> lines;
     std::optional<BackgroundRef> background;
+    std::optional<LyricsTransition> lyrics_transition;
+
+    Slide() = default;
+    Slide(CueId cue_id,
+          std::string section_label,
+          std::vector<std::string> lyric_lines,
+          std::optional<BackgroundRef> slide_background,
+          std::optional<LyricsTransition> transition = {})
+        : id(std::move(cue_id)),
+          section(std::move(section_label)),
+          lines(std::move(lyric_lines)),
+          background(std::move(slide_background)),
+          lyrics_transition(std::move(transition)) {}
+
     friend bool operator==(const Slide&, const Slide&) = default;
 };
 
@@ -83,7 +116,26 @@ struct Song {
     std::string title;
     std::optional<BackgroundRef> default_background;
     std::vector<Slide> slides;
+    std::optional<LyricsTransition> default_lyrics_transition;
+
+    Song() = default;
+    Song(SongId song_id,
+         std::string song_title,
+         std::optional<BackgroundRef> song_background,
+         std::vector<Slide> song_slides,
+         std::optional<LyricsTransition> transition = {})
+        : id(std::move(song_id)),
+          title(std::move(song_title)),
+          default_background(std::move(song_background)),
+          slides(std::move(song_slides)),
+          default_lyrics_transition(std::move(transition)) {}
 };
+
+[[nodiscard]] inline std::optional<LyricsTransition> resolve_lyrics_transition(
+    const Song& song, const Slide& slide) {
+    return slide.lyrics_transition.has_value() ? slide.lyrics_transition
+                                               : song.default_lyrics_transition;
+}
 
 struct SermonSlide {
     CueId id;

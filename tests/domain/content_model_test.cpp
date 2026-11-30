@@ -18,3 +18,23 @@ TEST_CASE("service order entries reference reusable content") {
     REQUIRE(item.content.kind == ContentKind::song);
     REQUIRE(item.ordinal == 7);
 }
+
+TEST_CASE("slide transition overrides the song default and falls back when absent") {
+    const LyricsTransition song_transition{LyricsTransitionType::fade, 400};
+    const LyricsTransition slide_transition{LyricsTransitionType::slide_left, 250};
+    const Song song{
+        SongId{"song-a"},
+        "Goodness of God",
+        std::nullopt,
+        {Slide{CueId{"verse-1"}, "Verse 1", {"I've loved You"}, std::nullopt},
+         Slide{CueId{"chorus-1"},
+               "Chorus",
+               {"You never fail"},
+               std::nullopt,
+               slide_transition}},
+        song_transition,
+    };
+
+    REQUIRE(resolve_lyrics_transition(song, song.slides[0]) == song_transition);
+    REQUIRE(resolve_lyrics_transition(song, song.slides[1]) == slide_transition);
+}
