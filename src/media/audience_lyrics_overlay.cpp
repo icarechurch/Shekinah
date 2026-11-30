@@ -1,0 +1,128 @@
+#include "audience_lyrics_overlay.hpp"
+
+#include "shekinah/media/transition_effects.hpp"
+
+#include <QPaintEvent>
+#include <QPainter>
+#include <QTimer>
+
+#include <algorithm>
+#include <utility>
+
+namespace shekinah::media {
+
+AudienceLyricsOverlay::AudienceLyricsOverlay(QWidget* parent) : QWidget(parent) {
+    setAttribute(Qt::WA_TransparentForMouseEvents);
+    setAttribute(Qt::WA_NoSystemBackground);
+    setAttribute(Qt::WA_TranslucentBackground);
+    setAutoFillBackground(false);
+
+    timer_ = new QTimer{this};
+    timer_->setTimerType(Qt::PreciseTimer);
+    QObject::connect(timer_, &QTimer::timeout, this, [this] { tick(); });
+    set_renderer_content(outgoing_renderer_, {});
+    set_renderer_content(incoming_renderer_, {});
+}
+
+AudienceLyricsOverlay::~AudienceLyricsOverlay() = default;
+
+void AudienceLyricsOverlay::set_text(QString text) {
+    if (text == current_text_) {
+        return;
+    }
+
+    const auto now = TransitionController::Clock::now();
+    const bool animate = !current_text_.isEmpty() &&
+                         transition_spec_.type != TransitionType::instant_cut &&
+                         transition_spec_.duration.count() > 0;
+    if (animate) {
+        outgoing_text_ = current_text_;
+        set_renderer_content(outgoing_renderer_, outgoing_text_);
+        transition_.start(transition_spec_, now);
+    } else {
+        outgoing_text_.clear();
+        transition_.cancel();
+    }
+
+    current_text_ = std::move(text);
+    set_renderer_content(incoming_renderer_, current_text_);
+    update_timer_state(animate);
+    update();
+}
+
+void AudienceLyricsOverlay::clear() noexcept {
+    transition_.cancel();
+    current_text_.clear();
+    outgoing_text_.clear();
+    set_renderer_content(outgoing_renderer_, {});
+    set_renderer_content(incoming_renderer_, {});
+    update_timer_state(false);
+    update();
+}
+
+void AudienceLyricsOverlay::set_transition(TransitionSpec spec) noexcept {
+    transition_spec_ = spec;
+}
+
+void AudienceLyricsOverlay::set_frame_interval(std::chrono::milliseconds interval) noexcept {
+    frame_interval_ = std::max(std::chrono::milliseconds{1}, interval);
+    if (timer_->isActive()) {
+        timer_->start(static_cast<int>(frame_interval_.count()));
+    }
+}
+
+void AudienceLyricsOverlay::paintEvent(QPaintEvent* event) {
+    Q_UNUSED(event);
+    QPainter painter{this};
+    const auto sample = transition_.sample(TransitionController::Clock::now());
+    const auto frame = transition_frame(
+        sample.type,
+        sample.progress,
+        static_cast<double>(width()),
+        static_cast<double>(height()));
+
+    const auto to_transform = [](const TransitionLayer& layer) {
+        return SlidePaintTransform{
+            layer.opacity,
+            layer.translation_x,
+            layer.translation_y,
+            layer.scale,
+        };
+    };
+    if (sample.active && !outgoing_text_.isEmpty()) {
+        outgoing_renderer_.paint_lyrics(painter, rect(), to_transform(frame.outgoing));
+    }
+    incoming_renderer_.paint_lyrics(painter, rect(), to_transform(frame.incoming));
+}
+
+void AudienceLyricsOverlay::tick() {
+    const auto sample = transition_.sample(TransitionController::Clock::now());
+    if (!sample.active) {
+        transition_.complete();
+        outgoing_text_.clear();
+        update_timer_state(false);
+    }
+    update();
+}
+
+void AudienceLyricsOverlay::set_renderer_content(SlideRenderer& renderer, const QString& text) {
+    renderer.set_content(SlideRenderData{
+        text,
+        {},
+        domain::FitMode::cover,
+        true,
+        false,
+        SlideTextMode::audience,
+        {},
+    });
+}
+
+void AudienceLyricsOverlay::update_timer_state(bool active) noexcept {
+    if (active) {
+        timer_->start(static_cast<int>(frame_interval_.count()));
+    } else {
+        timer_->stop();
+    }
+}
+
+}  // namespace shekinah::media
