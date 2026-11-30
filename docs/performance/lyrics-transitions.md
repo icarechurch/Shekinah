@@ -47,3 +47,11 @@ diagnostics and is unchanged by lyric-only changes.
 No minimum-spec acceptance claim is made until the actual Celeron N4000/UHD
 600 benchmark procedure has been completed. See
 [transition-benchmark.md](transition-benchmark.md).
+
+The current repository's composition root exposes one Audience Output. The
+`AudienceOutput` media component can be instantiated independently for
+additional outputs, and immutable stills are shared safely between instances.
+Video frame sharing across stage/stream outputs is not claimed yet because
+those output surfaces and a shared Qt video-sink registry do not exist in the
+current application; each output remains isolated rather than sharing unsafe
+GPU resources.
