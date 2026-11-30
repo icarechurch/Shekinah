@@ -2,6 +2,7 @@
 
 #include "shekinah/media/low_end_profile.hpp"
 #include "shekinah/media/transition.hpp"
+#include "shekinah/media/transition_effects.hpp"
 
 #include <chrono>
 
@@ -75,4 +76,36 @@ TEST_CASE("transition cancellation stops animation without changing generation")
     REQUIRE_FALSE(controller.active());
     REQUIRE(controller.generation() == generation);
     REQUIRE_FALSE(controller.sample(start + std::chrono::milliseconds{50}).active);
+}
+
+TEST_CASE("slide transitions move the incoming layer from the requested edge") {
+    const auto frame = transition_frame(TransitionType::slide_left, 0.0, 1280.0, 720.0);
+
+    REQUIRE(frame.outgoing.translation_x == 0.0);
+    REQUIRE(frame.incoming.translation_x == 1280.0);
+    REQUIRE(frame.incoming.translation_y == 0.0);
+
+    const auto complete = transition_frame(TransitionType::slide_left, 1.0, 1280.0, 720.0);
+    REQUIRE(complete.outgoing.translation_x == -1280.0);
+    REQUIRE(complete.incoming.translation_x == 0.0);
+}
+
+TEST_CASE("crossfade preserves total opacity while fade exposes a black midpoint") {
+    const auto crossfade = transition_frame(TransitionType::crossfade, 0.5, 1280.0, 720.0);
+    REQUIRE(crossfade.outgoing.opacity == 0.5);
+    REQUIRE(crossfade.incoming.opacity == 0.5);
+
+    const auto fade = transition_frame(TransitionType::fade, 0.5, 1280.0, 720.0);
+    REQUIRE(fade.outgoing.opacity == 0.0);
+    REQUIRE(fade.incoming.opacity == 0.0);
+}
+
+TEST_CASE("scale transitions keep transforms bounded and end on the incoming layer") {
+    const auto initial = transition_frame(TransitionType::scale_in, 0.0, 1280.0, 720.0);
+    REQUIRE(initial.incoming.scale == 0.8);
+    REQUIRE(initial.incoming.opacity == 0.0);
+
+    const auto complete = transition_frame(TransitionType::scale_in, 1.0, 1280.0, 720.0);
+    REQUIRE(complete.incoming.scale == 1.0);
+    REQUIRE(complete.incoming.opacity == 1.0);
 }
