@@ -55,6 +55,34 @@ TEST_CASE("main window exposes project and presentation actions") {
     REQUIRE(require_action(QStringLiteral("blackout"))->shortcut() == QKeySequence{Qt::Key_B});
 }
 
+TEST_CASE("main window exposes configurable lyrics transition controls") {
+    ensure_qapplication();
+    ShekinahWindow window;
+
+    auto* fade = window.findChild<QAction*>(QStringLiteral("lyrics-transition-fade"));
+    auto* none = window.findChild<QAction*>(QStringLiteral("lyrics-transition-none"));
+    auto* duration = window.findChild<QAction*>(QStringLiteral("lyrics-transition-duration"));
+    REQUIRE(fade != nullptr);
+    REQUIRE(none != nullptr);
+    REQUIRE(duration != nullptr);
+
+    fade->trigger();
+    auto* output = window.audience_output();
+    output->present(shekinah::domain::ProgramState{
+        shekinah::domain::ProgramMode::cue,
+        shekinah::domain::CueRef{
+            shekinah::domain::ContentRef::song("song-a"),
+            shekinah::domain::CueId{"slide-1"}},
+    });
+    output->set_live_text(QStringLiteral("First"));
+    output->set_live_text(QStringLiteral("Second"));
+    REQUIRE(output->lyrics_transition_active());
+
+    none->trigger();
+    output->set_live_text(QStringLiteral("Third"));
+    REQUIRE_FALSE(output->lyrics_transition_active());
+}
+
 TEST_CASE("main window applies the bounded live-media admission thresholds") {
     ensure_qapplication();
     ShekinahWindow window;
