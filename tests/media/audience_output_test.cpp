@@ -386,6 +386,31 @@ TEST_CASE("audience lyric layers are cached until content changes") {
     REQUIRE(renderer.text_layer_rebuild_count() == 2);
 }
 
+TEST_CASE("slide renderer reuses a predecoded background image") {
+    ensure_qapplication();
+    QImage image{64, 64, QImage::Format_RGB32};
+    image.fill(Qt::green);
+
+    SlideRenderer renderer;
+    renderer.set_content(SlideRenderData{
+        {},
+        {},
+        FitMode::stretch,
+        false,
+        false,
+        SlideTextMode::audience,
+        image,
+    });
+
+    QImage canvas{100, 100, QImage::Format_ARGB32_Premultiplied};
+    canvas.fill(Qt::black);
+    QPainter painter{&canvas};
+    renderer.paint(painter, canvas.rect());
+
+    REQUIRE(canvas.pixelColor(50, 50).green() > 200);
+    REQUIRE(canvas.pixelColor(50, 50).red() < 100);
+}
+
 TEST_CASE("audience output exposes one video pause control") {
     ensure_qapplication();
     AudienceOutput output;
