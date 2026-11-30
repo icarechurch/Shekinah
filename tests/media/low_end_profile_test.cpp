@@ -121,7 +121,7 @@ TEST_CASE("low-resource performance mode keeps explicit bounded settings") {
     REQUIRE(profile.operator_preview_height == 360);
     REQUIRE(profile.video_width == 1280);
     REQUIRE(profile.video_height == 720);
-    REQUIRE(profile.transition_cache_bytes == 8ULL * 1024ULL * 1024ULL);
+    REQUIRE(profile.transition_cache_bytes == 16ULL * 1024ULL * 1024ULL);
     REQUIRE(profile.frame_interval() == std::chrono::milliseconds{41});
 }
 
