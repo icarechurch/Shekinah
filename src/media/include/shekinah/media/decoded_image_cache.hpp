@@ -16,6 +16,7 @@ public:
 
     [[nodiscard]] std::shared_ptr<const QImage> find(const std::string& key);
     void put(std::string key, QImage image);
+    void set_byte_cap(std::size_t byte_cap) noexcept;
     void clear() noexcept;
 
     [[nodiscard]] std::size_t resident_bytes() const noexcept { return resident_bytes_; }

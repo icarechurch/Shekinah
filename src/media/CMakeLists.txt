@@ -1,6 +1,7 @@
 add_library(shekinah_media STATIC
     audience_lyrics_overlay.cpp
     audience_lyrics_overlay.hpp
+    audience_output_shared_resources.hpp
     audience_video_output.cpp
     audience_video_output.hpp
     decoded_image_cache.cpp

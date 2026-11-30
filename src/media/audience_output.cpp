@@ -1,6 +1,7 @@
 #include "shekinah/media/audience_output.hpp"
 
 #include "audience_lyrics_overlay.hpp"
+#include "audience_output_shared_resources.hpp"
 #include "audience_video_output.hpp"
 
 #include <QGuiApplication>
@@ -99,6 +100,7 @@ void AudienceOutput::set_lyrics_frame_interval(std::chrono::milliseconds interva
 
 void AudienceOutput::set_performance_profile(PerformanceProfile profile) noexcept {
     performance_profile_ = profile;
+    set_shared_slide_image_cache_limit(performance_profile_.image_cache_bytes);
     lyrics_overlay_->set_frame_interval(performance_profile_.frame_interval());
 }
 

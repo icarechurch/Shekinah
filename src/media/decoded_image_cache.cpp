@@ -36,6 +36,11 @@ void DecodedImageCache::put(std::string key, QImage image) {
     evict_until_fit();
 }
 
+void DecodedImageCache::set_byte_cap(std::size_t byte_cap) noexcept {
+    byte_cap_ = byte_cap;
+    evict_until_fit();
+}
+
 void DecodedImageCache::clear() noexcept {
     entries_.clear();
     lru_.clear();

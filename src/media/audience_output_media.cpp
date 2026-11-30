@@ -17,6 +17,10 @@ DecodedImageCache& shared_slide_image_cache() {
 
 }  // namespace
 
+void set_shared_slide_image_cache_limit(std::size_t byte_cap) noexcept {
+    shared_slide_image_cache().set_byte_cap(byte_cap);
+}
+
 domain::Status AudienceOutput::load_slide_image(
     const std::filesystem::path& path, domain::FitMode background_fit) {
     if (!std::filesystem::is_regular_file(path)) {
