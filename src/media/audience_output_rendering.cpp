@@ -1,5 +1,6 @@
 #include "shekinah/media/audience_output.hpp"
 
+#include "audience_lyrics_overlay.hpp"
 #include "audience_video_output.hpp"
 
 #include <QPainter>
@@ -15,7 +16,7 @@ void AudienceOutput::paintEvent(QPaintEvent* event) {
         painter.fillRect(rect(), Qt::black);
         return;
     case domain::ProgramMode::cue:
-        slide_renderer_.paint(painter, rect());
+        slide_renderer_.paint_background(painter, rect());
         return;
     case domain::ProgramMode::clear:
         painter.fillRect(rect(), QColor{QStringLiteral("#101318")});
@@ -28,14 +29,16 @@ void AudienceOutput::paintEvent(QPaintEvent* event) {
 void AudienceOutput::resizeEvent(QResizeEvent* event) {
     QWidget::resizeEvent(event);
     video_output_->set_geometry(rect());
+    lyrics_overlay_->setGeometry(rect());
+    lyrics_overlay_->raise();
 }
 
 void AudienceOutput::update_slide_renderer() {
     slide_renderer_.set_content(SlideRenderData{
-        live_text_,
+        {},
         slide_background_path_,
         slide_background_fit_,
-        true,
+        false,
         false,
         SlideTextMode::audience,
         slide_background_image_,

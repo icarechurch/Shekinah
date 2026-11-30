@@ -3,12 +3,14 @@
 #include "shekinah/domain/model.hpp"
 #include "shekinah/domain/result.hpp"
 #include "shekinah/media/slide_renderer.hpp"
+#include "shekinah/media/transition.hpp"
 
 #include <QImage>
 #include <QWidget>
 #include <QString>
 
 #include <filesystem>
+#include <chrono>
 #include <memory>
 
 class QScreen;
@@ -18,6 +20,7 @@ namespace shekinah::media {
 enum class OutputMode { hidden, movable, fullscreen };
 
 class AudienceVideoOutput;
+class AudienceLyricsOverlay;
 
 class AudienceOutput final : public QWidget {
 public:
@@ -28,6 +31,8 @@ public:
     void show_movable();
     void present(const domain::ProgramState& program);
     void set_live_text(QString text);
+    void set_lyrics_transition(TransitionSpec spec) noexcept;
+    void set_lyrics_frame_interval(std::chrono::milliseconds interval) noexcept;
     void set_video_paused(bool paused) noexcept;
     domain::Status load_slide_image(
         const std::filesystem::path& path,
@@ -59,6 +64,7 @@ private:
     domain::FitMode slide_background_fit_{domain::FitMode::cover};
     SlideRenderer slide_renderer_;
     std::unique_ptr<AudienceVideoOutput> video_output_;
+    std::unique_ptr<AudienceLyricsOverlay> lyrics_overlay_;
 };
 
 }  // namespace shekinah::media

@@ -1,5 +1,6 @@
 #include "shekinah/media/audience_output.hpp"
 
+#include "audience_lyrics_overlay.hpp"
 #include "audience_video_output.hpp"
 
 #include <QGuiApplication>
@@ -14,7 +15,10 @@ AudienceOutput::AudienceOutput(QWidget* parent) : QWidget(parent) {
     setAttribute(Qt::WA_OpaquePaintEvent);
     resize(1280, 720);
     video_output_ = std::make_unique<AudienceVideoOutput>(this);
+    lyrics_overlay_ = std::make_unique<AudienceLyricsOverlay>(this);
     video_output_->set_geometry(rect());
+    lyrics_overlay_->setGeometry(rect());
+    lyrics_overlay_->raise();
     update_slide_renderer();
 }
 
@@ -52,19 +56,32 @@ void AudienceOutput::present(const domain::ProgramState& program) {
     if (program_.mode != domain::ProgramMode::cue) {
         video_output_->set_visible(false);
         live_text_.clear();
+        lyrics_overlay_->clear();
+        lyrics_overlay_->setVisible(false);
         slide_background_path_.clear();
         slide_background_image_ = {};
         update_slide_renderer();
-    } else if (video_output_->loaded()) {
-        video_output_->set_visible(true);
+    } else {
+        lyrics_overlay_->setVisible(true);
+        if (video_output_->loaded()) {
+            video_output_->set_visible(true);
+        }
     }
     update();
 }
 
 void AudienceOutput::set_live_text(QString text) {
     live_text_ = std::move(text);
-    update_slide_renderer();
+    lyrics_overlay_->set_text(live_text_);
     update();
+}
+
+void AudienceOutput::set_lyrics_transition(TransitionSpec spec) noexcept {
+    lyrics_overlay_->set_transition(spec);
+}
+
+void AudienceOutput::set_lyrics_frame_interval(std::chrono::milliseconds interval) noexcept {
+    lyrics_overlay_->set_frame_interval(interval);
 }
 
 void AudienceOutput::set_video_paused(bool paused) noexcept {
