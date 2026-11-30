@@ -12,6 +12,7 @@ add_library(shekinah_media STATIC
     memory_diagnostics.cpp
     performance_profile.cpp
     render_metrics.cpp
+    video_playback.cpp
     slide_renderer.cpp
     slide_renderer_background.cpp
     slide_renderer_background.hpp
