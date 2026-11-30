@@ -174,6 +174,7 @@ TEST_CASE("cue preview, program preview, and audience output match proportionall
             true,
             false,
             mode,
+            {},
         });
         QImage rendered{size, QImage::Format_ARGB32_Premultiplied};
         rendered.fill(background);
@@ -226,6 +227,7 @@ TEST_CASE("slide previews fit multi-line lyrics inside compact cards without edg
         true,
         false,
         SlideTextMode::preview,
+        {},
     });
 
     const QColor background{QStringLiteral("#182337")};
@@ -310,6 +312,7 @@ TEST_CASE("slide renderer clips cover backgrounds strictly to the viewport") {
         false,
         false,
         SlideTextMode::preview,
+        {},
     });
 
     QImage canvas{240, 140, QImage::Format_ARGB32_Premultiplied};
@@ -338,6 +341,7 @@ TEST_CASE("slide renderer applies opacity without rebuilding slide content") {
         false,
         false,
         SlideTextMode::preview,
+        {},
     });
 
     QImage canvas{100, 100, QImage::Format_ARGB32_Premultiplied};
@@ -361,6 +365,7 @@ TEST_CASE("audience lyric layers are cached until content changes") {
         true,
         false,
         SlideTextMode::audience,
+        {},
     });
 
     QImage canvas{320, 180, QImage::Format_ARGB32_Premultiplied};
@@ -380,6 +385,7 @@ TEST_CASE("audience lyric layers are cached until content changes") {
         true,
         false,
         SlideTextMode::audience,
+        {},
     });
     QPainter third_painter{&canvas};
     renderer.paint(third_painter, canvas.rect());
