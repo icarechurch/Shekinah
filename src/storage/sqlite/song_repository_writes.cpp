@@ -3,6 +3,8 @@
 #include "internal/song_repository_writes.hpp"
 #include "internal/sqlite_support.hpp"
 
+#include <algorithm>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>
@@ -11,6 +13,7 @@ namespace shekinah::storage {
 namespace {
 
 using sqlite_internal::Statement;
+using sqlite_internal::bind_optional_integer;
 using sqlite_internal::bind_optional_text;
 using sqlite_internal::bind_text;
 using sqlite_internal::sqlite_failure;
@@ -27,9 +30,12 @@ domain::Result<domain::Song> SqliteSongRepository::save_song(const domain::Song&
     const auto status = store_.transaction([&](sqlite3* database) {
         Statement song_statement{
             database,
-            "INSERT INTO songs(id,title,default_background_asset_id) VALUES(?1,?2,?3) "
+            "INSERT INTO songs(id,title,default_background_asset_id,default_transition_type,"
+            "default_transition_duration_ms) VALUES(?1,?2,?3,?4,?5) "
             "ON CONFLICT(id) DO UPDATE SET title=excluded.title, "
-            "default_background_asset_id=excluded.default_background_asset_id, archived=0;"};
+            "default_background_asset_id=excluded.default_background_asset_id, "
+            "default_transition_type=excluded.default_transition_type, "
+            "default_transition_duration_ms=excluded.default_transition_duration_ms, archived=0;"};
         if (!song_statement.ready()) {
             return sqlite_failure(database, "Could not prepare Song save");
         }
@@ -44,6 +50,21 @@ domain::Result<domain::Song> SqliteSongRepository::save_song(const domain::Song&
                                                                 song.default_background->asset.value}
                                                           : std::nullopt;
         if (const auto bound = bind_optional_text(song_statement, 3, background); !bound) {
+            return bound;
+        }
+        const std::optional<std::int64_t> transition_type =
+            song.default_lyrics_transition.has_value()
+                ? std::optional<std::int64_t>{static_cast<std::int64_t>(
+                      song.default_lyrics_transition->type)}
+                : std::nullopt;
+        const std::optional<std::int64_t> transition_duration =
+            song.default_lyrics_transition.has_value()
+                ? std::optional<std::int64_t>{std::max(0, song.default_lyrics_transition->duration_ms)}
+                : std::nullopt;
+        if (const auto bound = bind_optional_integer(song_statement, 4, transition_type); !bound) {
+            return bound;
+        }
+        if (const auto bound = bind_optional_integer(song_statement, 5, transition_duration); !bound) {
             return bound;
         }
         if (const auto stepped = step_done(song_statement, "Song save failed"); !stepped) {

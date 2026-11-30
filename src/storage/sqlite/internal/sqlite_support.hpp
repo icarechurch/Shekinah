@@ -69,6 +69,16 @@ inline domain::Status bind_integer(Statement& statement, int index, std::int64_t
     return domain::success();
 }
 
+inline domain::Status bind_optional_integer(
+    Statement& statement, int index, const std::optional<std::int64_t>& value) {
+    const int result = value.has_value() ? sqlite3_bind_int64(statement.get(), index, *value)
+                                         : sqlite3_bind_null(statement.get(), index);
+    if (result != SQLITE_OK) {
+        return sqlite_failure(statement.database(), "SQLite optional integer bind failed");
+    }
+    return domain::success();
+}
+
 inline domain::Status step_done(Statement& statement, const char* operation) {
     if (sqlite3_step(statement.get()) != SQLITE_DONE) {
         return sqlite_failure(statement.database(), operation);

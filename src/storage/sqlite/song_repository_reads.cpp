@@ -4,7 +4,9 @@
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <string>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -14,11 +16,29 @@ namespace {
 using sqlite_internal::Statement;
 using sqlite_internal::bind_text;
 
+std::optional<domain::LyricsTransition> read_transition(
+    sqlite3_stmt* statement, int type_index, int duration_index) {
+    if (sqlite3_column_type(statement, type_index) == SQLITE_NULL) {
+        return std::nullopt;
+    }
+    const auto raw_type = sqlite3_column_int(statement, type_index);
+    constexpr int transition_count = 9;
+    if (raw_type < 0 || raw_type >= transition_count) {
+        return std::nullopt;
+    }
+    const auto raw_duration = sqlite3_column_type(statement, duration_index) == SQLITE_NULL
+                                  ? 0
+                                  : sqlite3_column_int(statement, duration_index);
+    return domain::LyricsTransition{
+        static_cast<domain::LyricsTransitionType>(raw_type), std::max(0, raw_duration)};
+}
+
 }  // namespace
 
 domain::Result<domain::Song> SqliteSongRepository::load_song(const domain::SongId& id) const {
     Statement song_statement{store_.native_handle(),
-                             "SELECT title,default_background_asset_id FROM songs "
+                             "SELECT title,default_background_asset_id,default_transition_type,"
+                             "default_transition_duration_ms FROM songs "
                              "WHERE id=?1 AND archived=0 LIMIT 1;"};
     if (!song_statement.ready()) {
         return domain::Result<domain::Song>::fail(
@@ -42,9 +62,11 @@ domain::Result<domain::Song> SqliteSongRepository::load_song(const domain::SongI
         default_background = domain::BackgroundRef{
             domain::AssetId{reinterpret_cast<const char*>(raw_background)}, domain::FitMode::cover};
     }
+    const auto default_transition = read_transition(song_statement.get(), 2, 3);
 
     Statement slide_statement{store_.native_handle(),
-                              "SELECT id,section_label,lines_json,background_asset_id FROM song_slides "
+                              "SELECT id,section_label,lines_json,background_asset_id,transition_type,"
+                              "transition_duration_ms FROM song_slides "
                               "WHERE song_id=?1 ORDER BY ordinal ASC;"};
     if (!slide_statement.ready()) {
         return domain::Result<domain::Song>::fail(
@@ -80,11 +102,13 @@ domain::Result<domain::Song> SqliteSongRepository::load_song(const domain::SongI
                 domain::FitMode::cover,
             };
         }
+        const auto transition = read_transition(slide_statement.get(), 4, 5);
         slides.push_back(domain::Slide{
             domain::CueId{reinterpret_cast<const char*>(raw_id)},
             reinterpret_cast<const char*>(raw_section),
             std::move(lines),
             background,
+            transition,
         });
     }
     if (result != SQLITE_DONE) {
@@ -96,6 +120,7 @@ domain::Result<domain::Song> SqliteSongRepository::load_song(const domain::SongI
         reinterpret_cast<const char*>(raw_title),
         default_background,
         std::move(slides),
+        default_transition,
     });
 }
 

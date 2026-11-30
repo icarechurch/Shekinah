@@ -146,6 +146,35 @@ TEST_CASE("SQLite content repository round-trips a Song Reflow document and spli
     REQUIRE(document->to_slides().size() == 2);
 }
 
+TEST_CASE("SQLite content repository round-trips song and slide lyric transitions") {
+    auto project = TestProject::create();
+    auto store = ProjectStore::create_or_open(project.root() / "Sunday");
+    REQUIRE(store);
+    SqliteContentRepository repository{*store};
+    const Song song{
+        SongId{"song-transitions"},
+        "Transition Song",
+        std::nullopt,
+        {Slide{CueId{"slide-0"}, "Verse", {"First"}, std::nullopt},
+         Slide{CueId{"slide-1"},
+               "Chorus",
+               {"Second"},
+               std::nullopt,
+               LyricsTransition{LyricsTransitionType::slide_right, 275}}},
+        LyricsTransition{LyricsTransitionType::crossfade, 450},
+    };
+
+    REQUIRE(repository.save_song(song));
+    const auto loaded = repository.load_song(song.id);
+    const LyricsTransition expected_song_transition{LyricsTransitionType::crossfade, 450};
+    const LyricsTransition expected_slide_transition{LyricsTransitionType::slide_right, 275};
+
+    REQUIRE(loaded);
+    REQUIRE(loaded->default_lyrics_transition == expected_song_transition);
+    REQUIRE_FALSE(loaded->slides[0].lyrics_transition.has_value());
+    REQUIRE(loaded->slides[1].lyrics_transition == expected_slide_transition);
+}
+
 TEST_CASE("reusable content cannot be archived while a service order references it") {
     auto project = TestProject::create();
     auto store = ProjectStore::create_or_open(project.root() / "Sunday");

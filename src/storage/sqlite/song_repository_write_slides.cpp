@@ -4,6 +4,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
+#include <cstdint>
 #include <optional>
 
 namespace shekinah::storage::song_repository_internal {
@@ -11,6 +13,7 @@ namespace {
 
 using sqlite_internal::Statement;
 using sqlite_internal::bind_integer;
+using sqlite_internal::bind_optional_integer;
 using sqlite_internal::bind_optional_text;
 using sqlite_internal::bind_text;
 using sqlite_internal::sqlite_failure;
@@ -21,8 +24,8 @@ using sqlite_internal::step_done;
 domain::Status write_slides(sqlite3* database, const domain::Song& song) {
     Statement slide_insert{
         database,
-        "INSERT INTO song_slides(id,song_id,ordinal,section_label,lines_json,background_asset_id) "
-        "VALUES(?1,?2,?3,?4,?5,?6);"};
+        "INSERT INTO song_slides(id,song_id,ordinal,section_label,lines_json,background_asset_id,"
+        "transition_type,transition_duration_ms) VALUES(?1,?2,?3,?4,?5,?6,?7,?8);"};
     if (!slide_insert.ready()) {
         return sqlite_failure(database, "Could not prepare Song slide save");
     }
@@ -52,6 +55,21 @@ domain::Status write_slides(sqlite3* database, const domain::Song& song) {
                                                                 slide.background->asset.value}
                                                           : std::nullopt;
         if (const auto bound = bind_optional_text(slide_insert, 6, background); !bound) {
+            return bound;
+        }
+        const std::optional<std::int64_t> transition_type =
+            slide.lyrics_transition.has_value()
+                ? std::optional<std::int64_t>{static_cast<std::int64_t>(
+                      slide.lyrics_transition->type)}
+                : std::nullopt;
+        const std::optional<std::int64_t> transition_duration =
+            slide.lyrics_transition.has_value()
+                ? std::optional<std::int64_t>{std::max(0, slide.lyrics_transition->duration_ms)}
+                : std::nullopt;
+        if (const auto bound = bind_optional_integer(slide_insert, 7, transition_type); !bound) {
+            return bound;
+        }
+        if (const auto bound = bind_optional_integer(slide_insert, 8, transition_duration); !bound) {
             return bound;
         }
         if (const auto stepped = step_done(slide_insert, "Song slide save failed"); !stepped) {

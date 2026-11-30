@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS songs(
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
     default_background_asset_id TEXT REFERENCES assets(id) ON DELETE SET NULL,
+    default_transition_type INTEGER,
+    default_transition_duration_ms INTEGER,
     archived INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS song_reflow_documents(
@@ -46,6 +48,8 @@ CREATE TABLE IF NOT EXISTS song_slides(
     section_label TEXT NOT NULL DEFAULT '',
     lines_json TEXT NOT NULL,
     background_asset_id TEXT REFERENCES assets(id) ON DELETE SET NULL,
+    transition_type INTEGER,
+    transition_duration_ms INTEGER,
     UNIQUE(song_id, ordinal)
 );
 CREATE TABLE IF NOT EXISTS sermon_decks(

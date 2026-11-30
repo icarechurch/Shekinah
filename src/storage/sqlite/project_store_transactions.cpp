@@ -2,6 +2,32 @@
 
 #include "project_store_schema.hpp"
 
+#include <iterator>
+#include <string>
+#include <utility>
+
+namespace {
+
+bool column_exists(sqlite3* database, const char* table, const char* column) {
+    const std::string query = std::string{"PRAGMA table_info("} + table + ");";
+    sqlite3_stmt* statement = nullptr;
+    if (sqlite3_prepare_v2(database, query.c_str(), -1, &statement, nullptr) != SQLITE_OK) {
+        return false;
+    }
+    bool found = false;
+    while (sqlite3_step(statement) == SQLITE_ROW) {
+        const auto* raw_name = sqlite3_column_text(statement, 1);
+        if (raw_name != nullptr && std::string{reinterpret_cast<const char*>(raw_name)} == column) {
+            found = true;
+            break;
+        }
+    }
+    sqlite3_finalize(statement);
+    return found;
+}
+
+}  // namespace
+
 namespace shekinah::storage {
 
 domain::Status ProjectStore::migrate() {
@@ -20,13 +46,43 @@ domain::Status ProjectStore::migrate() {
         }
     }
     if (schema_version() < 2) {
-        if (const auto status = execute(
-                "ALTER TABLE assets ADD COLUMN size_bytes INTEGER NOT NULL DEFAULT 0;");
+        if (!column_exists(database_, "assets", "size_bytes")) {
+            if (const auto status = execute(
+                    "ALTER TABLE assets ADD COLUMN size_bytes INTEGER NOT NULL DEFAULT 0;");
+                !status) {
+                execute("ROLLBACK;");
+                return status;
+            }
+        }
+        if (const auto status = execute("INSERT OR IGNORE INTO schema_migrations(version) VALUES(2);");
             !status) {
             execute("ROLLBACK;");
             return status;
         }
-        if (const auto status = execute("INSERT OR IGNORE INTO schema_migrations(version) VALUES(2);");
+    }
+    if (schema_version() < 3) {
+        const std::pair<const char*, const char*> columns[] = {
+            {"songs", "default_transition_type"},
+            {"songs", "default_transition_duration_ms"},
+            {"song_slides", "transition_type"},
+            {"song_slides", "transition_duration_ms"},
+        };
+        const char* definitions[] = {
+            "ALTER TABLE songs ADD COLUMN default_transition_type INTEGER;",
+            "ALTER TABLE songs ADD COLUMN default_transition_duration_ms INTEGER;",
+            "ALTER TABLE song_slides ADD COLUMN transition_type INTEGER;",
+            "ALTER TABLE song_slides ADD COLUMN transition_duration_ms INTEGER;",
+        };
+        for (std::size_t index = 0; index != std::size(columns); ++index) {
+            if (column_exists(database_, columns[index].first, columns[index].second)) {
+                continue;
+            }
+            if (const auto status = execute(definitions[index]); !status) {
+                execute("ROLLBACK;");
+                return status;
+            }
+        }
+        if (const auto status = execute("INSERT OR IGNORE INTO schema_migrations(version) VALUES(3);");
             !status) {
             execute("ROLLBACK;");
             return status;
