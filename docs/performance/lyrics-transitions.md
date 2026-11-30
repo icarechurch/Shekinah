@@ -36,6 +36,24 @@ cache budget. The lyric overlay keeps at most one incoming and one outgoing
 layer while active and releases the outgoing layer on completion. It does not
 silently change or disable the selected transition.
 
+## Per-song and per-slide settings
+
+The View setting is the global fallback. A song can store its own default in
+the Song Reflow editor by selecting a transition and duration instead of
+`Global default`. Each slide can independently override that song default in
+the Inspector. Selecting `Song default` removes the slide override.
+
+The effective precedence is:
+
+1. slide override, when present;
+2. song default, when present;
+3. the global View setting.
+
+This allows a song with 10–30 slides to have a distinct transition on every
+slide without duplicating or restarting its background video. The first lyric
+shown also uses the resolved transition, so the setting applies consistently
+from the beginning of a presentation.
+
 ## Reliability behavior
 
 Rapid slide changes supersede the current transition generation. The most
