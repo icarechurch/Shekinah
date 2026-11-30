@@ -500,6 +500,12 @@ TEST_CASE("audience output loads one loop video and releases it on clear") {
     AudienceOutput output;
     REQUIRE(output.load_loop_video(temporary.fileName().toStdString()));
     REQUIRE(output.loop_video_loaded());
+    REQUIRE(output.video_load_count() == 1);
+    output.set_lyrics_transition(
+        TransitionSpec{TransitionType::crossfade, std::chrono::milliseconds{300}});
+    output.set_live_text(QStringLiteral("First lyrics"));
+    output.set_live_text(QStringLiteral("Second lyrics"));
+    REQUIRE(output.video_load_count() == 1);
     output.clear_loop_video();
     REQUIRE_FALSE(output.loop_video_loaded());
 }
