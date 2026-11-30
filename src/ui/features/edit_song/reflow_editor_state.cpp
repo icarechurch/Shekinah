@@ -2,8 +2,11 @@
 
 #include "shekinah/ui/reflow_text_edit.hpp"
 
+#include <QComboBox>
 #include <QLineEdit>
+#include <QSpinBox>
 
+#include <algorithm>
 #include <utility>
 
 namespace shekinah::ui {
@@ -21,6 +24,17 @@ void ReflowEditorDialog::set_reflow_document(application::SongReflowDocument doc
 void ReflowEditorDialog::load_song(domain::SongId id) { song_id_ = std::move(id); }
 
 void ReflowEditorDialog::set_title(QString title) { title_->setText(std::move(title)); }
+
+void ReflowEditorDialog::set_lyrics_transition(
+    std::optional<domain::LyricsTransition> transition) {
+    if (!transition.has_value()) {
+        lyrics_transition_->setCurrentIndex(0);
+        lyrics_transition_duration_->setValue(0);
+        return;
+    }
+    lyrics_transition_->setCurrentIndex(static_cast<int>(transition->type) + 1);
+    lyrics_transition_duration_->setValue(std::max(0, transition->duration_ms));
+}
 
 domain::Status ReflowEditorDialog::save_song() const {
     if (song_id_.empty()) {
@@ -43,11 +57,19 @@ domain::Result<domain::Song> ReflowEditorDialog::draft_song() const {
     if (!status) {
         return domain::Result<domain::Song>::fail(status.error());
     }
+    std::optional<domain::LyricsTransition> transition;
+    if (lyrics_transition_->currentIndex() > 0) {
+        transition = domain::LyricsTransition{
+            static_cast<domain::LyricsTransitionType>(lyrics_transition_->currentIndex() - 1),
+            std::max(0, lyrics_transition_duration_->value()),
+        };
+    }
     return domain::Result<domain::Song>::ok(domain::Song{
         song_id_,
         title_->text().trimmed().toStdString(),
         std::nullopt,
         editor_->reflow_document().to_slides(),
+        transition,
     });
 }
 

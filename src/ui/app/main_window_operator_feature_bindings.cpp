@@ -55,8 +55,13 @@ void ShekinahWindow::configure_operator_feature_handlers() {
             insert_asset_at_slide_position(index, std::move(asset));
         });
     operator_page_->set_inspector_save_handler(
-        [this](domain::CueId cue, std::string section, std::vector<std::string> lines, domain::FitMode fit) {
-            save_inspected_slide(std::move(cue), std::move(section), std::move(lines), fit);
+        [this](domain::CueId cue,
+               std::string section,
+               std::vector<std::string> lines,
+               domain::FitMode fit,
+               std::optional<domain::LyricsTransition> transition) {
+            save_inspected_slide(std::move(cue), std::move(section), std::move(lines), fit,
+                                 std::move(transition));
         });
 }
 

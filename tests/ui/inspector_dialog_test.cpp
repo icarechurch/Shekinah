@@ -7,6 +7,7 @@
 #include <QMenu>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSpinBox>
 
 #include "shekinah/ui/inspector_dialog.hpp"
 #include "shekinah/ui/operator_page.hpp"
@@ -89,14 +90,17 @@ TEST_CASE("Inspector edits a slide draft without closing the non-live popup") {
     std::string saved_section;
     std::vector<std::string> saved_lines;
     shekinah::domain::FitMode saved_fit = shekinah::domain::FitMode::contain;
+    std::optional<LyricsTransition> saved_transition;
     dialog.set_save_handler([&](shekinah::domain::CueId cue,
                                 std::string section,
                                 std::vector<std::string> lines,
-                                shekinah::domain::FitMode fit) {
+                                shekinah::domain::FitMode fit,
+                                std::optional<LyricsTransition> transition) {
         saved_cue = std::move(cue);
         saved_section = std::move(section);
         saved_lines = std::move(lines);
         saved_fit = fit;
+        saved_transition = std::move(transition);
     });
     dialog.show_slide(ContentRef::song("song-a"),
                       CueId{"slide-1"},
@@ -110,6 +114,12 @@ TEST_CASE("Inspector edits a slide draft without closing the non-live popup") {
     auto* fit = dialog.findChild<QComboBox*>(QStringLiteral("inspector-fit-mode"));
     REQUIRE(fit != nullptr);
     fit->setCurrentText(QStringLiteral("Contain"));
+    auto* transition =
+        dialog.findChild<QComboBox*>(QStringLiteral("inspector-lyrics-transition"));
+    REQUIRE(transition != nullptr);
+    transition->setCurrentText(QStringLiteral("Slide right"));
+    dialog.findChild<QSpinBox*>(QStringLiteral("inspector-lyrics-transition-duration"))
+        ->setValue(275);
     auto* buttons = dialog.findChild<QDialogButtonBox*>(QStringLiteral("inspector-buttons"));
     REQUIRE(buttons != nullptr);
     buttons->button(QDialogButtonBox::Save)->click();
@@ -118,5 +128,7 @@ TEST_CASE("Inspector edits a slide draft without closing the non-live popup") {
     REQUIRE(saved_section == "Bridge");
     REQUIRE(saved_lines == std::vector<std::string>{"Bridge line 1", "Bridge line 2"});
     REQUIRE(saved_fit == FitMode::contain);
+    const LyricsTransition expected_transition{LyricsTransitionType::slide_right, 275};
+    REQUIRE(saved_transition == expected_transition);
     REQUIRE(dialog.isVisible());
 }

@@ -41,7 +41,8 @@ std::optional<SlideInspection> SlideInspectionCoordinator::inspect(
                                slide->section,
                                slide->lines,
                                slide->background.has_value() ? slide->background->fit
-                                                             : domain::FitMode::cover};
+                                                             : domain::FitMode::cover,
+                               slide->lyrics_transition};
     }
 
     const auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
@@ -54,7 +55,8 @@ std::optional<SlideInspection> SlideInspectionCoordinator::inspect(
     if (slide == sermon->slides.end()) {
         return std::nullopt;
     }
-    return SlideInspection{slide->id, "Sermon slide", {slide->image.value}, domain::FitMode::cover};
+    return SlideInspection{
+        slide->id, "Sermon slide", {slide->image.value}, domain::FitMode::cover, std::nullopt};
 }
 
 domain::Status SlideInspectionCoordinator::save_song_slide(
@@ -62,7 +64,8 @@ domain::Status SlideInspectionCoordinator::save_song_slide(
     const domain::CueId& cue,
     std::string section,
     std::vector<std::string> lines,
-    domain::FitMode fit) const {
+    domain::FitMode fit,
+    std::optional<domain::LyricsTransition> transition) const {
     if (!session_.is_open() || content.kind != domain::ContentKind::song) {
         return inspection_unavailable();
     }
@@ -81,6 +84,7 @@ domain::Status SlideInspectionCoordinator::save_song_slide(
     if (slide->background.has_value()) {
         slide->background->fit = fit;
     }
+    slide->lyrics_transition = std::move(transition);
     const auto saved = persistence_.save_song(*song);
     return saved ? domain::success() : domain::Status::fail(saved.error());
 }

@@ -21,19 +21,22 @@ void ShekinahWindow::show_inspector(const domain::CueId& cue) {
                                             inspection->cue,
                                             inspection->section,
                                             inspection->lines,
-                                            inspection->fit);
+                                            inspection->fit,
+                                            inspection->lyrics_transition);
 }
 
 void ShekinahWindow::save_inspected_slide(domain::CueId cue,
                                           std::string section,
                                           std::vector<std::string> lines,
-                                          domain::FitMode fit) {
+                                          domain::FitMode fit,
+                                          std::optional<domain::LyricsTransition> transition) {
     const auto selected = presentation_.selected_item();
     if (!selected.has_value() || selected->content.kind != domain::ContentKind::song) {
         return;
     }
     if (!project_services_->content().slide_inspection().save_song_slide(
-            selected->content, cue, std::move(section), std::move(lines), fit)) {
+            selected->content, cue, std::move(section), std::move(lines), fit,
+            std::move(transition))) {
         return;
     }
     refresh_library();

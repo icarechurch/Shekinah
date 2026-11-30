@@ -4,10 +4,12 @@
 #include "shekinah/ui/support/theme.hpp"
 
 #include <QListWidget>
+#include <QComboBox>
 #include <QDialogButtonBox>
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QSplitter>
 #include <QVBoxLayout>
 
@@ -21,6 +23,27 @@ ReflowEditorDialog::ReflowEditorDialog(QWidget* parent) : QDialog(parent) {
     title_->setObjectName(QStringLiteral("song-title"));
     title_->setPlaceholderText(QStringLiteral("Song title"));
     layout->addWidget(title_);
+
+    lyrics_transition_ = new QComboBox{this};
+    lyrics_transition_->setObjectName(QStringLiteral("song-lyrics-transition"));
+    lyrics_transition_->addItem(QStringLiteral("Global default"));
+    lyrics_transition_->addItem(QStringLiteral("Instant cut"));
+    lyrics_transition_->addItem(QStringLiteral("Fade"));
+    lyrics_transition_->addItem(QStringLiteral("Crossfade"));
+    lyrics_transition_->addItem(QStringLiteral("Slide left"));
+    lyrics_transition_->addItem(QStringLiteral("Slide right"));
+    lyrics_transition_->addItem(QStringLiteral("Slide up"));
+    lyrics_transition_->addItem(QStringLiteral("Slide down"));
+    lyrics_transition_->addItem(QStringLiteral("Scale in"));
+    lyrics_transition_->addItem(QStringLiteral("Scale out"));
+    layout->addWidget(lyrics_transition_);
+
+    lyrics_transition_duration_ = new QSpinBox{this};
+    lyrics_transition_duration_->setObjectName(QStringLiteral("song-lyrics-transition-duration"));
+    lyrics_transition_duration_->setRange(0, 60000);
+    lyrics_transition_duration_->setSingleStep(50);
+    lyrics_transition_duration_->setSuffix(QStringLiteral(" ms"));
+    layout->addWidget(lyrics_transition_duration_);
     auto* splitter = new QSplitter{Qt::Horizontal, this};
     editor_ = new ReflowTextEdit{splitter};
     thumbnails_ = new QListWidget{splitter};

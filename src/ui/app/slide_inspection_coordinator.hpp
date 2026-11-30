@@ -19,6 +19,7 @@ struct SlideInspection final {
     std::string section;
     std::vector<std::string> lines;
     domain::FitMode fit{domain::FitMode::cover};
+    std::optional<domain::LyricsTransition> lyrics_transition;
 };
 
 class SlideInspectionCoordinator final {
@@ -32,7 +33,8 @@ public:
                                                  const domain::CueId& cue,
                                                  std::string section,
                                                  std::vector<std::string> lines,
-                                                 domain::FitMode fit) const;
+                                                 domain::FitMode fit,
+                                                 std::optional<domain::LyricsTransition> transition) const;
 
 private:
     storage::ProjectSession& session_;

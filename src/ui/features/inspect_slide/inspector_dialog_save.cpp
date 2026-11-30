@@ -3,7 +3,9 @@
 #include <QComboBox>
 #include <QLineEdit>
 #include <QPlainTextEdit>
+#include <QSpinBox>
 
+#include <algorithm>
 #include <utility>
 
 namespace shekinah::ui {
@@ -22,7 +24,15 @@ void InspectorDialog::emit_save() {
     const auto fit = fit_mode_->currentIndex() == 0
                          ? domain::FitMode::contain
                          : fit_mode_->currentIndex() == 1 ? domain::FitMode::cover : domain::FitMode::stretch;
-    save_handler_(cue_, section_->text().trimmed().toStdString(), std::move(lines), fit);
+    std::optional<domain::LyricsTransition> transition;
+    if (lyrics_transition_->currentIndex() > 0) {
+        transition = domain::LyricsTransition{
+            static_cast<domain::LyricsTransitionType>(lyrics_transition_->currentIndex() - 1),
+            std::max(0, lyrics_transition_duration_->value()),
+        };
+    }
+    save_handler_(cue_, section_->text().trimmed().toStdString(), std::move(lines), fit,
+                  transition);
 }
 
 }  // namespace shekinah::ui

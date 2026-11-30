@@ -12,6 +12,7 @@
 class QComboBox;
 class QLineEdit;
 class QPlainTextEdit;
+class QSpinBox;
 
 namespace shekinah::ui {
 
@@ -20,7 +21,8 @@ public:
     using SaveHandler = std::function<void(domain::CueId,
                                            std::string,
                                            std::vector<std::string>,
-                                           domain::FitMode)>;
+                                           domain::FitMode,
+                                           std::optional<domain::LyricsTransition>)>;
 
     explicit InspectorDialog(QWidget* parent = nullptr);
 
@@ -29,7 +31,8 @@ public:
                     domain::CueId cue,
                     std::string section,
                     std::vector<std::string> lines,
-                    domain::FitMode fit);
+                    domain::FitMode fit,
+                    std::optional<domain::LyricsTransition> transition = {});
     void set_save_handler(SaveHandler handler) { save_handler_ = std::move(handler); }
     [[nodiscard]] const domain::ContentRef& requested_content() const noexcept { return content_; }
     [[nodiscard]] const domain::CueId& requested_cue() const noexcept { return cue_; }
@@ -43,6 +46,8 @@ private:
     QLineEdit* section_{nullptr};
     QPlainTextEdit* lyrics_{nullptr};
     QComboBox* fit_mode_{nullptr};
+    QComboBox* lyrics_transition_{nullptr};
+    QSpinBox* lyrics_transition_duration_{nullptr};
     SaveHandler save_handler_;
 };
 

@@ -8,7 +8,10 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace shekinah::ui {
 
@@ -41,6 +44,28 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
     fit_mode_->addItem(QStringLiteral("Stretch"));
     layout->addWidget(fit_mode_);
 
+    lyrics_transition_ = new QComboBox{this};
+    lyrics_transition_->setObjectName(QStringLiteral("inspector-lyrics-transition"));
+    lyrics_transition_->addItem(QStringLiteral("Song default"));
+    lyrics_transition_->addItem(QStringLiteral("Instant cut"));
+    lyrics_transition_->addItem(QStringLiteral("Fade"));
+    lyrics_transition_->addItem(QStringLiteral("Crossfade"));
+    lyrics_transition_->addItem(QStringLiteral("Slide left"));
+    lyrics_transition_->addItem(QStringLiteral("Slide right"));
+    lyrics_transition_->addItem(QStringLiteral("Slide up"));
+    lyrics_transition_->addItem(QStringLiteral("Slide down"));
+    lyrics_transition_->addItem(QStringLiteral("Scale in"));
+    lyrics_transition_->addItem(QStringLiteral("Scale out"));
+    layout->addWidget(lyrics_transition_);
+
+    lyrics_transition_duration_ = new QSpinBox{this};
+    lyrics_transition_duration_->setObjectName(
+        QStringLiteral("inspector-lyrics-transition-duration"));
+    lyrics_transition_duration_->setRange(0, 60000);
+    lyrics_transition_duration_->setSingleStep(50);
+    lyrics_transition_duration_->setSuffix(QStringLiteral(" ms"));
+    layout->addWidget(lyrics_transition_duration_);
+
     auto* buttons = new QDialogButtonBox{QDialogButtonBox::Save | QDialogButtonBox::Close, this};
     buttons->setObjectName(QStringLiteral("inspector-buttons"));
     QObject::connect(buttons->button(QDialogButtonBox::Save), &QPushButton::clicked, this,
@@ -61,6 +86,8 @@ void InspectorDialog::show_inspector(domain::ContentRef content, domain::CueId c
     section_->clear();
     lyrics_->clear();
     fit_mode_->setCurrentIndex(1);
+    lyrics_transition_->setCurrentIndex(0);
+    lyrics_transition_duration_->setValue(0);
     setWindowTitle(QStringLiteral("Inspector — %1").arg(QString::fromStdString(cue_.value)));
     show();
     raise();
@@ -71,7 +98,8 @@ void InspectorDialog::show_slide(domain::ContentRef content,
                                  domain::CueId cue,
                                  std::string section,
                                  std::vector<std::string> lines,
-                                 domain::FitMode fit) {
+                                 domain::FitMode fit,
+                                 std::optional<domain::LyricsTransition> transition) {
     content_ = std::move(content);
     cue_ = std::move(cue);
     section_->setText(QString::fromStdString(section));
@@ -84,6 +112,13 @@ void InspectorDialog::show_slide(domain::ContentRef content,
     }
     lyrics_->setPlainText(lyrics);
     fit_mode_->setCurrentIndex(fit == domain::FitMode::contain ? 0 : fit == domain::FitMode::cover ? 1 : 2);
+    if (transition.has_value()) {
+        lyrics_transition_->setCurrentIndex(static_cast<int>(transition->type) + 1);
+        lyrics_transition_duration_->setValue(std::max(0, transition->duration_ms));
+    } else {
+        lyrics_transition_->setCurrentIndex(0);
+        lyrics_transition_duration_->setValue(0);
+    }
     setWindowTitle(QStringLiteral("Inspector — %1").arg(QString::fromStdString(cue_.value)));
     show();
     raise();

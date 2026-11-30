@@ -44,6 +44,7 @@ domain::Result<domain::Song> SongAuthoringCoordinator::save_edited_song(
         if (index < existing.slides.size()) {
             draft.slides[index].id = existing.slides[index].id;
             draft.slides[index].background = existing.slides[index].background;
+            draft.slides[index].lyrics_transition = existing.slides[index].lyrics_transition;
         } else {
             draft.slides[index].id = domain::CueId{
                 draft.id.value + "-slide-" + std::to_string(index)};

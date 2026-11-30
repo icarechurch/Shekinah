@@ -106,7 +106,8 @@ private:
     void save_inspected_slide(domain::CueId cue,
                               std::string section,
                               std::vector<std::string> lines,
-                              domain::FitMode fit);
+                              domain::FitMode fit,
+                              std::optional<domain::LyricsTransition> transition);
     void duplicate_slide(const domain::CueId& cue);
     void delete_slide(const domain::CueId& cue);
 };

@@ -2,6 +2,8 @@
 
 #include <QApplication>
 #include <QPushButton>
+#include <QComboBox>
+#include <QSpinBox>
 #include <QTest>
 
 #include "shekinah/ui/reflow_editor_dialog.hpp"
@@ -82,6 +84,8 @@ TEST_CASE("Reflow editor validates and materializes a reusable Song draft") {
     dialog.load_song(shekinah::domain::SongId{"song-a"});
     dialog.set_title(QStringLiteral("Goodness"));
     dialog.set_text("You are good\nAll the time");
+    dialog.set_lyrics_transition(
+        shekinah::domain::LyricsTransition{shekinah::domain::LyricsTransitionType::fade, 450});
 
     const auto draft = dialog.draft_song();
 
@@ -89,6 +93,9 @@ TEST_CASE("Reflow editor validates and materializes a reusable Song draft") {
     REQUIRE(draft->id == shekinah::domain::SongId{"song-a"});
     REQUIRE(draft->title == "Goodness");
     REQUIRE(draft->slides.size() == 1);
+    const shekinah::domain::LyricsTransition expected_transition{
+        shekinah::domain::LyricsTransitionType::fade, 450};
+    REQUIRE(draft->default_lyrics_transition == expected_transition);
     REQUIRE_FALSE(ReflowEditorDialog{}.draft_song());
 }
 
