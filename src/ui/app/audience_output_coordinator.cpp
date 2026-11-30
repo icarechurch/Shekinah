@@ -21,12 +21,20 @@ void AudienceOutputCoordinator::set_present_live_media_callback(std::function<vo
     present_live_media_ = std::move(callback);
 }
 
+void AudienceOutputCoordinator::set_lyrics_transition(media::TransitionSpec spec) {
+    lyrics_transition_ = spec;
+    if (output_) {
+        output_->set_lyrics_transition(lyrics_transition_);
+    }
+}
+
 media::AudienceOutput* AudienceOutputCoordinator::ensure() {
     if (output_) {
         return output_.get();
     }
 
     output_ = std::make_unique<media::AudienceOutput>();
+    output_->set_lyrics_transition(lyrics_transition_);
     live_output_.set_audience_output(output_.get());
     output_->setWindowIcon(app_icon());
     output_->present(presentation_.program());

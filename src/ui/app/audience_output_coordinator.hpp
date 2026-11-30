@@ -1,6 +1,7 @@
 #pragma once
 
 #include "shekinah/domain/model.hpp"
+#include "shekinah/media/transition.hpp"
 
 #include <functional>
 #include <memory>
@@ -31,6 +32,7 @@ public:
     AudienceOutputCoordinator& operator=(const AudienceOutputCoordinator&) = delete;
 
     void set_present_live_media_callback(std::function<void()> callback);
+    void set_lyrics_transition(media::TransitionSpec spec);
     media::AudienceOutput* ensure();
     [[nodiscard]] media::AudienceOutput* current() const noexcept;
     void present(const domain::ProgramState& program) const;
@@ -42,6 +44,7 @@ private:
     main_window_internal::LiveOutputCoordinator& live_output_;
     application::PresentationService& presentation_;
     std::function<void()> present_live_media_;
+    media::TransitionSpec lyrics_transition_{};
     std::unique_ptr<media::AudienceOutput> output_;
 };
 
