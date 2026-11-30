@@ -2,6 +2,7 @@
 
 #include "shekinah/media/low_end_profile.hpp"
 #include "shekinah/media/performance_profile.hpp"
+#include "shekinah/media/render_metrics.hpp"
 #include "shekinah/media/transition.hpp"
 #include "shekinah/media/transition_effects.hpp"
 
@@ -132,4 +133,28 @@ TEST_CASE("frame-rate limits are clamped instead of producing an invalid timer")
     profile.set_target_frame_rate(120);
     REQUIRE(profile.target_frame_rate == 60);
     REQUIRE(profile.frame_interval() == std::chrono::milliseconds{16});
+}
+
+TEST_CASE("render metrics retain bounded samples and report tail latency") {
+    RenderMetrics metrics{3};
+    metrics.record_frame(10.0, false);
+    metrics.record_frame(20.0, false);
+    metrics.record_frame(30.0, true);
+    metrics.record_frame(40.0, false);
+    metrics.record_transition_latency(12.0);
+    metrics.record_input_latency(4.0);
+    metrics.record_system_sample(18.0, -1.0, 1234, 5678);
+
+    const auto snapshot = metrics.snapshot();
+    REQUIRE(snapshot.frame_count == 4);
+    REQUIRE(snapshot.dropped_frames == 1);
+    REQUIRE(snapshot.frame_times.sample_count == 3);
+    REQUIRE(snapshot.frame_times.median_ms == 30.0);
+    REQUIRE(snapshot.frame_times.p95_ms == 40.0);
+    REQUIRE(snapshot.frame_times.p99_ms == 40.0);
+    REQUIRE(snapshot.transition_latencies.p95_ms == 12.0);
+    REQUIRE(snapshot.input_latencies.median_ms == 4.0);
+    REQUIRE(snapshot.cpu_utilization_percent == 18.0);
+    REQUIRE(snapshot.working_set_bytes == 1234);
+    REQUIRE(snapshot.private_bytes == 5678);
 }
