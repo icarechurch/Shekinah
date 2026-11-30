@@ -8,6 +8,7 @@
 #include <QTemporaryFile>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <utility>
 
@@ -424,6 +425,36 @@ TEST_CASE("audience output exposes one video pause control") {
     REQUIRE(output.video_paused());
     output.set_video_paused(false);
     REQUIRE_FALSE(output.video_paused());
+}
+
+TEST_CASE("audience output defaults to instant lyric cuts") {
+    ensure_qapplication();
+    AudienceOutput output;
+    output.present(ProgramState{
+        ProgramMode::cue,
+        CueRef{ContentRef::song("song-a"), CueId{"slide-1"}},
+    });
+    output.set_live_text(QStringLiteral("First slide"));
+    output.set_live_text(QStringLiteral("Second slide"));
+
+    REQUIRE_FALSE(output.lyrics_transition_active());
+}
+
+TEST_CASE("audience output interrupts a lyric transition for rapid slide changes") {
+    ensure_qapplication();
+    AudienceOutput output;
+    output.set_lyrics_transition(
+        TransitionSpec{TransitionType::crossfade, std::chrono::milliseconds{500}});
+    output.present(ProgramState{
+        ProgramMode::cue,
+        CueRef{ContentRef::song("song-a"), CueId{"slide-1"}},
+    });
+    output.set_live_text(QStringLiteral("First slide"));
+    output.set_live_text(QStringLiteral("Second slide"));
+    REQUIRE(output.lyrics_transition_active());
+
+    output.set_live_text(QStringLiteral("Third slide"));
+    REQUIRE(output.lyrics_transition_active());
 }
 
 TEST_CASE("audience output decodes one bounded slide image and releases it") {
