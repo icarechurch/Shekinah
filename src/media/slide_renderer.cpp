@@ -36,6 +36,25 @@ void SlideRenderer::set_content(SlideRenderData content) {
 
 void SlideRenderer::paint(
     QPainter& painter, const QRect& viewport, const SlidePaintTransform& transform) {
+    paint_layers(painter, viewport, transform, true, true);
+}
+
+void SlideRenderer::paint_background(
+    QPainter& painter, const QRect& viewport, const SlidePaintTransform& transform) {
+    paint_layers(painter, viewport, transform, true, false);
+}
+
+void SlideRenderer::paint_lyrics(
+    QPainter& painter, const QRect& viewport, const SlidePaintTransform& transform) {
+    paint_layers(painter, viewport, transform, false, true);
+}
+
+void SlideRenderer::paint_layers(
+    QPainter& painter,
+    const QRect& viewport,
+    const SlidePaintTransform& transform,
+    bool draw_background,
+    bool draw_lyrics) {
     if (viewport.isEmpty() || transform.opacity <= 0.0 || transform.scale <= 0.0) {
         return;
     }
@@ -48,8 +67,12 @@ void SlideRenderer::paint(
     painter.scale(transform.scale, transform.scale);
     painter.translate(-center);
     painter.translate(transform.translation_x, transform.translation_y);
-    background_->paint(painter, viewport);
-    text_->paint(painter, viewport);
+    if (draw_background) {
+        background_->paint(painter, viewport);
+    }
+    if (draw_lyrics) {
+        text_->paint(painter, viewport);
+    }
     painter.restore();
 }
 

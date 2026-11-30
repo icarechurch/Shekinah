@@ -53,9 +53,24 @@ public:
         QPainter& painter,
         const QRect& viewport,
         const SlidePaintTransform& transform = {});
+    void paint_background(
+        QPainter& painter,
+        const QRect& viewport,
+        const SlidePaintTransform& transform = {});
+    void paint_lyrics(
+        QPainter& painter,
+        const QRect& viewport,
+        const SlidePaintTransform& transform = {});
     [[nodiscard]] std::size_t text_layer_rebuild_count() const noexcept;
 
 private:
+    void paint_layers(
+        QPainter& painter,
+        const QRect& viewport,
+        const SlidePaintTransform& transform,
+        bool draw_background,
+        bool draw_lyrics);
+
     SlideRenderData content_;
     std::unique_ptr<SlideBackgroundRenderer> background_;
     std::unique_ptr<SlideTextRenderer> text_;
