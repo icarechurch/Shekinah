@@ -322,6 +322,35 @@ TEST_CASE("slide renderer clips cover backgrounds strictly to the viewport") {
     REQUIRE(canvas.pixelColor(100, 65).red() > 200);
 }
 
+TEST_CASE("slide renderer applies opacity without rebuilding slide content") {
+    ensure_qapplication();
+    QTemporaryFile temporary;
+    REQUIRE(temporary.open());
+    QImage image{100, 100, QImage::Format_RGB32};
+    image.fill(Qt::red);
+    REQUIRE(image.save(temporary.fileName(), "PNG"));
+
+    SlideRenderer renderer;
+    renderer.set_content(SlideRenderData{
+        {},
+        temporary.fileName(),
+        FitMode::stretch,
+        false,
+        false,
+        SlideTextMode::preview,
+    });
+
+    QImage canvas{100, 100, QImage::Format_ARGB32_Premultiplied};
+    canvas.fill(Qt::black);
+    QPainter painter{&canvas};
+    renderer.paint(painter, canvas.rect(), SlidePaintTransform{0.5, 0.0, 0.0, 1.0});
+
+    const auto center = canvas.pixelColor(50, 50);
+    REQUIRE(center.red() > 100);
+    REQUIRE(center.red() < 255);
+    REQUIRE(center.green() < 100);
+}
+
 TEST_CASE("audience output exposes one video pause control") {
     ensure_qapplication();
     AudienceOutput output;
