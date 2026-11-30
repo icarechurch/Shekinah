@@ -1,6 +1,7 @@
 #pragma once
 
 #include "shekinah/media/slide_renderer.hpp"
+#include "shekinah/media/render_metrics.hpp"
 #include "shekinah/media/transition.hpp"
 
 #include <QWidget>
@@ -24,6 +25,7 @@ public:
 
     [[nodiscard]] const QString& text() const noexcept { return current_text_; }
     [[nodiscard]] TransitionSpec transition() const noexcept { return transition_spec_; }
+    [[nodiscard]] RenderMetricsSnapshot metrics_snapshot() const { return metrics_.snapshot(); }
     [[nodiscard]] bool transition_active() const noexcept { return transition_.active(); }
 
 protected:
@@ -42,6 +44,7 @@ private:
     QString outgoing_text_;
     SlideRenderer outgoing_renderer_;
     SlideRenderer incoming_renderer_;
+    RenderMetrics metrics_;
 };
 
 }  // namespace shekinah::media

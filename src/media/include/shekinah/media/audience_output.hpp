@@ -4,6 +4,7 @@
 #include "shekinah/domain/result.hpp"
 #include "shekinah/media/slide_renderer.hpp"
 #include "shekinah/media/performance_profile.hpp"
+#include "shekinah/media/render_metrics.hpp"
 #include "shekinah/media/transition.hpp"
 
 #include <QImage>
@@ -47,6 +48,7 @@ public:
     [[nodiscard]] const domain::ProgramState& program() const noexcept { return program_; }
     [[nodiscard]] bool video_paused() const noexcept;
     [[nodiscard]] bool lyrics_transition_active() const noexcept;
+    [[nodiscard]] RenderMetricsSnapshot render_metrics() const;
     [[nodiscard]] const PerformanceProfile& performance_profile() const noexcept {
         return performance_profile_;
     }

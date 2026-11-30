@@ -73,6 +73,7 @@ void AudienceLyricsOverlay::set_frame_interval(std::chrono::milliseconds interva
 
 void AudienceLyricsOverlay::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
+    const auto frame_started = TransitionController::Clock::now();
     QPainter painter{this};
     const auto sample = transition_.sample(TransitionController::Clock::now());
     const auto frame = transition_frame(
@@ -93,6 +94,11 @@ void AudienceLyricsOverlay::paintEvent(QPaintEvent* event) {
         outgoing_renderer_.paint_lyrics(painter, rect(), to_transform(frame.outgoing));
     }
     incoming_renderer_.paint_lyrics(painter, rect(), to_transform(frame.incoming));
+    metrics_.record_frame(
+        std::chrono::duration<double, std::milli>{
+            TransitionController::Clock::now() - frame_started}
+            .count(),
+        false);
 }
 
 void AudienceLyricsOverlay::tick() {

@@ -33,6 +33,10 @@ bool AudienceOutput::lyrics_transition_active() const noexcept {
     return lyrics_overlay_->transition_active();
 }
 
+RenderMetricsSnapshot AudienceOutput::render_metrics() const {
+    return lyrics_overlay_->metrics_snapshot();
+}
+
 bool AudienceOutput::loop_video_loaded() const noexcept {
     return video_output_->loaded();
 }
