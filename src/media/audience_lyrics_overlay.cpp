@@ -32,8 +32,7 @@ void AudienceLyricsOverlay::set_text(QString text) {
     }
 
     const auto now = TransitionController::Clock::now();
-    const bool animate = !current_text_.isEmpty() &&
-                         transition_spec_.type != TransitionType::instant_cut &&
+    const bool animate = transition_spec_.type != TransitionType::instant_cut &&
                          transition_spec_.duration.count() > 0;
     if (animate) {
         outgoing_text_ = current_text_;
