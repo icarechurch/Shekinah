@@ -351,6 +351,41 @@ TEST_CASE("slide renderer applies opacity without rebuilding slide content") {
     REQUIRE(center.green() < 100);
 }
 
+TEST_CASE("audience lyric layers are cached until content changes") {
+    ensure_qapplication();
+    SlideRenderer renderer;
+    renderer.set_content(SlideRenderData{
+        QStringLiteral("Cached lyrics"),
+        {},
+        FitMode::cover,
+        true,
+        false,
+        SlideTextMode::audience,
+    });
+
+    QImage canvas{320, 180, QImage::Format_ARGB32_Premultiplied};
+    canvas.fill(Qt::transparent);
+    QPainter first_painter{&canvas};
+    renderer.paint(first_painter, canvas.rect());
+    REQUIRE(renderer.text_layer_rebuild_count() == 1);
+
+    QPainter second_painter{&canvas};
+    renderer.paint(second_painter, canvas.rect());
+    REQUIRE(renderer.text_layer_rebuild_count() == 1);
+
+    renderer.set_content(SlideRenderData{
+        QStringLiteral("New lyrics"),
+        {},
+        FitMode::cover,
+        true,
+        false,
+        SlideTextMode::audience,
+    });
+    QPainter third_painter{&canvas};
+    renderer.paint(third_painter, canvas.rect());
+    REQUIRE(renderer.text_layer_rebuild_count() == 2);
+}
+
 TEST_CASE("audience output exposes one video pause control") {
     ensure_qapplication();
     AudienceOutput output;
