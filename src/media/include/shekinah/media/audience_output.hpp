@@ -44,6 +44,7 @@ public:
     [[nodiscard]] OutputMode mode() const noexcept { return mode_; }
     [[nodiscard]] const domain::ProgramState& program() const noexcept { return program_; }
     [[nodiscard]] bool video_paused() const noexcept;
+    [[nodiscard]] bool lyrics_transition_active() const noexcept;
     [[nodiscard]] bool slide_image_loaded() const noexcept { return slide_image_loaded_; }
     [[nodiscard]] bool loop_video_loaded() const noexcept;
     [[nodiscard]] const QString& live_text() const noexcept { return live_text_; }

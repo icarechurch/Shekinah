@@ -28,6 +28,10 @@ bool AudienceOutput::video_paused() const noexcept {
     return video_output_->paused();
 }
 
+bool AudienceOutput::lyrics_transition_active() const noexcept {
+    return lyrics_overlay_->transition_active();
+}
+
 bool AudienceOutput::loop_video_loaded() const noexcept {
     return video_output_->loaded();
 }
