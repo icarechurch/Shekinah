@@ -19,11 +19,16 @@ SlideRenderer::SlideRenderer(SlideRenderer&&) noexcept = default;
 
 SlideRenderer& SlideRenderer::operator=(SlideRenderer&&) noexcept = default;
 
+std::size_t SlideRenderer::text_layer_rebuild_count() const noexcept {
+    return text_->layer_rebuild_count();
+}
+
 void SlideRenderer::set_content(SlideRenderData content) {
     content_ = std::move(content);
     background_->set_content(
         content_.background_path, content_.background_fit, content_.checkerboard_fallback);
-    text_->set_content(content_.text, content_.show_text);
+    text_->set_content(
+        content_.text, content_.show_text, content_.text_mode == SlideTextMode::audience);
 }
 
 void SlideRenderer::paint(

@@ -69,16 +69,42 @@ BuiltTextLayout build_text_layout(const QFont& base_font,
 
 }  // namespace
 
-void SlideTextRenderer::set_content(QString text, bool show_text) {
+void SlideTextRenderer::set_content(QString text, bool show_text, bool cache_layer) {
     text_ = std::move(text);
     show_text_ = show_text;
+    cache_layer_ = cache_layer;
     text_layout_.reset();
     text_draw_origin_ = {};
     text_fits_height_ = true;
     text_layout_ready_ = false;
+    text_layer_ = {};
+    text_layer_ready_ = false;
 }
 
 void SlideTextRenderer::paint(QPainter& painter, const QRect& viewport) {
+    if (cache_layer_) {
+        ensure_text_layer();
+        if (text_layer_.isNull()) {
+            return;
+        }
+
+        const qreal scale = std::min(
+            static_cast<qreal>(viewport.width()) / static_cast<qreal>(kCanonicalWidth),
+            static_cast<qreal>(viewport.height()) / static_cast<qreal>(kCanonicalHeight));
+        const qreal stage_w = static_cast<qreal>(kCanonicalWidth) * scale;
+        const qreal stage_h = static_cast<qreal>(kCanonicalHeight) * scale;
+        const qreal origin_x = static_cast<qreal>(viewport.x()) +
+                               (static_cast<qreal>(viewport.width()) - stage_w) * 0.5;
+        const qreal origin_y = static_cast<qreal>(viewport.y()) +
+                               (static_cast<qreal>(viewport.height()) - stage_h) * 0.5;
+
+        painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+        painter.translate(origin_x, origin_y);
+        painter.scale(scale, scale);
+        painter.drawImage(QPointF{}, text_layer_);
+        return;
+    }
+
     ensure_text_layout();
     if (!text_layout_) {
         return;
@@ -115,6 +141,40 @@ void SlideTextRenderer::paint(QPainter& painter, const QRect& viewport) {
     text_layout_->draw(&painter, text_draw_origin_ + kCanonicalShadowOffset);
     painter.setPen(Qt::white);
     text_layout_->draw(&painter, text_draw_origin_);
+}
+
+void SlideTextRenderer::ensure_text_layer() {
+    if (text_layer_ready_) {
+        return;
+    }
+    text_layer_ready_ = true;
+    ensure_text_layout();
+    if (!text_layout_) {
+        return;
+    }
+
+    text_layer_ = QImage{
+        QSize{kCanonicalWidth, kCanonicalHeight}, QImage::Format_ARGB32_Premultiplied};
+    text_layer_.fill(Qt::transparent);
+    QPainter layer_painter{&text_layer_};
+    layer_painter.setRenderHint(QPainter::Antialiasing, true);
+    layer_painter.setRenderHint(QPainter::TextAntialiasing, true);
+
+    const QRectF clip_rect = text_fits_height_
+        ? QRectF{static_cast<qreal>(kCanonicalPadX),
+                 static_cast<qreal>(kCanonicalPadY),
+                 static_cast<qreal>(kCanonicalWidth - 2 * kCanonicalPadX) + kCanonicalShadowOffset.x(),
+                 static_cast<qreal>(kCanonicalHeight - 2 * kCanonicalPadY) + kCanonicalShadowOffset.y()}
+        : QRectF{static_cast<qreal>(kCanonicalPadX),
+                 static_cast<qreal>(kCanonicalPadY),
+                 static_cast<qreal>(kCanonicalWidth - 2 * kCanonicalPadX),
+                 static_cast<qreal>(kCanonicalHeight - 2 * kCanonicalPadY)};
+    layer_painter.setClipRect(clip_rect);
+    layer_painter.setPen(QColor{QStringLiteral("#080808")});
+    text_layout_->draw(&layer_painter, text_draw_origin_ + kCanonicalShadowOffset);
+    layer_painter.setPen(Qt::white);
+    text_layout_->draw(&layer_painter, text_draw_origin_);
+    ++layer_rebuild_count_;
 }
 
 void SlideTextRenderer::ensure_text_layout() {

@@ -5,6 +5,7 @@
 #include <QRect>
 #include <QString>
 
+#include <cstddef>
 #include <memory>
 
 class QPainter;
@@ -50,6 +51,7 @@ public:
         QPainter& painter,
         const QRect& viewport,
         const SlidePaintTransform& transform = {});
+    [[nodiscard]] std::size_t text_layer_rebuild_count() const noexcept;
 
 private:
     SlideRenderData content_;
