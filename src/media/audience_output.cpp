@@ -53,6 +53,7 @@ void AudienceOutput::present(const domain::ProgramState& program) {
         video_output_->set_visible(false);
         live_text_.clear();
         slide_background_path_.clear();
+        slide_background_image_ = {};
         update_slide_renderer();
     } else if (video_output_->loaded()) {
         video_output_->set_visible(true);

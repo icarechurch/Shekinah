@@ -2,6 +2,7 @@
 
 #include "shekinah/domain/model.hpp"
 
+#include <QImage>
 #include <QRect>
 #include <QString>
 
@@ -27,6 +28,7 @@ struct SlideRenderData {
     bool show_text{true};
     bool checkerboard_fallback{true};
     SlideTextMode text_mode{SlideTextMode::preview};
+    QImage background_image;
 };
 
 struct SlidePaintTransform {

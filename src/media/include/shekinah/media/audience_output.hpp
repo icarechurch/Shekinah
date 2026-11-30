@@ -4,6 +4,7 @@
 #include "shekinah/domain/result.hpp"
 #include "shekinah/media/slide_renderer.hpp"
 
+#include <QImage>
 #include <QWidget>
 #include <QString>
 
@@ -54,6 +55,7 @@ private:
     bool slide_image_loaded_{false};
     QString live_text_;
     QString slide_background_path_;
+    QImage slide_background_image_;
     domain::FitMode slide_background_fit_{domain::FitMode::cover};
     SlideRenderer slide_renderer_;
     std::unique_ptr<AudienceVideoOutput> video_output_;

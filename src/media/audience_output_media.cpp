@@ -4,6 +4,8 @@
 
 #include <QImageReader>
 
+#include <utility>
+
 namespace shekinah::media {
 
 domain::Status AudienceOutput::load_slide_image(
@@ -17,12 +19,13 @@ domain::Status AudienceOutput::load_slide_image(
     if (source_size.isValid() && (source_size.width() > 1920 || source_size.height() > 1080)) {
         reader.setScaledSize(source_size.scaled(1920, 1080, Qt::KeepAspectRatio));
     }
-    const auto image = reader.read();
+    auto image = reader.read();
     if (image.isNull()) {
         return domain::Status::fail({domain::ErrorCode::io_failure, "unable to decode slide image"});
     }
     slide_image_loaded_ = true;
     slide_background_path_ = QString::fromStdString(path.string());
+    slide_background_image_ = std::move(image);
     slide_background_fit_ = background_fit;
     update_slide_renderer();
     update();
@@ -32,6 +35,7 @@ domain::Status AudienceOutput::load_slide_image(
 void AudienceOutput::clear_slide_image() noexcept {
     slide_image_loaded_ = false;
     slide_background_path_.clear();
+    slide_background_image_ = {};
     update_slide_renderer();
     update();
 }

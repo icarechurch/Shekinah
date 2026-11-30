@@ -8,12 +8,13 @@
 namespace shekinah::media {
 
 void SlideBackgroundRenderer::set_content(
-    QString path, domain::FitMode fit, bool checkerboard_fallback) {
+    QString path, QImage image, domain::FitMode fit, bool checkerboard_fallback) {
     path_ = std::move(path);
     fit_ = fit;
     checkerboard_fallback_ = checkerboard_fallback;
-    image_ = {};
+    image_ = std::move(image);
     image_viewport_ = {};
+    image_preloaded_ = !image_.isNull();
 }
 
 void SlideBackgroundRenderer::paint(QPainter& painter, const QRect& viewport) {
@@ -55,6 +56,9 @@ void SlideBackgroundRenderer::paint(QPainter& painter, const QRect& viewport) {
 }
 
 void SlideBackgroundRenderer::ensure_image(const QRect& viewport) {
+    if (image_preloaded_) {
+        return;
+    }
     if (path_.isEmpty() || image_viewport_ == viewport.size()) {
         return;
     }

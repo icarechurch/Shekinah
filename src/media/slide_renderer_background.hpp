@@ -12,7 +12,8 @@ namespace shekinah::media {
 
 class SlideBackgroundRenderer final {
 public:
-    void set_content(QString path, domain::FitMode fit, bool checkerboard_fallback);
+    void set_content(
+        QString path, QImage image, domain::FitMode fit, bool checkerboard_fallback);
     void paint(QPainter& painter, const QRect& viewport);
 
 private:
@@ -23,6 +24,7 @@ private:
     bool checkerboard_fallback_{true};
     QImage image_;
     QSize image_viewport_;
+    bool image_preloaded_{false};
 };
 
 }  // namespace shekinah::media
