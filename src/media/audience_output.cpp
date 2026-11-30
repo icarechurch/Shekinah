@@ -91,7 +91,15 @@ void AudienceOutput::set_live_text(QString text) {
 }
 
 void AudienceOutput::set_lyrics_transition(TransitionSpec spec) noexcept {
-    lyrics_overlay_->set_transition(spec);
+    configured_lyrics_transition_ = spec;
+    if (!lyrics_transition_override_.has_value()) {
+        lyrics_overlay_->set_transition(configured_lyrics_transition_);
+    }
+}
+
+void AudienceOutput::set_lyrics_transition_override(std::optional<TransitionSpec> spec) noexcept {
+    lyrics_transition_override_ = std::move(spec);
+    lyrics_overlay_->set_transition(lyrics_transition_override_.value_or(configured_lyrics_transition_));
 }
 
 void AudienceOutput::set_lyrics_frame_interval(std::chrono::milliseconds interval) noexcept {

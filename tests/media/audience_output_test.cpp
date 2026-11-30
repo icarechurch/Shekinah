@@ -457,6 +457,21 @@ TEST_CASE("configured lyric transitions animate the first displayed lyric") {
     REQUIRE_FALSE(output.lyrics_transition_active());
 }
 
+TEST_CASE("per-slide lyric transition overrides fall back to the global setting") {
+    ensure_qapplication();
+    AudienceOutput output;
+    output.set_lyrics_transition(
+        TransitionSpec{TransitionType::fade, std::chrono::milliseconds{400}});
+    output.set_lyrics_transition_override(
+        TransitionSpec{TransitionType::instant_cut, std::chrono::milliseconds{0}});
+    output.set_live_text(QStringLiteral("Slide-specific cut"));
+    REQUIRE_FALSE(output.lyrics_transition_active());
+
+    output.set_lyrics_transition_override(std::nullopt);
+    output.set_live_text(QStringLiteral("Global fade"));
+    REQUIRE(output.lyrics_transition_active());
+}
+
 TEST_CASE("audience output interrupts a lyric transition for rapid slide changes") {
     ensure_qapplication();
     AudienceOutput output;

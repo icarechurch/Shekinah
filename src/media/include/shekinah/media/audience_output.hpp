@@ -14,6 +14,7 @@
 #include <filesystem>
 #include <chrono>
 #include <memory>
+#include <optional>
 
 class QScreen;
 
@@ -34,6 +35,7 @@ public:
     void present(const domain::ProgramState& program);
     void set_live_text(QString text);
     void set_lyrics_transition(TransitionSpec spec) noexcept;
+    void set_lyrics_transition_override(std::optional<TransitionSpec> spec) noexcept;
     void set_lyrics_frame_interval(std::chrono::milliseconds interval) noexcept;
     void set_performance_profile(PerformanceProfile profile) noexcept;
     void set_video_paused(bool paused) noexcept;
@@ -75,6 +77,8 @@ private:
     std::unique_ptr<AudienceVideoOutput> video_output_;
     std::unique_ptr<AudienceLyricsOverlay> lyrics_overlay_;
     PerformanceProfile performance_profile_{};
+    TransitionSpec configured_lyrics_transition_{};
+    std::optional<TransitionSpec> lyrics_transition_override_;
 };
 
 }  // namespace shekinah::media
