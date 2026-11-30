@@ -44,6 +44,7 @@ domain::Status AudienceVideoOutput::load(const std::filesystem::path& path, bool
     }
     player_->stop();
     state_machine_.request_load();
+    ++load_count_;
     player_->setSource(QUrl::fromLocalFile(QString::fromStdString(path.string())));
     loaded_ = true;
     paused_ = false;

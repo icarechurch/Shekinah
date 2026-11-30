@@ -29,6 +29,10 @@ bool AudienceOutput::video_paused() const noexcept {
     return video_output_->paused();
 }
 
+std::size_t AudienceOutput::video_load_count() const noexcept {
+    return video_output_->load_count();
+}
+
 bool AudienceOutput::lyrics_transition_active() const noexcept {
     return lyrics_overlay_->transition_active();
 }

@@ -47,6 +47,7 @@ public:
     [[nodiscard]] OutputMode mode() const noexcept { return mode_; }
     [[nodiscard]] const domain::ProgramState& program() const noexcept { return program_; }
     [[nodiscard]] bool video_paused() const noexcept;
+    [[nodiscard]] std::size_t video_load_count() const noexcept;
     [[nodiscard]] bool lyrics_transition_active() const noexcept;
     [[nodiscard]] RenderMetricsSnapshot render_metrics() const;
     [[nodiscard]] const PerformanceProfile& performance_profile() const noexcept {

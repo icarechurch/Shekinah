@@ -5,6 +5,7 @@
 
 #include <QRect>
 
+#include <cstddef>
 #include <filesystem>
 
 class QMediaPlayer;
@@ -28,6 +29,7 @@ public:
     [[nodiscard]] bool loaded() const noexcept { return loaded_; }
     [[nodiscard]] VideoPlaybackState state() const noexcept { return state_machine_.state(); }
     [[nodiscard]] VideoDecodePolicy decode_policy() const noexcept { return decode_policy_; }
+    [[nodiscard]] std::size_t load_count() const noexcept { return load_count_; }
 
 private:
     QMediaPlayer* player_{nullptr};
@@ -36,6 +38,7 @@ private:
     bool loaded_{false};
     VideoDecodePolicy decode_policy_{};
     VideoPlaybackStateMachine state_machine_;
+    std::size_t load_count_{0};
 };
 
 }  // namespace shekinah::media
