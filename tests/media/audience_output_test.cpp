@@ -440,6 +440,23 @@ TEST_CASE("audience output defaults to instant lyric cuts") {
     REQUIRE_FALSE(output.lyrics_transition_active());
 }
 
+TEST_CASE("configured lyric transitions animate the first displayed lyric") {
+    ensure_qapplication();
+    AudienceOutput output;
+    output.set_lyrics_transition(
+        TransitionSpec{TransitionType::fade, std::chrono::milliseconds{400}});
+    output.present(ProgramState{
+        ProgramMode::cue,
+        CueRef{ContentRef::song("song-a"), CueId{"slide-1"}},
+    });
+
+    output.set_live_text(QStringLiteral("First slide"));
+
+    REQUIRE(output.lyrics_transition_active());
+    output.present(ProgramState{ProgramMode::clear, std::nullopt});
+    REQUIRE_FALSE(output.lyrics_transition_active());
+}
+
 TEST_CASE("audience output interrupts a lyric transition for rapid slide changes") {
     ensure_qapplication();
     AudienceOutput output;
