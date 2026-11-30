@@ -3,6 +3,7 @@ add_library(shekinah_media STATIC
     audience_lyrics_overlay.hpp
     audience_video_output.cpp
     audience_video_output.hpp
+    decoded_image_cache.cpp
     audience_output.cpp
     audience_output_media.cpp
     audience_output_rendering.cpp
