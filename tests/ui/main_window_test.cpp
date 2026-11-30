@@ -83,6 +83,23 @@ TEST_CASE("main window exposes configurable lyrics transition controls") {
     REQUIRE_FALSE(output->lyrics_transition_active());
 }
 
+TEST_CASE("main window exposes observable low-resource presentation mode") {
+    ensure_qapplication();
+    ShekinahWindow window;
+    auto* low_resource = window.findChild<QAction*>(QStringLiteral("performance-low-resource"));
+    auto* balanced = window.findChild<QAction*>(QStringLiteral("performance-balanced"));
+    REQUIRE(low_resource != nullptr);
+    REQUIRE(balanced != nullptr);
+
+    low_resource->trigger();
+    auto* output = window.audience_output();
+    REQUIRE(output->performance_profile().mode == shekinah::media::PerformanceMode::low_resource);
+    REQUIRE(output->performance_profile().operator_preview_width == 640);
+
+    balanced->trigger();
+    REQUIRE(output->performance_profile().mode == shekinah::media::PerformanceMode::balanced);
+}
+
 TEST_CASE("main window applies the bounded live-media admission thresholds") {
     ensure_qapplication();
     ShekinahWindow window;
