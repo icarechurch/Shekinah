@@ -41,6 +41,7 @@ void AudienceLyricsOverlay::set_text(QString text) {
         transition_.start(transition_spec_, now);
     } else {
         outgoing_text_.clear();
+        set_renderer_content(outgoing_renderer_, {});
         transition_.cancel();
     }
 
@@ -106,6 +107,7 @@ void AudienceLyricsOverlay::tick() {
     if (!sample.active) {
         transition_.complete();
         outgoing_text_.clear();
+        set_renderer_content(outgoing_renderer_, {});
         update_timer_state(false);
     }
     update();
