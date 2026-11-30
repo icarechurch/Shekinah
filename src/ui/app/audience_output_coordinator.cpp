@@ -28,6 +28,13 @@ void AudienceOutputCoordinator::set_lyrics_transition(media::TransitionSpec spec
     }
 }
 
+void AudienceOutputCoordinator::set_performance_profile(media::PerformanceProfile profile) {
+    performance_profile_ = profile;
+    if (output_) {
+        output_->set_performance_profile(performance_profile_);
+    }
+}
+
 media::AudienceOutput* AudienceOutputCoordinator::ensure() {
     if (output_) {
         return output_.get();
@@ -35,6 +42,7 @@ media::AudienceOutput* AudienceOutputCoordinator::ensure() {
 
     output_ = std::make_unique<media::AudienceOutput>();
     output_->set_lyrics_transition(lyrics_transition_);
+    output_->set_performance_profile(performance_profile_);
     live_output_.set_audience_output(output_.get());
     output_->setWindowIcon(app_icon());
     output_->present(presentation_.program());

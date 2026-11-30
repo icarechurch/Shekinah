@@ -14,6 +14,7 @@
 #include "shekinah/application/presentation_service.hpp"
 #include "shekinah/domain/model.hpp"
 #include "shekinah/domain/result.hpp"
+#include "shekinah/media/performance_profile.hpp"
 #include "shekinah/media/transition.hpp"
 #include "shekinah/ui/support/theme.hpp"
 
@@ -66,6 +67,7 @@ private:
     QTimer* resource_timer_{nullptr};
     QActionGroup* theme_actions_{nullptr};
     media::TransitionSpec lyrics_transition_{};
+    media::PerformanceProfile performance_profile_{};
     void apply_theme();
     void sync_theme_actions();
     void configure_window_actions();
@@ -75,6 +77,7 @@ private:
     void configure_view_menu();
     void set_lyrics_transition_type(media::TransitionType type);
     void set_lyrics_transition_duration(std::chrono::milliseconds duration);
+    void set_performance_mode(media::PerformanceMode mode);
     void configure_feature_handlers();
     void configure_library_handlers();
     void configure_operator_feature_handlers();

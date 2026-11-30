@@ -35,6 +35,7 @@ constexpr std::array<LyricsTransitionOption, 9> kLyricsTransitions{{
 
 constexpr auto kTransitionTypeKey = "presentation/lyrics-transition-type";
 constexpr auto kTransitionDurationKey = "presentation/lyrics-transition-duration-ms";
+constexpr auto kPerformanceModeKey = "performance/mode";
 
 }  // namespace
 
@@ -52,7 +53,11 @@ void ShekinahWindow::configure_view_menu() {
     if (lyrics_transition_.type == media::TransitionType::instant_cut) {
         lyrics_transition_.duration = std::chrono::milliseconds{0};
     }
+    performance_profile_ = settings.value(kPerformanceModeKey, 0).toInt() == 1
+        ? media::PerformanceProfile::low_resource_profile()
+        : media::PerformanceProfile::balanced_profile();
     audience_output_services_->set_lyrics_transition(lyrics_transition_);
+    audience_output_services_->set_performance_profile(performance_profile_);
 
     auto* view_menu = menuBar()->addMenu(QStringLiteral("View"));
     view_menu->setObjectName(QStringLiteral("view-menu"));
@@ -108,6 +113,28 @@ void ShekinahWindow::configure_view_menu() {
             set_lyrics_transition_duration(std::chrono::milliseconds{duration});
         }
     });
+
+    auto* performance_menu = view_menu->addMenu(QStringLiteral("Performance Mode"));
+    performance_menu->setObjectName(QStringLiteral("performance-mode-menu"));
+    auto* performance_actions = new QActionGroup{this};
+    performance_actions->setExclusive(true);
+    const auto add_performance_action = [&](
+        const QString& label, const QString& object_name, media::PerformanceMode mode) {
+        auto* action = performance_menu->addAction(label);
+        action->setObjectName(object_name);
+        action->setCheckable(true);
+        action->setChecked(performance_profile_.mode == mode);
+        performance_actions->addAction(action);
+        QObject::connect(action, &QAction::triggered, this, [this, mode] {
+            set_performance_mode(mode);
+        });
+    };
+    add_performance_action(
+        QStringLiteral("Balanced"), QStringLiteral("performance-balanced"),
+        media::PerformanceMode::balanced);
+    add_performance_action(
+        QStringLiteral("Low Resource"), QStringLiteral("performance-low-resource"),
+        media::PerformanceMode::low_resource);
 }
 
 void ShekinahWindow::set_lyrics_transition_type(media::TransitionType type) {
@@ -134,6 +161,15 @@ void ShekinahWindow::set_lyrics_transition_duration(std::chrono::milliseconds du
     QSettings settings;
     settings.setValue(kTransitionDurationKey, lyrics_transition_.duration.count());
     audience_output_services_->set_lyrics_transition(lyrics_transition_);
+}
+
+void ShekinahWindow::set_performance_mode(media::PerformanceMode mode) {
+    performance_profile_ = mode == media::PerformanceMode::low_resource
+        ? media::PerformanceProfile::low_resource_profile()
+        : media::PerformanceProfile::balanced_profile();
+    QSettings settings;
+    settings.setValue(kPerformanceModeKey, mode == media::PerformanceMode::low_resource ? 1 : 0);
+    audience_output_services_->set_performance_profile(performance_profile_);
 }
 
 }  // namespace shekinah::ui
