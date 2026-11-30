@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "shekinah/media/low_end_profile.hpp"
+#include "shekinah/media/performance_profile.hpp"
 #include "shekinah/media/transition.hpp"
 #include "shekinah/media/transition_effects.hpp"
 
@@ -108,4 +109,27 @@ TEST_CASE("scale transitions keep transforms bounded and end on the incoming lay
     const auto complete = transition_frame(TransitionType::scale_in, 1.0, 1280.0, 720.0);
     REQUIRE(complete.incoming.scale == 1.0);
     REQUIRE(complete.incoming.opacity == 1.0);
+}
+
+TEST_CASE("low-resource performance mode keeps explicit bounded settings") {
+    const auto profile = PerformanceProfile::low_resource_profile();
+
+    REQUIRE(profile.mode == PerformanceMode::low_resource);
+    REQUIRE(profile.operator_preview_width == 640);
+    REQUIRE(profile.operator_preview_height == 360);
+    REQUIRE(profile.video_width == 1280);
+    REQUIRE(profile.video_height == 720);
+    REQUIRE(profile.transition_cache_bytes == 8ULL * 1024ULL * 1024ULL);
+    REQUIRE(profile.frame_interval() == std::chrono::milliseconds{41});
+}
+
+TEST_CASE("frame-rate limits are clamped instead of producing an invalid timer") {
+    auto profile = PerformanceProfile::balanced_profile();
+    profile.set_target_frame_rate(0);
+    REQUIRE(profile.target_frame_rate == 1);
+    REQUIRE(profile.frame_interval() == std::chrono::milliseconds{1000});
+
+    profile.set_target_frame_rate(120);
+    REQUIRE(profile.target_frame_rate == 60);
+    REQUIRE(profile.frame_interval() == std::chrono::milliseconds{16});
 }
