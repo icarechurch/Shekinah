@@ -16,6 +16,7 @@ AudienceOutput::AudienceOutput(QWidget* parent) : QWidget(parent) {
     resize(1280, 720);
     video_output_ = std::make_unique<AudienceVideoOutput>(this);
     lyrics_overlay_ = std::make_unique<AudienceLyricsOverlay>(this);
+    lyrics_overlay_->set_frame_interval(performance_profile_.frame_interval());
     video_output_->set_geometry(rect());
     lyrics_overlay_->setGeometry(rect());
     lyrics_overlay_->raise();
@@ -86,6 +87,11 @@ void AudienceOutput::set_lyrics_transition(TransitionSpec spec) noexcept {
 
 void AudienceOutput::set_lyrics_frame_interval(std::chrono::milliseconds interval) noexcept {
     lyrics_overlay_->set_frame_interval(interval);
+}
+
+void AudienceOutput::set_performance_profile(PerformanceProfile profile) noexcept {
+    performance_profile_ = profile;
+    lyrics_overlay_->set_frame_interval(performance_profile_.frame_interval());
 }
 
 void AudienceOutput::set_video_paused(bool paused) noexcept {

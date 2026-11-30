@@ -3,6 +3,7 @@
 #include "shekinah/domain/model.hpp"
 #include "shekinah/domain/result.hpp"
 #include "shekinah/media/slide_renderer.hpp"
+#include "shekinah/media/performance_profile.hpp"
 #include "shekinah/media/transition.hpp"
 
 #include <QImage>
@@ -33,6 +34,7 @@ public:
     void set_live_text(QString text);
     void set_lyrics_transition(TransitionSpec spec) noexcept;
     void set_lyrics_frame_interval(std::chrono::milliseconds interval) noexcept;
+    void set_performance_profile(PerformanceProfile profile) noexcept;
     void set_video_paused(bool paused) noexcept;
     domain::Status load_slide_image(
         const std::filesystem::path& path,
@@ -45,6 +47,9 @@ public:
     [[nodiscard]] const domain::ProgramState& program() const noexcept { return program_; }
     [[nodiscard]] bool video_paused() const noexcept;
     [[nodiscard]] bool lyrics_transition_active() const noexcept;
+    [[nodiscard]] const PerformanceProfile& performance_profile() const noexcept {
+        return performance_profile_;
+    }
     [[nodiscard]] bool slide_image_loaded() const noexcept { return slide_image_loaded_; }
     [[nodiscard]] bool loop_video_loaded() const noexcept;
     [[nodiscard]] const QString& live_text() const noexcept { return live_text_; }
@@ -66,6 +71,7 @@ private:
     SlideRenderer slide_renderer_;
     std::unique_ptr<AudienceVideoOutput> video_output_;
     std::unique_ptr<AudienceLyricsOverlay> lyrics_overlay_;
+    PerformanceProfile performance_profile_{};
 };
 
 }  // namespace shekinah::media
