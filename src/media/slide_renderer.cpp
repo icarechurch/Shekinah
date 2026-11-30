@@ -26,13 +26,20 @@ void SlideRenderer::set_content(SlideRenderData content) {
     text_->set_content(content_.text, content_.show_text);
 }
 
-void SlideRenderer::paint(QPainter& painter, const QRect& viewport) {
-    if (viewport.isEmpty()) {
+void SlideRenderer::paint(
+    QPainter& painter, const QRect& viewport, const SlidePaintTransform& transform) {
+    if (viewport.isEmpty() || transform.opacity <= 0.0 || transform.scale <= 0.0) {
         return;
     }
 
     painter.save();
     painter.setClipRect(viewport);
+    painter.setOpacity(transform.opacity);
+    const QPointF center = viewport.center();
+    painter.translate(center);
+    painter.scale(transform.scale, transform.scale);
+    painter.translate(-center);
+    painter.translate(transform.translation_x, transform.translation_y);
     background_->paint(painter, viewport);
     text_->paint(painter, viewport);
     painter.restore();

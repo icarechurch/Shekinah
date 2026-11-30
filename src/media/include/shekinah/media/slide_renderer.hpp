@@ -28,6 +28,13 @@ struct SlideRenderData {
     SlideTextMode text_mode{SlideTextMode::preview};
 };
 
+struct SlidePaintTransform {
+    double opacity{1.0};
+    double translation_x{0.0};
+    double translation_y{0.0};
+    double scale{1.0};
+};
+
 class SlideRenderer final {
 public:
     SlideRenderer();
@@ -39,7 +46,10 @@ public:
     SlideRenderer& operator=(SlideRenderer&&) noexcept;
 
     void set_content(SlideRenderData content);
-    void paint(QPainter& painter, const QRect& viewport);
+    void paint(
+        QPainter& painter,
+        const QRect& viewport,
+        const SlidePaintTransform& transform = {});
 
 private:
     SlideRenderData content_;
