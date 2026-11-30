@@ -17,7 +17,7 @@ PerformanceProfile PerformanceProfile::low_resource_profile() noexcept {
     profile.video_width = 1280;
     profile.video_height = 720;
     profile.image_cache_bytes = 24ULL * 1024ULL * 1024ULL;
-    profile.transition_cache_bytes = 8ULL * 1024ULL * 1024ULL;
+    profile.transition_cache_bytes = 16ULL * 1024ULL * 1024ULL;
     return profile;
 }
 
