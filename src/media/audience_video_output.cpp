@@ -12,6 +12,17 @@ AudienceVideoOutput::AudienceVideoOutput(QWidget* parent) {
     widget_ = new QVideoWidget{parent};
     widget_->setVisible(false);
     player_->setVideoOutput(widget_);
+    QObject::connect(player_, &QMediaPlayer::playbackStateChanged, [this](
+                                                         QMediaPlayer::PlaybackState state) {
+        if (state == QMediaPlayer::PlayingState) {
+            state_machine_.report_playing();
+        } else if (state == QMediaPlayer::PausedState) {
+            state_machine_.request_pause();
+        }
+    });
+    QObject::connect(player_, &QMediaPlayer::errorOccurred, [this](QMediaPlayer::Error) {
+        state_machine_.report_error();
+    });
 }
 
 void AudienceVideoOutput::set_geometry(const QRect& geometry) {
@@ -32,6 +43,7 @@ domain::Status AudienceVideoOutput::load(const std::filesystem::path& path, bool
             {domain::ErrorCode::io_failure, "loop-video path is not a file"});
     }
     player_->stop();
+    state_machine_.request_load();
     player_->setSource(QUrl::fromLocalFile(QString::fromStdString(path.string())));
     loaded_ = true;
     paused_ = false;
@@ -46,6 +58,7 @@ void AudienceVideoOutput::clear() noexcept {
     set_visible(false);
     loaded_ = false;
     paused_ = false;
+    state_machine_.clear();
 }
 
 void AudienceVideoOutput::set_paused(bool paused) noexcept {
@@ -55,8 +68,10 @@ void AudienceVideoOutput::set_paused(bool paused) noexcept {
     }
     if (paused_) {
         player_->pause();
+        state_machine_.request_pause();
     } else {
         player_->play();
+        state_machine_.request_play();
     }
 }
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "shekinah/domain/result.hpp"
+#include "shekinah/media/video_playback.hpp"
 
 #include <QRect>
 
@@ -21,15 +22,20 @@ public:
     domain::Status load(const std::filesystem::path& path, bool visible);
     void clear() noexcept;
     void set_paused(bool paused) noexcept;
+    void set_decode_policy(VideoDecodePolicy policy) noexcept { decode_policy_ = policy; }
 
     [[nodiscard]] bool paused() const noexcept { return paused_; }
     [[nodiscard]] bool loaded() const noexcept { return loaded_; }
+    [[nodiscard]] VideoPlaybackState state() const noexcept { return state_machine_.state(); }
+    [[nodiscard]] VideoDecodePolicy decode_policy() const noexcept { return decode_policy_; }
 
 private:
     QMediaPlayer* player_{nullptr};
     QVideoWidget* widget_{nullptr};
     bool paused_{false};
     bool loaded_{false};
+    VideoDecodePolicy decode_policy_{};
+    VideoPlaybackStateMachine state_machine_;
 };
 
 }  // namespace shekinah::media
