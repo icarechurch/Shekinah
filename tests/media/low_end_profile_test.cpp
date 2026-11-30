@@ -3,6 +3,7 @@
 #include "shekinah/media/low_end_profile.hpp"
 #include "shekinah/media/performance_profile.hpp"
 #include "shekinah/media/render_metrics.hpp"
+#include "shekinah/media/video_playback.hpp"
 #include "shekinah/media/transition.hpp"
 #include "shekinah/media/transition_effects.hpp"
 
@@ -157,4 +158,34 @@ TEST_CASE("render metrics retain bounded samples and report tail latency") {
     REQUIRE(snapshot.cpu_utilization_percent == 18.0);
     REQUIRE(snapshot.working_set_bytes == 1234);
     REQUIRE(snapshot.private_bytes == 5678);
+}
+
+TEST_CASE("video decode policy prefers hardware and falls back to software") {
+    const auto hardware = choose_video_decode_path(VideoDecodePolicy{}, true);
+    REQUIRE(hardware.has_value());
+    REQUIRE(*hardware == VideoDecodePath::hardware_accelerated);
+
+    const auto fallback = choose_video_decode_path(VideoDecodePolicy{}, false);
+    REQUIRE(fallback.has_value());
+    REQUIRE(*fallback == VideoDecodePath::software_fallback);
+
+    const auto rejected = choose_video_decode_path(VideoDecodePolicy{true, false}, false);
+    REQUIRE_FALSE(rejected.has_value());
+}
+
+TEST_CASE("video playback state transitions remain nonblocking and explicit") {
+    VideoPlaybackStateMachine state;
+    REQUIRE(state.state() == VideoPlaybackState::empty);
+
+    state.request_load();
+    REQUIRE(state.state() == VideoPlaybackState::loading);
+    state.report_playing();
+    state.request_pause();
+    REQUIRE(state.state() == VideoPlaybackState::paused);
+    state.request_play();
+    REQUIRE(state.state() == VideoPlaybackState::playing);
+    state.report_error();
+    REQUIRE(state.state() == VideoPlaybackState::error);
+    state.clear();
+    REQUIRE(state.state() == VideoPlaybackState::empty);
 }
