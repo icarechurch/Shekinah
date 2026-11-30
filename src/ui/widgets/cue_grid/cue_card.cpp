@@ -38,6 +38,7 @@ CueGridWidget::CueCard::CueCard(const CueView& cue, std::size_t index, CueGridWi
         cue.background_fit,
         cue.show_text,
         true,
+        {},
     });
 }
 

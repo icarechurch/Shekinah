@@ -42,6 +42,7 @@ void ProgramSlidePreview::set_content(QString text,
         background_fit_,
         true,
         false,
+        {},
     });
     setProperty("slide-text", text_);
     setProperty("slide-background-path", background_path_);
