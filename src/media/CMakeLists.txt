@@ -14,6 +14,7 @@ add_library(shekinah_media STATIC
     slide_renderer_text.cpp
     slide_renderer_text.hpp
     transition.cpp
+    transition_effects.cpp
 )
 
 target_include_directories(shekinah_media
