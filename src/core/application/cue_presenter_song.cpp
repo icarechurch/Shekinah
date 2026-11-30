@@ -48,6 +48,7 @@ CuePresentationSet build_song_cue_presentation(
             number,
             std::move(background_path),
             background_fit,
+            domain::resolve_lyrics_transition(song, slide),
             slide.section,
             true,
         });

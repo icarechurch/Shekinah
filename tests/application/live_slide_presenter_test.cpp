@@ -13,12 +13,15 @@ TEST_CASE("live Song presentation resolves slide text, navigation, and backgroun
         {
             Slide{CueId{"verse"}, "Verse", {"One"}, std::nullopt},
             Slide{CueId{"chorus"}, "Chorus", {"Two", "Three"},
-                  BackgroundRef{AssetId{"chorus-background"}, FitMode::contain}},
+                  BackgroundRef{AssetId{"chorus-background"}, FitMode::contain},
+                  LyricsTransition{LyricsTransitionType::slide_left, 300}},
             Slide{CueId{"bridge"}, "Bridge", {"Four"}, std::nullopt},
         },
+        LyricsTransition{LyricsTransitionType::fade, 500},
     };
 
     const auto presented = build_live_song_presentation(song, CueId{"chorus"});
+    const LyricsTransition expected_transition{LyricsTransitionType::slide_left, 300};
 
     REQUIRE(presented.item_title == "Goodness");
     REQUIRE(presented.slide_index == 2);
@@ -27,6 +30,7 @@ TEST_CASE("live Song presentation resolves slide text, navigation, and backgroun
     REQUIRE(presented.slide_text == "Two\nThree");
     REQUIRE(presented.background_asset == AssetId{"chorus-background"});
     REQUIRE(presented.background_fit == FitMode::contain);
+    REQUIRE(presented.lyrics_transition == expected_transition);
     REQUIRE(presented.next_section == "Bridge");
     REQUIRE(presented.next_summary == "Four");
 }
@@ -46,6 +50,7 @@ TEST_CASE("live Song presentation leaves the media state empty for an unknown cu
     REQUIRE(presented.slide_index == 0);
     REQUIRE(presented.slide_text.empty());
     REQUIRE_FALSE(presented.background_asset.has_value());
+    REQUIRE_FALSE(presented.lyrics_transition.has_value());
 }
 
 TEST_CASE("live Sermon presentation exposes numbered navigation and image media") {

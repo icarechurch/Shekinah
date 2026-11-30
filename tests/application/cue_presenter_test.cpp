@@ -19,11 +19,13 @@ TEST_CASE("song cue presentation preserves summaries and background ranges") {
             Slide{CueId{"tag"}, "Tag", {"Four"},
                   BackgroundRef{AssetId{"override"}, FitMode::contain}},
         },
+        LyricsTransition{LyricsTransitionType::fade, 500},
     };
 
     const auto presented = build_song_cue_presentation(song, [](const AssetId& asset) {
         return std::filesystem::path{"media"} / asset.value;
     });
+    const LyricsTransition expected_transition{LyricsTransitionType::fade, 500};
 
     REQUIRE(presented.title == "Goodness");
     REQUIRE(presented.cues.size() == 4);
@@ -37,6 +39,7 @@ TEST_CASE("song cue presentation preserves summaries and background ranges") {
     REQUIRE(presented.cues[3].background_fit == FitMode::contain);
     REQUIRE(presented.cues[0].footer_label == "Verse");
     REQUIRE(presented.cues[0].show_text);
+    REQUIRE(presented.cues[0].lyrics_transition == expected_transition);
     REQUIRE(presented.quick_cues[0].summary == "One\nTwo");
     REQUIRE(presented.quick_cues[0].number == 1);
 }

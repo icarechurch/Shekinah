@@ -25,6 +25,7 @@ LiveSlidePresentation build_live_song_presentation(
     result.slide_index = static_cast<int>(index + 1);
     result.section = slide->section;
     result.slide_text = internal::join_lines(slide->lines);
+    result.lyrics_transition = domain::resolve_lyrics_transition(song, *slide);
 
     const auto background = resolve_song_background(song, cue);
     if (background && background->has_value()) {
