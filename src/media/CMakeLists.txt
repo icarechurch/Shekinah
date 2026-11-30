@@ -9,6 +9,7 @@ add_library(shekinah_media STATIC
     image_cache.cpp
     low_end_profile.cpp
     memory_diagnostics.cpp
+    performance_profile.cpp
     slide_renderer.cpp
     slide_renderer_background.cpp
     slide_renderer_background.hpp
