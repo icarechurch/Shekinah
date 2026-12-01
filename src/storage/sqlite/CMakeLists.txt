@@ -23,6 +23,9 @@ add_library(shekinah_storage STATIC
     service_order_repository_mutations.cpp
     service_order_repository_ordering.cpp
     service_order_repository_reads.cpp
+    playlist_repository_catalog.cpp
+    playlist_repository_mutations.cpp
+    playlist_repository_items.cpp
     song_repository_reads.cpp
     song_repository_listing.cpp
     song_repository_reflow.cpp
@@ -34,6 +37,7 @@ add_library(shekinah_storage STATIC
     internal/sqlite_asset_repository.hpp
     internal/sqlite_content_archive_repository.hpp
     internal/sqlite_service_order_repository.hpp
+    internal/sqlite_playlist_repository.hpp
 )
 
 target_include_directories(shekinah_storage
