@@ -23,6 +23,7 @@ ServiceOrderWidget::ServiceOrderWidget(QWidget* parent) : QWidget(parent) {
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
+    setup_playlist_controls(layout);
     setup_header(layout);
     setup_list(layout);
     setup_controls(layout);

@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <QApplication>
+#include <QComboBox>
 #include <QDropEvent>
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
@@ -255,4 +256,36 @@ TEST_CASE("service order widget stores playlist projection state") {
     REQUIRE(widget.playlists()[0].title == "Morning Service");
     REQUIRE(widget.playlists()[1].id == PlaylistId{"playlist-b"});
     REQUIRE(widget.active_playlist() == PlaylistId{"playlist-b"});
+}
+
+TEST_CASE("service order widget exposes accessible playlist controls") {
+    ensure_qapplication();
+    ServiceOrderWidget widget;
+    widget.set_playlists({
+        Playlist{PlaylistId{"playlist-a"}, "Morning Service"},
+        Playlist{PlaylistId{"playlist-b"}, "Evening Service"},
+    });
+    widget.set_active_playlist(PlaylistId{"playlist-b"});
+    widget.show();
+    QTest::qWait(20);
+
+    auto* selector = widget.findChild<QComboBox*>(QStringLiteral("playlist-selector"));
+    auto* new_button = widget.findChild<QPushButton*>(QStringLiteral("playlist-new"));
+    auto* rename_button = widget.findChild<QPushButton*>(QStringLiteral("playlist-rename"));
+    auto* delete_button = widget.findChild<QPushButton*>(QStringLiteral("playlist-delete"));
+    REQUIRE(selector != nullptr);
+    REQUIRE(new_button != nullptr);
+    REQUIRE(rename_button != nullptr);
+    REQUIRE(delete_button != nullptr);
+    REQUIRE(selector->count() == 2);
+    REQUIRE(selector->itemText(0) == QStringLiteral("Morning Service"));
+    REQUIRE(selector->itemText(1) == QStringLiteral("Evening Service"));
+    REQUIRE(selector->currentData().toString() == QStringLiteral("playlist-b"));
+    REQUIRE(new_button->accessibleName() == QStringLiteral("New Playlist"));
+    REQUIRE(rename_button->accessibleName() == QStringLiteral("Rename Playlist"));
+    REQUIRE(delete_button->accessibleName() == QStringLiteral("Delete Playlist"));
+
+    widget.set_playlists({Playlist{PlaylistId{"playlist-only"}, "Only Playlist"}});
+    widget.set_active_playlist(PlaylistId{"playlist-only"});
+    REQUIRE(delete_button->isEnabled() == false);
 }

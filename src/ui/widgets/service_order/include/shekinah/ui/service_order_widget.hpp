@@ -11,6 +11,7 @@
 #include <vector>
 
 class QLabel;
+class QComboBox;
 class QLineEdit;
 class QListWidget;
 class QPushButton;
@@ -64,6 +65,7 @@ public:
 
 private:
     void setup_header(QVBoxLayout* layout);
+    void setup_playlist_controls(QVBoxLayout* layout);
     void setup_list(QVBoxLayout* layout);
     void build_empty_overlay();
     void connect_list_interactions();
@@ -73,6 +75,7 @@ private:
     void apply_theme_icons();
     void apply_filter();
     void update_controls_state();
+    void update_playlist_controls_state();
     void update_empty_state();
     void move_selected(int delta);
     void remove_selected();
@@ -81,6 +84,10 @@ private:
     void open_context_menu(const QPoint& viewport_pos);
 
     QListWidget* list_{nullptr};
+    QComboBox* playlist_selector_{nullptr};
+    QPushButton* playlist_new_button_{nullptr};
+    QPushButton* playlist_rename_button_{nullptr};
+    QPushButton* playlist_delete_button_{nullptr};
     QLabel* count_badge_{nullptr};
     QPushButton* add_button_{nullptr};
     QPushButton* move_up_button_{nullptr};

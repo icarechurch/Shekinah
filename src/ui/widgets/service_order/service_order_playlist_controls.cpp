@@ -1,0 +1,60 @@
+#include "shekinah/ui/service_order_widget.hpp"
+
+#include <QComboBox>
+#include <QHBoxLayout>
+#include <QPushButton>
+#include <QSizePolicy>
+#include <QVBoxLayout>
+
+namespace shekinah::ui {
+
+void ServiceOrderWidget::setup_playlist_controls(QVBoxLayout* layout) {
+    auto* toolbar = new QWidget{this};
+    toolbar->setObjectName(QStringLiteral("service-order-playlist-toolbar"));
+    toolbar->setFixedHeight(32);
+    auto* toolbar_layout = new QHBoxLayout{toolbar};
+    toolbar_layout->setContentsMargins(6, 4, 6, 4);
+    toolbar_layout->setSpacing(4);
+
+    playlist_selector_ = new QComboBox{toolbar};
+    playlist_selector_->setObjectName(QStringLiteral("playlist-selector"));
+    playlist_selector_->setAccessibleName(QStringLiteral("Playlist"));
+    playlist_selector_->setToolTip(QStringLiteral("Select Playlist"));
+    playlist_selector_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    playlist_selector_->setMinimumWidth(0);
+    toolbar_layout->addWidget(playlist_selector_, 1);
+
+    const auto make_button = [toolbar](const QString& text,
+                                       const QString& object_name,
+                                       const QString& accessible_name,
+                                       const QString& tooltip) {
+        auto* button = new QPushButton{text, toolbar};
+        button->setObjectName(object_name);
+        button->setAccessibleName(accessible_name);
+        button->setToolTip(tooltip);
+        button->setProperty("playlistTool", true);
+        button->setFixedSize(24, 24);
+        button->setCursor(Qt::PointingHandCursor);
+        return button;
+    };
+
+    playlist_new_button_ = make_button(QStringLiteral("+"), QStringLiteral("playlist-new"),
+                                       QStringLiteral("New Playlist"),
+                                       QStringLiteral("New Playlist"));
+    playlist_rename_button_ = make_button(QStringLiteral("✎"),
+                                           QStringLiteral("playlist-rename"),
+                                           QStringLiteral("Rename Playlist"),
+                                           QStringLiteral("Rename Playlist"));
+    playlist_delete_button_ = make_button(QStringLiteral("−"),
+                                           QStringLiteral("playlist-delete"),
+                                           QStringLiteral("Delete Playlist"),
+                                           QStringLiteral("Delete Playlist"));
+    toolbar_layout->addWidget(playlist_new_button_);
+    toolbar_layout->addWidget(playlist_rename_button_);
+    toolbar_layout->addWidget(playlist_delete_button_);
+
+    layout->addWidget(toolbar);
+    update_playlist_controls_state();
+}
+
+}  // namespace shekinah::ui
