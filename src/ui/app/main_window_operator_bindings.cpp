@@ -2,6 +2,7 @@
 
 #include "project_feature_services.hpp"
 #include "operator_feature_services.hpp"
+#include "playlist_coordinator.hpp"
 #include "presentation_control_coordinator.hpp"
 #include "project_operations_services.hpp"
 #include "service_order_coordinator.hpp"
@@ -18,7 +19,7 @@ void ShekinahWindow::configure_operator() {
     });
     operator_page_->set_service_order_move_handler(
         [this](domain::ServiceOrderItemId item_id, std::int64_t target_ordinal) {
-            if (project_services_->operations().service_order().move(item_id, target_ordinal)) {
+            if (project_services_->operations().playlists().move(item_id, target_ordinal)) {
                 refresh_service_order();
             }
         });
