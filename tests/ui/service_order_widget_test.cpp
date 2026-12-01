@@ -241,3 +241,18 @@ TEST_CASE("service order widget updates count badge, empty state, filter, and ed
     REQUIRE(list->item(1)->isHidden());
     REQUIRE(empty_overlay->isVisible());
 }
+
+TEST_CASE("service order widget stores playlist projection state") {
+    ensure_qapplication();
+    ServiceOrderWidget widget;
+    widget.set_playlists({
+        Playlist{PlaylistId{"playlist-a"}, "Morning Service"},
+        Playlist{PlaylistId{"playlist-b"}, "Evening Service"},
+    });
+    widget.set_active_playlist(PlaylistId{"playlist-b"});
+
+    REQUIRE(widget.playlists().size() == 2);
+    REQUIRE(widget.playlists()[0].title == "Morning Service");
+    REQUIRE(widget.playlists()[1].id == PlaylistId{"playlist-b"});
+    REQUIRE(widget.active_playlist() == PlaylistId{"playlist-b"});
+}

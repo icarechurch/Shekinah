@@ -25,6 +25,8 @@ public:
 
     explicit ServiceOrderWidget(QWidget* parent = nullptr);
 
+    void set_playlists(std::vector<domain::Playlist> playlists);
+    void set_active_playlist(std::optional<domain::PlaylistId> playlist_id);
     void set_items(std::vector<ServiceOrderView> items);
     void update_item_slide_count(const domain::ContentRef& content, int slide_count);
     void set_live_content(std::optional<domain::ContentRef> live_content);
@@ -53,6 +55,12 @@ public:
     void select_row(int row);
     [[nodiscard]] int count() const noexcept;
     [[nodiscard]] const std::vector<ServiceOrderView>& items() const noexcept { return items_; }
+    [[nodiscard]] const std::vector<domain::Playlist>& playlists() const noexcept {
+        return playlists_;
+    }
+    [[nodiscard]] std::optional<domain::PlaylistId> active_playlist() const noexcept {
+        return active_playlist_;
+    }
 
 private:
     void setup_header(QVBoxLayout* layout);
@@ -84,6 +92,8 @@ private:
     QLabel* empty_icon_label_{nullptr};
     QLabel* empty_title_label_{nullptr};
     QLabel* empty_hint_label_{nullptr};
+    std::vector<domain::Playlist> playlists_;
+    std::optional<domain::PlaylistId> active_playlist_;
     std::vector<ServiceOrderView> items_;
     std::optional<domain::ContentRef> live_content_;
     std::function<void(domain::ServiceOrderItemId)> selection_handler_;
