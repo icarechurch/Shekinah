@@ -29,6 +29,8 @@ class OperatorPage final : public QWidget {
 public:
     explicit OperatorPage(QWidget* parent = nullptr);
 
+    void set_playlists(std::vector<domain::Playlist> playlists);
+    void set_active_playlist(std::optional<domain::PlaylistId> playlist_id);
     void set_service_order(std::vector<ServiceOrderView> items);
     void set_service_order_selection_handler(std::function<void(domain::ServiceOrderItemId)> handler);
     void set_service_order_move_handler(

@@ -22,6 +22,19 @@ void OperatorPageProjectionCoordinator::apply_cues(CueRefreshProjection projecti
     }
 }
 
+void OperatorPageProjectionCoordinator::apply_playlist(
+    PlaylistRefreshProjection projection) const {
+    page_.set_playlists(std::move(projection.playlists));
+    page_.set_active_playlist(std::move(projection.active_playlist));
+    page_.set_service_order(std::move(projection.views));
+    if (projection.select_first) {
+        page_.service_order_widget()->select_row(0);
+    } else {
+        page_.cue_grid()->set_cues({});
+        page_.set_active_presentation_title({});
+    }
+}
+
 void OperatorPageProjectionCoordinator::apply_service_order(
     ServiceOrderRefreshProjection projection) const {
     page_.set_service_order(std::move(projection.views));

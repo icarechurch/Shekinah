@@ -136,6 +136,7 @@ add_library(shekinah_ui STATIC
     pages/operator/operator_page_cue_grid_bindings.cpp
     pages/operator/operator_page_inspector_bindings.cpp
     pages/operator/operator_page_program_status_bindings.cpp
+    pages/operator/operator_page_playlists.cpp
     pages/operator/operator_page_service_order_bindings.cpp
     support/app_icon.cpp
     support/include/shekinah/ui/support/app_icon.hpp
