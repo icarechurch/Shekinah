@@ -117,3 +117,39 @@ TEST_CASE("playlist coordinator guards deletion and chooses a safe fallback") {
     REQUIRE_FALSE(final_delete);
     REQUIRE(coordinator.active() == *second);
 }
+
+TEST_CASE("playlist coordinator scopes item mutations to the active playlist") {
+    auto project = TestProject::create();
+    shekinah::storage::ProjectSession session;
+    REQUIRE(session.open(project.root() / "Sunday"));
+    REQUIRE(session.save_song({shekinah::domain::SongId{"song-a"}, "First Song", std::nullopt, {}}));
+    REQUIRE(session.save_song({shekinah::domain::SongId{"song-b"}, "Second Song", std::nullopt, {}}));
+
+    shekinah::ui::PlaylistCoordinator coordinator{session};
+    REQUIRE(coordinator.ensure_default_playlist());
+    const auto first = coordinator.create("First Playlist");
+    REQUIRE(first);
+    REQUIRE(coordinator.activate(shekinah::domain::PlaylistId{"default-service"}));
+    const auto second = coordinator.create("Second Playlist");
+    REQUIRE(second);
+
+    const auto first_item = coordinator.append(shekinah::domain::ContentRef::song("song-a"));
+    const auto second_item = coordinator.append(shekinah::domain::ContentRef::song("song-b"));
+    REQUIRE(first_item);
+    REQUIRE(second_item);
+    REQUIRE(coordinator.move(second_item->id, 0));
+
+    const auto active_items = coordinator.load_active();
+    REQUIRE(active_items);
+    REQUIRE(active_items->size() == 2);
+    REQUIRE((*active_items)[0].id == second_item->id);
+    REQUIRE((*active_items)[1].id == first_item->id);
+
+    REQUIRE(coordinator.remove(second_item->id));
+    REQUIRE(coordinator.load_active()->size() == 1);
+    REQUIRE((*coordinator.load_active())[0].id == first_item->id);
+
+    REQUIRE(coordinator.activate(*first));
+    REQUIRE(coordinator.load_active());
+    REQUIRE(coordinator.load_active()->empty());
+}

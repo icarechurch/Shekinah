@@ -139,6 +139,55 @@ domain::Result<domain::PlaylistId> PlaylistCoordinator::delete_playlist(
     return domain::Result<domain::PlaylistId>::ok(next_active);
 }
 
+domain::Result<domain::PlaylistItem> PlaylistCoordinator::append(domain::ContentRef content) {
+    if (!active_.has_value()) {
+        return domain::Result<domain::PlaylistItem>::fail(
+            {domain::ErrorCode::invalid_input, "No playlist is active"});
+    }
+    return session_.append_to_playlist(*active_, std::move(content));
+}
+
+domain::Status PlaylistCoordinator::remove(const domain::PlaylistItemId& item_id) {
+    if (!active_.has_value()) {
+        return domain::Status::fail(
+            {domain::ErrorCode::invalid_input, "No playlist is active"});
+    }
+    const auto items = load_active();
+    if (!items) {
+        return domain::Status::fail(items.error());
+    }
+    const auto found = std::find_if(
+        items->begin(), items->end(), [&](const domain::PlaylistItem& item) {
+            return item.id == item_id;
+        });
+    if (found == items->end()) {
+        return domain::Status::fail(
+            {domain::ErrorCode::not_found, "Playlist item was not found"});
+    }
+    return session_.remove_playlist_item(item_id);
+}
+
+domain::Status PlaylistCoordinator::move(
+    const domain::PlaylistItemId& item_id, std::int64_t target_ordinal) {
+    if (!active_.has_value()) {
+        return domain::Status::fail(
+            {domain::ErrorCode::invalid_input, "No playlist is active"});
+    }
+    const auto items = load_active();
+    if (!items) {
+        return domain::Status::fail(items.error());
+    }
+    const auto found = std::find_if(
+        items->begin(), items->end(), [&](const domain::PlaylistItem& item) {
+            return item.id == item_id;
+        });
+    if (found == items->end()) {
+        return domain::Status::fail(
+            {domain::ErrorCode::not_found, "Playlist item was not found"});
+    }
+    return session_.move_playlist_item(item_id, target_ordinal);
+}
+
 std::optional<domain::PlaylistId> PlaylistCoordinator::active() const {
     return active_;
 }
