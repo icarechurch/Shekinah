@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QPlainTextEdit>
@@ -131,4 +132,31 @@ TEST_CASE("Inspector edits a slide draft without closing the non-live popup") {
     const LyricsTransition expected_transition{LyricsTransitionType::slide_right, 275};
     REQUIRE(saved_transition == expected_transition);
     REQUIRE(dialog.isVisible());
+}
+
+TEST_CASE("Inspector validates Sermon slides as read-only") {
+    ensure_qapplication();
+    InspectorDialog dialog;
+    bool saved = false;
+    dialog.set_save_handler([&](CueId,
+                                std::string,
+                                std::vector<std::string>,
+                                FitMode,
+                                std::optional<LyricsTransition>) { saved = true; });
+    dialog.show_slide(ContentRef::sermon("sermon-a"),
+                      CueId{"slide-1"},
+                      "Sermon slide",
+                      {"Imported image"},
+                      FitMode::cover);
+
+    auto* buttons = dialog.findChild<QDialogButtonBox*>(QStringLiteral("inspector-buttons"));
+    auto* validation = dialog.findChild<QLabel*>(QStringLiteral("inspector-validation"));
+    REQUIRE(buttons != nullptr);
+    REQUIRE(validation != nullptr);
+    REQUIRE_FALSE(buttons->button(QDialogButtonBox::Save)->isEnabled());
+    REQUIRE(validation->isVisible());
+    REQUIRE(validation->text().contains(QStringLiteral("read-only"), Qt::CaseInsensitive));
+
+    buttons->button(QDialogButtonBox::Save)->click();
+    REQUIRE_FALSE(saved);
 }
