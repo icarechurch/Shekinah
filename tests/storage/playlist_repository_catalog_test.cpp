@@ -62,10 +62,69 @@ TEST_CASE("SQLite playlist deletion cascades items without deleting reusable con
 
     REQUIRE(repository.delete_playlist(PlaylistId{"sunday"}));
     const auto items = repository.load_playlist(PlaylistId{"sunday"});
-    REQUIRE(items);
-    REQUIRE(items->empty());
+    REQUIRE_FALSE(items);
+    REQUIRE(items.error().code == ErrorCode::not_found);
+    sqlite3_stmt* count_statement = nullptr;
+    REQUIRE(sqlite3_prepare_v2(
+                store->native_handle(),
+                "SELECT COUNT(*) FROM service_order_items WHERE service_order_id='sunday';",
+                -1,
+                &count_statement,
+                nullptr) == SQLITE_OK);
+    REQUIRE(sqlite3_step(count_statement) == SQLITE_ROW);
+    REQUIRE(sqlite3_column_int64(count_statement, 0) == 0);
+    sqlite3_finalize(count_statement);
     REQUIRE(content.load_song(SongId{"song-a"}));
     const auto unknown = repository.delete_playlist(PlaylistId{"missing"});
+    REQUIRE_FALSE(unknown);
+    REQUIRE(unknown.error().code == ErrorCode::not_found);
+}
+
+TEST_CASE("SQLite playlist item operations preserve order and reject unknown playlists") {
+    auto project = TestProject::create();
+    auto store = ProjectStore::create_or_open(project.root() / "Sunday");
+    REQUIRE(store);
+
+    SqliteContentRepository content{*store};
+    SqlitePlaylistRepository repository{*store};
+    for (const auto& song_id : {"song-a", "song-b", "song-c"}) {
+        REQUIRE(content.save_song(Song{
+            SongId{song_id},
+            song_id,
+            std::nullopt,
+            {Slide{CueId{std::string{song_id} + "-cue"}, "Verse", {"Line"}, std::nullopt}},
+        }));
+    }
+    REQUIRE(repository.create_playlist(PlaylistId{"sunday"}, "Sunday"));
+
+    const auto first = repository.append_to_playlist(PlaylistId{"sunday"}, ContentRef::song("song-a"));
+    const auto second = repository.append_to_playlist(PlaylistId{"sunday"}, ContentRef::song("song-b"));
+    const auto third = repository.append_to_playlist(PlaylistId{"sunday"}, ContentRef::song("song-c"));
+    REQUIRE(first);
+    REQUIRE(second);
+    REQUIRE(third);
+
+    REQUIRE(repository.move_in_playlist(third->id, 0));
+    const auto moved = repository.load_playlist(PlaylistId{"sunday"});
+    REQUIRE(moved);
+    REQUIRE(moved->size() == 3);
+    REQUIRE(moved->at(0).content == ContentRef::song("song-c"));
+    REQUIRE(moved->at(0).ordinal == 0);
+    REQUIRE(moved->at(1).content == ContentRef::song("song-a"));
+    REQUIRE(moved->at(1).ordinal == 1);
+    REQUIRE(moved->at(2).content == ContentRef::song("song-b"));
+    REQUIRE(moved->at(2).ordinal == 2);
+
+    REQUIRE(repository.remove_from_playlist(moved->at(1).id));
+    const auto after_remove = repository.load_playlist(PlaylistId{"sunday"});
+    REQUIRE(after_remove);
+    REQUIRE(after_remove->size() == 2);
+    REQUIRE(after_remove->at(0).content == ContentRef::song("song-c"));
+    REQUIRE(after_remove->at(1).content == ContentRef::song("song-b"));
+    REQUIRE_FALSE(repository.append_to_playlist(
+        PlaylistId{"sunday"}, ContentRef::song("missing")));
+
+    const auto unknown = repository.load_playlist(PlaylistId{"missing"});
     REQUIRE_FALSE(unknown);
     REQUIRE(unknown.error().code == ErrorCode::not_found);
 }

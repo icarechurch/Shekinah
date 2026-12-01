@@ -1,14 +1,14 @@
 #pragma once
 
-#include "sqlite_service_order_repository.hpp"
 #include "shekinah/storage/playlist_repository.hpp"
+#include "shekinah/storage/project_store.hpp"
 
 namespace shekinah::storage {
 
 class SqlitePlaylistRepository final : public PlaylistRepository {
 public:
     explicit SqlitePlaylistRepository(ProjectStore& store)
-        : store_(store), service_orders_(store) {}
+        : store_(store) {}
 
     domain::Result<std::vector<domain::Playlist>> list_playlists() const override;
     domain::Status ensure_playlist(const domain::PlaylistId& id, std::string title) override;
@@ -26,7 +26,6 @@ public:
 
 private:
     ProjectStore& store_;
-    SqliteServiceOrderRepository service_orders_;
 };
 
 }  // namespace shekinah::storage
