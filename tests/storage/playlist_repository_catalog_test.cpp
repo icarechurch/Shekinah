@@ -26,3 +26,17 @@ TEST_CASE("SQLite playlist repository lists and initializes the default playlist
     REQUIRE(second_list->size() == 1);
     REQUIRE(second_list->front() == Playlist{PlaylistId{"default-service"}, "Sunday Morning"});
 }
+
+TEST_CASE("SQLite playlist repository validates creation and rename titles") {
+    auto project = TestProject::create();
+    auto store = ProjectStore::create_or_open(project.root() / "Sunday");
+    REQUIRE(store);
+
+    SqlitePlaylistRepository repository{*store};
+
+    REQUIRE(repository.create_playlist(PlaylistId{"morning"}, "Morning"));
+    REQUIRE_FALSE(repository.create_playlist(PlaylistId{"morning"}, "Another Morning"));
+    REQUIRE_FALSE(repository.create_playlist(PlaylistId{"blank"}, ""));
+    REQUIRE_FALSE(repository.create_playlist(PlaylistId{"duplicate-title"}, "mOrNiNg"));
+    REQUIRE(repository.rename_playlist(PlaylistId{"morning"}, "mOrNiNg"));
+}

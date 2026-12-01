@@ -63,6 +63,22 @@ domain::Result<domain::Playlist> SqlitePlaylistRepository::create_playlist(
     }
 
     const auto status = store_.transaction([&](sqlite3* database) {
+        sqlite_internal::Statement collision{
+            database,
+            "SELECT 1 FROM service_orders "
+            "WHERE title=?1 COLLATE NOCASE LIMIT 1;"};
+        if (!collision.ready()) {
+            return sqlite_internal::sqlite_failure(
+                database, "Could not prepare playlist title lookup");
+        }
+        if (const auto bound = sqlite_internal::bind_text(collision, 1, title); !bound) {
+            return bound;
+        }
+        if (sqlite3_step(collision.get()) == SQLITE_ROW) {
+            return domain::Status::fail(
+                {domain::ErrorCode::invalid_input, "Playlist title already exists"});
+        }
+
         sqlite_internal::Statement statement{
             database, "INSERT INTO service_orders(id,title) VALUES(?1,?2);"};
         if (!statement.ready()) {
