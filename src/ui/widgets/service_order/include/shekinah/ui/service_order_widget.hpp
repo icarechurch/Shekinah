@@ -23,6 +23,7 @@ class ServiceOrderWidget final : public QWidget {
 public:
     using AssetDropHandler = std::function<void(domain::ContentRef, domain::AssetId)>;
     using ContentDropHandler = std::function<void(domain::ContentRef)>;
+    using PlaylistHandler = std::function<void(domain::PlaylistId)>;
 
     explicit ServiceOrderWidget(QWidget* parent = nullptr);
 
@@ -42,6 +43,18 @@ public:
     }
     void set_content_drop_handler(ContentDropHandler handler) {
         content_drop_handler_ = std::move(handler);
+    }
+    void set_new_playlist_handler(std::function<void()> handler) {
+        new_playlist_handler_ = std::move(handler);
+    }
+    void set_playlist_selection_handler(PlaylistHandler handler) {
+        playlist_selection_handler_ = std::move(handler);
+    }
+    void set_playlist_rename_handler(PlaylistHandler handler) {
+        playlist_rename_handler_ = std::move(handler);
+    }
+    void set_playlist_delete_handler(PlaylistHandler handler) {
+        playlist_delete_handler_ = std::move(handler);
     }
     void set_remove_handler(std::function<void(domain::ServiceOrderItemId)> handler) {
         remove_handler_ = std::move(handler);
@@ -107,6 +120,10 @@ private:
     std::function<void(domain::ServiceOrderItemId, std::int64_t)> move_handler_;
     AssetDropHandler asset_drop_handler_;
     ContentDropHandler content_drop_handler_;
+    std::function<void()> new_playlist_handler_;
+    PlaylistHandler playlist_selection_handler_;
+    PlaylistHandler playlist_rename_handler_;
+    PlaylistHandler playlist_delete_handler_;
     std::function<void(domain::ServiceOrderItemId)> remove_handler_;
     std::function<void(domain::ContentRef)> edit_handler_;
     std::function<void()> new_song_handler_;

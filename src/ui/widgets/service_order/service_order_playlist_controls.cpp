@@ -53,6 +53,38 @@ void ServiceOrderWidget::setup_playlist_controls(QVBoxLayout* layout) {
     toolbar_layout->addWidget(playlist_rename_button_);
     toolbar_layout->addWidget(playlist_delete_button_);
 
+    QObject::connect(playlist_selector_,
+                     qOverload<int>(&QComboBox::currentIndexChanged), this,
+                     [this](int index) {
+                         if (!playlist_selection_handler_ || index < 0 ||
+                             index >= playlist_selector_->count()) {
+                             return;
+                         }
+                         const auto value = playlist_selector_->itemData(index).toString().trimmed();
+                         if (value.isEmpty()) {
+                             return;
+                         }
+                         playlist_selection_handler_(domain::PlaylistId{value.toStdString()});
+                     });
+    QObject::connect(playlist_new_button_, &QPushButton::clicked, this,
+                     [this] {
+                         if (new_playlist_handler_) {
+                             new_playlist_handler_();
+                         }
+                     });
+    QObject::connect(playlist_rename_button_, &QPushButton::clicked, this,
+                     [this] {
+                         if (playlist_rename_handler_ && active_playlist_.has_value()) {
+                             playlist_rename_handler_(*active_playlist_);
+                         }
+                     });
+    QObject::connect(playlist_delete_button_, &QPushButton::clicked, this,
+                     [this] {
+                         if (playlist_delete_handler_ && active_playlist_.has_value()) {
+                             playlist_delete_handler_(*active_playlist_);
+                         }
+                     });
+
     layout->addWidget(toolbar);
     update_playlist_controls_state();
 }

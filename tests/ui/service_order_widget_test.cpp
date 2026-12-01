@@ -12,6 +12,8 @@
 #include <QPushButton>
 #include <QTest>
 
+#include <optional>
+
 #include "qt_drag_event_position.hpp"
 #include "shekinah/ui/service_order_widget.hpp"
 #include "shekinah/ui/support/asset_drag.hpp"
@@ -288,4 +290,44 @@ TEST_CASE("service order widget exposes accessible playlist controls") {
     widget.set_playlists({Playlist{PlaylistId{"playlist-only"}, "Only Playlist"}});
     widget.set_active_playlist(PlaylistId{"playlist-only"});
     REQUIRE(delete_button->isEnabled() == false);
+}
+
+TEST_CASE("service order widget dispatches playlist toolbar actions") {
+    ensure_qapplication();
+    ServiceOrderWidget widget;
+    widget.set_playlists({
+        Playlist{PlaylistId{"playlist-a"}, "Morning Service"},
+        Playlist{PlaylistId{"playlist-b"}, "Evening Service"},
+    });
+    widget.set_active_playlist(PlaylistId{"playlist-a"});
+
+    bool created = false;
+    std::optional<PlaylistId> selected;
+    std::optional<PlaylistId> renamed;
+    std::optional<PlaylistId> deleted;
+    widget.set_new_playlist_handler([&] { created = true; });
+    widget.set_playlist_selection_handler([&](PlaylistId id) { selected = std::move(id); });
+    widget.set_playlist_rename_handler([&](PlaylistId id) { renamed = std::move(id); });
+    widget.set_playlist_delete_handler([&](PlaylistId id) { deleted = std::move(id); });
+    widget.show();
+    QTest::qWait(20);
+
+    auto* selector = widget.findChild<QComboBox*>(QStringLiteral("playlist-selector"));
+    auto* new_button = widget.findChild<QPushButton*>(QStringLiteral("playlist-new"));
+    auto* rename_button = widget.findChild<QPushButton*>(QStringLiteral("playlist-rename"));
+    auto* delete_button = widget.findChild<QPushButton*>(QStringLiteral("playlist-delete"));
+    REQUIRE(selector != nullptr);
+    REQUIRE(new_button != nullptr);
+    REQUIRE(rename_button != nullptr);
+    REQUIRE(delete_button != nullptr);
+
+    new_button->click();
+    rename_button->click();
+    delete_button->click();
+    selector->setCurrentIndex(1);
+
+    REQUIRE(created);
+    REQUIRE(renamed == PlaylistId{"playlist-a"});
+    REQUIRE(deleted == PlaylistId{"playlist-a"});
+    REQUIRE(selected == PlaylistId{"playlist-b"});
 }
