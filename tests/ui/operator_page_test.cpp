@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <QApplication>
+#include <QComboBox>
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
 #include <QDropEvent>
@@ -56,6 +57,50 @@ TEST_CASE("operator page exposes Service Order, Cue Grid, and Program Status") {
         "Song A",
     }});
     REQUIRE(page.service_order_widget()->count() == 1);
+}
+
+TEST_CASE("operator page forwards playlist toolbar actions") {
+    ensure_qapplication();
+    OperatorPage page;
+    page.set_playlists({
+        Playlist{PlaylistId{"playlist-a"}, "Morning Service"},
+        Playlist{PlaylistId{"playlist-b"}, "Evening Service"},
+    });
+    page.set_active_playlist(PlaylistId{"playlist-a"});
+
+    bool created = false;
+    PlaylistId selected{"unset"};
+    PlaylistId renamed{"unset"};
+    PlaylistId deleted{"unset"};
+    page.set_new_playlist_handler([&] { created = true; });
+    page.set_playlist_selection_handler([&](PlaylistId id) { selected = std::move(id); });
+    page.set_playlist_rename_handler([&](PlaylistId id) { renamed = std::move(id); });
+    page.set_playlist_delete_handler([&](PlaylistId id) { deleted = std::move(id); });
+    page.show();
+    QTest::qWait(20);
+
+    auto* selector = page.service_order_widget()->findChild<QComboBox*>(
+        QStringLiteral("playlist-selector"));
+    auto* new_button = page.service_order_widget()->findChild<QPushButton*>(
+        QStringLiteral("playlist-new"));
+    auto* rename_button = page.service_order_widget()->findChild<QPushButton*>(
+        QStringLiteral("playlist-rename"));
+    auto* delete_button = page.service_order_widget()->findChild<QPushButton*>(
+        QStringLiteral("playlist-delete"));
+    REQUIRE(selector != nullptr);
+    REQUIRE(new_button != nullptr);
+    REQUIRE(rename_button != nullptr);
+    REQUIRE(delete_button != nullptr);
+
+    new_button->click();
+    rename_button->click();
+    delete_button->click();
+    selector->setCurrentIndex(1);
+
+    REQUIRE(created);
+    REQUIRE(renamed == PlaylistId{"playlist-a"});
+    REQUIRE(deleted == PlaylistId{"playlist-a"});
+    REQUIRE(selected == PlaylistId{"playlist-b"});
 }
 
 TEST_CASE("operator workspace keeps the Presentation cue surface visible on the right") {

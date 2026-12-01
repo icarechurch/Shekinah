@@ -31,6 +31,10 @@ public:
 
     void set_playlists(std::vector<domain::Playlist> playlists);
     void set_active_playlist(std::optional<domain::PlaylistId> playlist_id);
+    void set_new_playlist_handler(std::function<void()> handler);
+    void set_playlist_selection_handler(std::function<void(domain::PlaylistId)> handler);
+    void set_playlist_rename_handler(std::function<void(domain::PlaylistId)> handler);
+    void set_playlist_delete_handler(std::function<void(domain::PlaylistId)> handler);
     void set_service_order(std::vector<ServiceOrderView> items);
     void set_service_order_selection_handler(std::function<void(domain::ServiceOrderItemId)> handler);
     void set_service_order_move_handler(
