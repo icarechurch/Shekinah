@@ -238,6 +238,40 @@ TEST_CASE("service-order refresh prepares a reusable-content projection") {
     REQUIRE(!presentation.program().live_cue.has_value());
 }
 
+TEST_CASE("project-open service-order refresh resets the presentation session") {
+    auto project = TestProject::create();
+    shekinah::storage::ProjectSession session;
+    REQUIRE(session.open(project.root() / "Sunday"));
+
+    const shekinah::domain::Song song{
+        shekinah::domain::SongId{"song-a"},
+        "Goodness",
+        std::nullopt,
+        {shekinah::domain::Slide{
+            shekinah::domain::CueId{"cue-a"}, "Verse", {"You are good"}, std::nullopt}}};
+    REQUIRE(session.save_song(song));
+
+    shekinah::application::PresentationService presentation;
+    presentation.register_song(song);
+    shekinah::ui::ServiceOrderCoordinator service_orders{session};
+    shekinah::ui::ServiceOrderViewCoordinator view_coordinator{session, presentation};
+    shekinah::ui::ServiceOrderRefreshCoordinator refresh_coordinator{
+        session, presentation, service_orders, view_coordinator};
+
+    REQUIRE(service_orders.ensure_default_order());
+    const auto appended = service_orders.append(shekinah::domain::ContentRef::song("song-a"));
+    REQUIRE(appended);
+    REQUIRE(presentation.set_service_order({*appended}));
+    REQUIRE(presentation.take_live(appended->id, shekinah::domain::CueId{"cue-a"}));
+    REQUIRE(presentation.program().mode == shekinah::domain::ProgramMode::cue);
+
+    const auto projection = refresh_coordinator.refresh();
+
+    REQUIRE(projection.select_first);
+    REQUIRE(presentation.program().mode == shekinah::domain::ProgramMode::clear);
+    REQUIRE_FALSE(presentation.program().live_cue.has_value());
+}
+
 TEST_CASE("cue refresh projection preserves empty-selection title semantics") {
     auto project = TestProject::create();
     shekinah::storage::ProjectSession session;
