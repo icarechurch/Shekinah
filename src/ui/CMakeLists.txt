@@ -129,6 +129,7 @@ add_library(shekinah_ui STATIC
     features/inspect_slide/inspector_dialog.cpp
     features/inspect_slide/inspector_dialog_save.cpp
     features/inspect_slide/inspector_dialog_theme.cpp
+    features/manage_playlist/playlist_name_dialog.cpp
     pages/operator/operator_page.cpp
     pages/operator/operator_page_theme.cpp
     pages/operator/operator_page_bindings.cpp
@@ -287,6 +288,7 @@ target_include_directories(shekinah_ui
         ${CMAKE_CURRENT_SOURCE_DIR}/widgets/program_status/include
         ${CMAKE_CURRENT_SOURCE_DIR}/pages/operator/include
         ${CMAKE_CURRENT_SOURCE_DIR}/features/inspect_slide/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/features/manage_playlist/include
         ${CMAKE_CURRENT_SOURCE_DIR}/widgets/library_dock/include
         ${CMAKE_CURRENT_SOURCE_DIR}/widgets/service_order/include
         ${CMAKE_CURRENT_SOURCE_DIR}/support/include
