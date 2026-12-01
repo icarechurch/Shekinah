@@ -14,6 +14,7 @@ namespace shekinah::ui {
 
 class ContentIdAllocator;
 class ProjectLifecycleCoordinator;
+class PlaylistCoordinator;
 class ServiceOrderCoordinator;
 
 class ProjectOperationsServices final {
@@ -27,9 +28,11 @@ public:
     ProjectOperationsServices& operator=(const ProjectOperationsServices&) = delete;
 
     ProjectLifecycleCoordinator& lifecycle() noexcept;
+    PlaylistCoordinator& playlists() noexcept;
     ServiceOrderCoordinator& service_order() noexcept;
 
 private:
+    std::unique_ptr<PlaylistCoordinator> playlists_;
     std::unique_ptr<ServiceOrderCoordinator> service_order_;
     std::unique_ptr<ProjectLifecycleCoordinator> lifecycle_;
 };

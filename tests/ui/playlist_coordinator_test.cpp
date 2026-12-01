@@ -1,6 +1,10 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "playlist_coordinator.hpp"
+#include "project_feature_services.hpp"
+#include "project_lifecycle_coordinator.hpp"
+#include "project_operations_services.hpp"
+#include "shekinah/application/presentation_service.hpp"
 #include "shekinah/storage/project_session.hpp"
 #include "test_project.hpp"
 
@@ -152,4 +156,17 @@ TEST_CASE("playlist coordinator scopes item mutations to the active playlist") {
     REQUIRE(coordinator.activate(*first));
     REQUIRE(coordinator.load_active());
     REQUIRE(coordinator.load_active()->empty());
+}
+
+TEST_CASE("project feature services compose a playlist coordinator") {
+    auto project = TestProject::create();
+    shekinah::application::PresentationService presentation;
+    shekinah::ui::ProjectFeatureServices features{presentation};
+
+    REQUIRE(features.operations().lifecycle().open(project.root() / "Sunday"));
+    auto& playlists = features.operations().playlists();
+    REQUIRE(playlists.list());
+    REQUIRE(playlists.list()->size() == 1);
+    REQUIRE(playlists.activate(shekinah::domain::PlaylistId{"default-service"}));
+    REQUIRE(playlists.active() == shekinah::domain::PlaylistId{"default-service"});
 }
