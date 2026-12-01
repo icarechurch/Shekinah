@@ -4,6 +4,7 @@
 #include "shekinah/storage/project_session.hpp"
 #include "project_operations_services.hpp"
 #include "project_lifecycle_coordinator.hpp"
+#include "playlist_refresh_coordinator.hpp"
 
 namespace shekinah::ui {
 
@@ -14,7 +15,7 @@ domain::Status ShekinahWindow::open_project(const std::filesystem::path& root) {
     }
 
     refresh_library();
-    refresh_service_order();
+    refresh_playlist(PlaylistRefreshMode::project_open);
     return domain::success();
 }
 

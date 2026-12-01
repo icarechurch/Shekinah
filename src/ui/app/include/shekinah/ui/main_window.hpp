@@ -33,6 +33,7 @@ class ProjectFeatureServices;
 class OperatorFeatureServices;
 class AudienceOutputCoordinator;
 class WindowResourceServices;
+enum class PlaylistRefreshMode;
 
 class ShekinahWindow final : public QMainWindow {
 public:
@@ -50,6 +51,7 @@ public:
     [[nodiscard]] bool live_media_admitted() const noexcept;
     [[nodiscard]] bool project_open() const noexcept;
     [[nodiscard]] const std::filesystem::path& project_root() const noexcept;
+    void refresh_playlist(PlaylistRefreshMode mode);
 
     [[nodiscard]] OperatorPage* operator_page() const noexcept { return operator_page_; }
     [[nodiscard]] LibraryDockWidget* library_dock() const noexcept { return library_dock_; }

@@ -24,7 +24,7 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
     project_services_ = std::make_unique<ProjectFeatureServices>(presentation_);
     operator_page_ = new OperatorPage{this};
     operator_services_ = std::make_unique<OperatorFeatureServices>(
-        project_services_->session(), project_services_->operations().service_order(),
+        project_services_->session(), project_services_->operations().playlists(),
         presentation_, *operator_page_);
     audience_output_services_ = std::make_unique<AudienceOutputCoordinator>(
         operator_services_->live_output(), presentation_);

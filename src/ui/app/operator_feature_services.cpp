@@ -5,10 +5,10 @@
 #include "live_output_coordinator.hpp"
 #include "main_window_live_media.hpp"
 #include "operator_page_projection_coordinator.hpp"
+#include "playlist_coordinator.hpp"
+#include "playlist_refresh_coordinator.hpp"
 #include "presentation_control_coordinator.hpp"
 #include "program_status_coordinator.hpp"
-#include "service_order_coordinator.hpp"
-#include "service_order_refresh_coordinator.hpp"
 #include "service_order_view_coordinator.hpp"
 
 #include "shekinah/ui/operator_page.hpp"
@@ -17,7 +17,7 @@ namespace shekinah::ui {
 
 OperatorFeatureServices::OperatorFeatureServices(
     storage::ProjectSession& session,
-    ServiceOrderCoordinator& service_order,
+    PlaylistCoordinator& playlists,
     application::PresentationService& presentation,
     OperatorPage& operator_page) {
     cue_presentation_ = std::make_unique<CuePresentationCoordinator>(session);
@@ -27,8 +27,8 @@ OperatorFeatureServices::OperatorFeatureServices(
     live_media_ = std::make_unique<main_window_internal::LiveMediaCoordinator>(session);
     service_order_view_ =
         std::make_unique<ServiceOrderViewCoordinator>(session, presentation);
-    service_order_refresh_ = std::make_unique<ServiceOrderRefreshCoordinator>(
-        session, presentation, service_order, *service_order_view_);
+    playlist_refresh_ = std::make_unique<PlaylistRefreshCoordinator>(
+        session, presentation, playlists, *service_order_view_);
     live_output_ =
         std::make_unique<main_window_internal::LiveOutputCoordinator>(operator_page);
     page_projection_ = std::make_unique<OperatorPageProjectionCoordinator>(operator_page);
@@ -52,16 +52,16 @@ OperatorPageProjectionCoordinator& OperatorFeatureServices::page_projection() no
     return *page_projection_;
 }
 
+PlaylistRefreshCoordinator& OperatorFeatureServices::playlist_refresh() noexcept {
+    return *playlist_refresh_;
+}
+
 PresentationControlCoordinator& OperatorFeatureServices::presentation_control() noexcept {
     return *presentation_control_;
 }
 
 ProgramStatusCoordinator& OperatorFeatureServices::program_status() noexcept {
     return *program_status_;
-}
-
-ServiceOrderRefreshCoordinator& OperatorFeatureServices::service_order_refresh() noexcept {
-    return *service_order_refresh_;
 }
 
 }  // namespace shekinah::ui

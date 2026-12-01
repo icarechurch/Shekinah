@@ -38,6 +38,7 @@
 #include "service_order_coordinator.hpp"
 #include "service_order_refresh_coordinator.hpp"
 #include "service_order_view_coordinator.hpp"
+#include "playlist_refresh_coordinator.hpp"
 #include "cue_presentation_coordinator.hpp"
 #include "cue_refresh_coordinator.hpp"
 #include "program_status_coordinator.hpp"
@@ -270,6 +271,36 @@ TEST_CASE("project-open service-order refresh resets the presentation session") 
     REQUIRE(projection.select_first);
     REQUIRE(presentation.program().mode == shekinah::domain::ProgramMode::clear);
     REQUIRE_FALSE(presentation.program().live_cue.has_value());
+}
+
+TEST_CASE("main window playlist refresh preserves a live Program") {
+    ensure_qapplication();
+    auto project = TestProject::create();
+    const auto source = project.root() / "goodness.txt";
+    std::ofstream{source} << "# Goodness\n[Verse]\nYou are good\n";
+
+    shekinah::ui::ShekinahWindow window;
+    REQUIRE(window.open_project(project.root() / "Sunday"));
+    const auto song = window.import_song_file(source);
+    REQUIRE(song);
+    window.library_dock()->add_song(*song);
+    window.library_dock()->show_songs();
+    window.library_dock()->activate_song_row(0);
+    window.operator_page()->service_order_widget()->select_row(0);
+    window.show();
+    QTest::qWait(20);
+
+    auto* cue = window.operator_page()->cue_grid()->findChild<QWidget*>(
+        QStringLiteral("cue-%1").arg(QString::fromStdString(song->slides.front().id.value)));
+    REQUIRE(cue != nullptr);
+    QTest::mouseClick(cue, Qt::LeftButton, Qt::NoModifier, cue->rect().center());
+    const auto before = window.audience_output()->program();
+    REQUIRE(before.mode == shekinah::domain::ProgramMode::cue);
+    REQUIRE(before.live_cue.has_value());
+
+    window.refresh_playlist(shekinah::ui::PlaylistRefreshMode::preserve_program);
+
+    REQUIRE(window.audience_output()->program() == before);
 }
 
 TEST_CASE("cue refresh projection preserves empty-selection title semantics") {
