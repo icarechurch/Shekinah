@@ -13,14 +13,14 @@ class ProjectSession;
 }
 
 namespace shekinah::ui {
-class ServiceOrderCoordinator;
+class PlaylistCoordinator;
 class ContentIdAllocator;
 
 class ProjectLifecycleCoordinator final {
 public:
     ProjectLifecycleCoordinator(storage::ProjectSession& session,
                                 application::PresentationService& presentation,
-                                ServiceOrderCoordinator& service_orders,
+                                PlaylistCoordinator& playlists,
                                 ContentIdAllocator& content_ids) noexcept;
 
     [[nodiscard]] domain::Status open(const std::filesystem::path& root);
@@ -29,7 +29,7 @@ public:
 private:
     storage::ProjectSession& session_;
     application::PresentationService& presentation_;
-    ServiceOrderCoordinator& service_orders_;
+    PlaylistCoordinator& playlists_;
     ContentIdAllocator& content_ids_;
 };
 

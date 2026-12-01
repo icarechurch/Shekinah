@@ -1,7 +1,7 @@
 #include "project_lifecycle_coordinator.hpp"
 
 #include "content_id_allocator.hpp"
-#include "service_order_coordinator.hpp"
+#include "playlist_coordinator.hpp"
 #include "shekinah/application/presentation_service.hpp"
 #include "shekinah/storage/project_session.hpp"
 
@@ -10,11 +10,11 @@ namespace shekinah::ui {
 ProjectLifecycleCoordinator::ProjectLifecycleCoordinator(
     storage::ProjectSession& session,
     application::PresentationService& presentation,
-    ServiceOrderCoordinator& service_orders,
+    PlaylistCoordinator& playlists,
     ContentIdAllocator& content_ids) noexcept
     : session_(session),
       presentation_(presentation),
-      service_orders_(service_orders),
+      playlists_(playlists),
       content_ids_(content_ids) {}
 
 domain::Status ProjectLifecycleCoordinator::open(const std::filesystem::path& root) {
@@ -23,10 +23,10 @@ domain::Status ProjectLifecycleCoordinator::open(const std::filesystem::path& ro
         return opened;
     }
 
-    const auto order = service_orders_.ensure_default_order();
-    if (!order) {
+    const auto playlist = playlists_.ensure_default_playlist();
+    if (!playlist) {
         session_.close();
-        return order;
+        return playlist;
     }
     content_ids_.reset();
     return domain::success();

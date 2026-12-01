@@ -17,7 +17,7 @@ ProjectOperationsServices::ProjectOperationsServices(
     playlists_ = std::make_unique<PlaylistCoordinator>(session);
     service_order_ = std::make_unique<ServiceOrderCoordinator>(session);
     lifecycle_ = std::make_unique<ProjectLifecycleCoordinator>(
-        session, presentation, *service_order_, content_ids);
+        session, presentation, *playlists_, content_ids);
 }
 
 ProjectOperationsServices::~ProjectOperationsServices() = default;

@@ -35,6 +35,7 @@
 #include "shekinah/storage/project_session.hpp"
 #include "shekinah/storage/project_store.hpp"
 #include "content_id_allocator.hpp"
+#include "playlist_coordinator.hpp"
 #include "project_lifecycle_coordinator.hpp"
 #include "service_order_coordinator.hpp"
 
@@ -217,13 +218,14 @@ TEST_CASE("project lifecycle resets generated content ids after a successful ope
     auto project = TestProject::create();
     shekinah::storage::ProjectSession session;
     shekinah::application::PresentationService presentation;
-    shekinah::ui::ServiceOrderCoordinator service_orders{session};
+    shekinah::ui::PlaylistCoordinator playlists{session};
     shekinah::ui::ContentIdAllocator content_ids{session};
 
     REQUIRE(content_ids.allocate_song_id().value == "song-1");
     shekinah::ui::ProjectLifecycleCoordinator lifecycle{
-        session, presentation, service_orders, content_ids};
+        session, presentation, playlists, content_ids};
 
     REQUIRE(lifecycle.open(project.root() / "Sunday"));
+    REQUIRE(playlists.active() == shekinah::domain::PlaylistId{"default-service"});
     REQUIRE(content_ids.allocate_song_id().value == "song-1");
 }
