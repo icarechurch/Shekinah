@@ -21,6 +21,7 @@ add_library(shekinah_application STATIC
     song_reflow.cpp
     song_reflow_projection.cpp
     song_text_importer.cpp
+    playlist_name_policy.cpp
 )
 
 target_include_directories(shekinah_application
