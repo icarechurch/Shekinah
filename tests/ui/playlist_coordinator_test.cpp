@@ -79,3 +79,41 @@ TEST_CASE("playlist coordinator validates and renames playlists") {
     REQUIRE(coordinator.rename(*second, "Morning Service"));
     REQUIRE(coordinator.active() == *second);
 }
+
+TEST_CASE("playlist coordinator guards deletion and chooses a safe fallback") {
+    auto project = TestProject::create();
+    shekinah::storage::ProjectSession session;
+    REQUIRE(session.open(project.root() / "Sunday"));
+
+    shekinah::ui::PlaylistCoordinator coordinator{session};
+    REQUIRE(coordinator.ensure_default_playlist());
+    const auto first = coordinator.create("First Service");
+    const auto second = coordinator.create("Second Service");
+    const auto third = coordinator.create("Third Service");
+    REQUIRE(first);
+    REQUIRE(second);
+    REQUIRE(third);
+
+    REQUIRE(coordinator.activate(*first));
+    const auto middle_fallback = coordinator.delete_playlist(*first);
+    REQUIRE(middle_fallback);
+    REQUIRE(*middle_fallback == shekinah::domain::PlaylistId{"default-service"});
+    REQUIRE(coordinator.active() == *middle_fallback);
+
+    REQUIRE(coordinator.activate(shekinah::domain::PlaylistId{"default-service"}));
+    const auto first_fallback = coordinator.delete_playlist(
+        shekinah::domain::PlaylistId{"default-service"});
+    REQUIRE(first_fallback);
+    REQUIRE(*first_fallback == *second);
+    REQUIRE(coordinator.active() == *first_fallback);
+
+    REQUIRE(coordinator.activate(*second));
+    const auto non_active_fallback = coordinator.delete_playlist(*third);
+    REQUIRE(non_active_fallback);
+    REQUIRE(*non_active_fallback == *second);
+    REQUIRE(coordinator.active() == *second);
+
+    const auto final_delete = coordinator.delete_playlist(*second);
+    REQUIRE_FALSE(final_delete);
+    REQUIRE(coordinator.active() == *second);
+}

@@ -24,6 +24,7 @@ public:
     domain::Status validate_rename_title(
         const domain::PlaylistId& id, std::string title) const;
     domain::Status rename(const domain::PlaylistId& id, std::string title);
+    domain::Result<domain::PlaylistId> delete_playlist(const domain::PlaylistId& id);
     [[nodiscard]] std::optional<domain::PlaylistId> active() const;
     domain::Status activate(const domain::PlaylistId& id);
     domain::Result<std::vector<domain::PlaylistItem>> load_active() const;

@@ -1,6 +1,7 @@
 #include "playlist_coordinator.hpp"
 
 #include "shekinah/application/playlist_name_policy.hpp"
+#include "shekinah/application/playlist_selection_policy.hpp"
 #include "shekinah/storage/project_session.hpp"
 
 #include <algorithm>
@@ -102,6 +103,40 @@ domain::Status PlaylistCoordinator::rename(
         return valid;
     }
     return session_.rename_playlist(id, normalized.value());
+}
+
+domain::Result<domain::PlaylistId> PlaylistCoordinator::delete_playlist(
+    const domain::PlaylistId& id) {
+    const auto playlists = session_.list_playlists();
+    if (!playlists) {
+        return domain::Result<domain::PlaylistId>::fail(playlists.error());
+    }
+    const auto deleted = std::find_if(
+        playlists->begin(), playlists->end(), [&](const domain::Playlist& playlist) {
+            return playlist.id == id;
+        });
+    if (deleted == playlists->end()) {
+        return domain::Result<domain::PlaylistId>::fail(
+            {domain::ErrorCode::not_found, "Playlist was not found"});
+    }
+
+    const auto fallback = application::choose_playlist_after_delete(*playlists, id);
+    if (!fallback) {
+        return domain::Result<domain::PlaylistId>::fail(fallback.error());
+    }
+
+    const auto deleted_from_storage = session_.delete_playlist(id);
+    if (!deleted_from_storage) {
+        return domain::Result<domain::PlaylistId>::fail(deleted_from_storage.error());
+    }
+
+    const auto next_active = active_.has_value() && *active_ != id ? *active_ : *fallback;
+    if (active_.has_value() && *active_ == id) {
+        active_ = next_active;
+    } else if (!active_.has_value()) {
+        active_ = next_active;
+    }
+    return domain::Result<domain::PlaylistId>::ok(next_active);
 }
 
 std::optional<domain::PlaylistId> PlaylistCoordinator::active() const {
