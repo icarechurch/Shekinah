@@ -54,9 +54,31 @@ domain::Status SqlitePlaylistRepository::rename_playlist(
     });
 }
 
-domain::Status SqlitePlaylistRepository::delete_playlist(const domain::PlaylistId&) {
-    return domain::Status::fail(
-        {domain::ErrorCode::invalid_input, "Playlist deletion is not implemented"});
+domain::Status SqlitePlaylistRepository::delete_playlist(const domain::PlaylistId& id) {
+    if (id.empty()) {
+        return domain::Status::fail(
+            {domain::ErrorCode::invalid_input, "A playlist id is required"});
+    }
+
+    return store_.transaction([&](sqlite3* database) {
+        sqlite_internal::Statement statement{
+            database, "DELETE FROM service_orders WHERE id=?1;"};
+        if (!statement.ready()) {
+            return sqlite_internal::sqlite_failure(database, "Could not prepare playlist delete");
+        }
+        if (const auto bound = sqlite_internal::bind_text(statement, 1, id.value); !bound) {
+            return bound;
+        }
+        if (const auto stepped = sqlite_internal::step_done(statement, "Playlist delete failed");
+            !stepped) {
+            return stepped;
+        }
+        if (sqlite3_changes(database) == 0) {
+            return domain::Status::fail(
+                {domain::ErrorCode::not_found, "Playlist was not found"});
+        }
+        return domain::success();
+    });
 }
 
 }  // namespace shekinah::storage
