@@ -40,3 +40,32 @@ TEST_CASE("project session exposes playlist catalog and blank item loading") {
     REQUIRE(items);
     REQUIRE(items->empty());
 }
+
+TEST_CASE("legacy service-order session methods share the playlist repository rows") {
+    auto project = TestProject::create();
+    ProjectSession session;
+    REQUIRE(session.open(project.root() / "Sunday"));
+
+    const Song song{
+        SongId{"song-a"},
+        "Goodness",
+        std::nullopt,
+        {Slide{CueId{"cue-a"}, "Verse", {"You are good"}, std::nullopt}},
+    };
+    REQUIRE(session.save_song(song));
+    REQUIRE(session.create_playlist(PlaylistId{"sunday"}, "Sunday"));
+
+    const auto item = session.append_to_service_order(
+        ServiceOrderId{"sunday"}, ContentRef::song("song-a"));
+    REQUIRE(item);
+    auto playlist_items = session.load_playlist(PlaylistId{"sunday"});
+    REQUIRE(playlist_items);
+    REQUIRE(playlist_items->size() == 1);
+    REQUIRE(playlist_items->front().id == item->id);
+
+    REQUIRE(session.move_service_order_item(item->id, 0));
+    REQUIRE(session.remove_service_order_item(item->id));
+    playlist_items = session.load_playlist(PlaylistId{"sunday"});
+    REQUIRE(playlist_items);
+    REQUIRE(playlist_items->empty());
+}

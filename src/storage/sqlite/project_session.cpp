@@ -225,52 +225,27 @@ domain::Result<std::vector<domain::PlaylistItem>> ProjectSession::load_playlist(
 
 domain::Status ProjectSession::ensure_service_order(
     const domain::ServiceOrderId& id, std::string title) {
-    if (service_orders_ == nullptr) {
-        return domain::Status::fail(
-            {domain::ErrorCode::storage_failure,
-             "Open a project before configuring service order"});
-    }
-    return service_orders_->ensure_service_order(id, std::move(title));
+    return ensure_playlist(id, std::move(title));
 }
 
 domain::Result<domain::ServiceOrderItem> ProjectSession::append_to_service_order(
     const domain::ServiceOrderId& order_id, domain::ContentRef content) {
-    if (service_orders_ == nullptr) {
-        return domain::Result<domain::ServiceOrderItem>::fail(
-            {domain::ErrorCode::storage_failure,
-             "Open a project before editing service order"});
-    }
-    return service_orders_->append_to_order(order_id, std::move(content));
+    return append_to_playlist(order_id, std::move(content));
 }
 
 domain::Status ProjectSession::remove_service_order_item(
     const domain::ServiceOrderItemId& item_id) {
-    if (service_orders_ == nullptr) {
-        return domain::Status::fail(
-            {domain::ErrorCode::storage_failure,
-             "Open a project before editing service order"});
-    }
-    return service_orders_->remove_from_order(item_id);
+    return remove_playlist_item(item_id);
 }
 
 domain::Status ProjectSession::move_service_order_item(
     const domain::ServiceOrderItemId& item_id, std::int64_t target_ordinal) {
-    if (service_orders_ == nullptr) {
-        return domain::Status::fail(
-            {domain::ErrorCode::storage_failure,
-             "Open a project before editing service order"});
-    }
-    return service_orders_->move_in_order(item_id, target_ordinal);
+    return move_playlist_item(item_id, target_ordinal);
 }
 
 domain::Result<std::vector<domain::ServiceOrderItem>> ProjectSession::load_service_order(
     const domain::ServiceOrderId& order_id) const {
-    if (service_orders_ == nullptr) {
-        return domain::Result<std::vector<domain::ServiceOrderItem>>::fail(
-            {domain::ErrorCode::storage_failure,
-             "Open a project before loading service order"});
-    }
-    return service_orders_->load_order(order_id);
+    return load_playlist(order_id);
 }
 
 void ProjectSession::close() noexcept {
