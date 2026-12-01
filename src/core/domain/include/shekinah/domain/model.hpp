@@ -24,15 +24,17 @@ struct StrongId {
 struct SongTag;
 struct SermonTag;
 struct AssetTag;
-struct ServiceOrderTag;
-struct ServiceOrderItemTag;
+struct PlaylistTag;
+struct PlaylistItemTag;
 struct CueTag;
 
 using SongId = StrongId<SongTag>;
 using SermonId = StrongId<SermonTag>;
 using AssetId = StrongId<AssetTag>;
-using ServiceOrderId = StrongId<ServiceOrderTag>;
-using ServiceOrderItemId = StrongId<ServiceOrderItemTag>;
+using PlaylistId = StrongId<PlaylistTag>;
+using PlaylistItemId = StrongId<PlaylistItemTag>;
+using ServiceOrderId = PlaylistId;
+using ServiceOrderItemId = PlaylistItemId;
 using CueId = StrongId<CueTag>;
 
 enum class AssetKind { image, video };
@@ -60,6 +62,21 @@ struct ContentRef {
     }
 
     friend bool operator==(const ContentRef&, const ContentRef&) = default;
+};
+
+struct Playlist {
+    PlaylistId id;
+    std::string title;
+
+    friend bool operator==(const Playlist&, const Playlist&) = default;
+};
+
+struct PlaylistItem {
+    PlaylistItemId id;
+    ContentRef content;
+    std::int64_t ordinal{0};
+
+    friend bool operator==(const PlaylistItem&, const PlaylistItem&) = default;
 };
 
 enum class FitMode { contain, cover, stretch };
@@ -149,11 +166,7 @@ struct SermonDeck {
     std::vector<SermonSlide> slides;
 };
 
-struct ServiceOrderItem {
-    ServiceOrderItemId id;
-    ContentRef content;
-    std::int64_t ordinal{0};
-};
+using ServiceOrderItem = PlaylistItem;
 
 struct CueRef {
     ContentRef content;

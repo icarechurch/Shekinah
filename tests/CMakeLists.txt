@@ -21,6 +21,7 @@ shekinah_register_test(shekinah_domain_tests domain)
 
 target_sources(shekinah_domain_tests PRIVATE domain/content_model_test.cpp)
 target_sources(shekinah_domain_tests PRIVATE domain/result_test.cpp)
+target_sources(shekinah_domain_tests PRIVATE domain/playlist_model_test.cpp)
 
 add_executable(shekinah_storage_tests
     storage/content_repository_test.cpp
