@@ -23,3 +23,31 @@ TEST_CASE("playlist coordinator tracks a validated active playlist") {
     REQUIRE_FALSE(coordinator.activate(shekinah::domain::PlaylistId{"missing-playlist"}));
     REQUIRE(coordinator.active() == before_rejected_activation);
 }
+
+TEST_CASE("playlist coordinator creates deterministic blank playlists") {
+    auto project = TestProject::create();
+    shekinah::storage::ProjectSession session;
+    REQUIRE(session.open(project.root() / "Sunday"));
+
+    shekinah::ui::PlaylistCoordinator coordinator{session};
+    REQUIRE(coordinator.ensure_default_playlist());
+
+    const auto first = coordinator.create("  Morning Service  ");
+    REQUIRE(first);
+    REQUIRE(*first == shekinah::domain::PlaylistId{"playlist-1"});
+    REQUIRE(coordinator.active() == *first);
+    REQUIRE(coordinator.load_active());
+    REQUIRE(coordinator.load_active()->empty());
+
+    const auto second = coordinator.create("Evening Service");
+    REQUIRE(second);
+    REQUIRE(*second == shekinah::domain::PlaylistId{"playlist-2"});
+    REQUIRE(coordinator.active() == *second);
+    REQUIRE(coordinator.load_active()->empty());
+
+    const auto playlists = coordinator.list();
+    REQUIRE(playlists);
+    REQUIRE(playlists->size() == 3);
+    REQUIRE((*playlists)[1].title == "Morning Service");
+    REQUIRE((*playlists)[2].title == "Evening Service");
+}

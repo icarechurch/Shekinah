@@ -1,8 +1,11 @@
 #include "playlist_coordinator.hpp"
 
+#include "shekinah/application/playlist_name_policy.hpp"
 #include "shekinah/storage/project_session.hpp"
 
 #include <algorithm>
+#include <string>
+#include <utility>
 
 namespace shekinah::ui {
 namespace {
@@ -25,6 +28,42 @@ domain::Status PlaylistCoordinator::ensure_default_playlist() {
 
 domain::Result<std::vector<domain::Playlist>> PlaylistCoordinator::list() const {
     return session_.list_playlists();
+}
+
+domain::Result<domain::PlaylistId> PlaylistCoordinator::create(std::string title) {
+    const auto normalized = application::normalize_playlist_title(std::move(title));
+    if (!normalized) {
+        return domain::Result<domain::PlaylistId>::fail(normalized.error());
+    }
+
+    const auto playlists = session_.list_playlists();
+    if (!playlists) {
+        return domain::Result<domain::PlaylistId>::fail(playlists.error());
+    }
+
+    std::size_t candidate_number = 1;
+    domain::PlaylistId candidate;
+    while (true) {
+        candidate = domain::PlaylistId{"playlist-" + std::to_string(candidate_number)};
+        const auto used = std::find_if(
+            playlists->begin(), playlists->end(), [&](const domain::Playlist& playlist) {
+                return playlist.id == candidate;
+            });
+        if (used == playlists->end()) {
+            break;
+        }
+        ++candidate_number;
+    }
+
+    const auto created = session_.create_playlist(candidate, normalized.value());
+    if (!created) {
+        return domain::Result<domain::PlaylistId>::fail(created.error());
+    }
+    const auto activated = activate(candidate);
+    if (!activated) {
+        return domain::Result<domain::PlaylistId>::fail(activated.error());
+    }
+    return domain::Result<domain::PlaylistId>::ok(std::move(candidate));
 }
 
 std::optional<domain::PlaylistId> PlaylistCoordinator::active() const {
