@@ -109,6 +109,8 @@ add_library(shekinah_ui STATIC
     app/library_feature_services.hpp
     app/playlist_coordinator.cpp
     app/playlist_coordinator.hpp
+    app/playlist_refresh_coordinator.cpp
+    app/playlist_refresh_coordinator.hpp
     app/service_order_coordinator.cpp
     app/service_order_coordinator.hpp
     features/edit_song/reflow_editor_dialog.cpp

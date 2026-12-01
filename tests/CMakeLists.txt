@@ -64,6 +64,7 @@ add_executable(shekinah_ui_tests
     ui/project_session_output_test.cpp
     ui/project_session_insertion_test.cpp
     ui/playlist_coordinator_test.cpp
+    ui/playlist_refresh_coordinator_test.cpp
     ui/reflow_editor_dialog_test.cpp
     ui/sermon_editor_dialog_test.cpp
     ui/service_order_widget_test.cpp
