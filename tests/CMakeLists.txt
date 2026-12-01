@@ -31,6 +31,7 @@ add_executable(shekinah_storage_tests
     storage/sermon_deck_importer_test.cpp
     storage/playlist_repository_contract_test.cpp
     storage/playlist_repository_catalog_test.cpp
+    storage/project_session_playlist_test.cpp
 )
 target_include_directories(shekinah_storage_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/storage/sqlite)
 target_include_directories(shekinah_storage_tests PRIVATE ${CMAKE_SOURCE_DIR}/tests/support)

@@ -17,6 +17,7 @@ class AssetRepository;
 class ContentArchiveRepository;
 class SermonRepository;
 class SermonDeckImporter;
+class PlaylistRepository;
 class ServiceOrderRepository;
 class SongRepository;
 
@@ -50,6 +51,19 @@ public:
     domain::Result<domain::SermonDeck> save_sermon(const domain::SermonDeck& sermon);
     domain::Result<domain::SermonDeck> load_sermon(const domain::SermonId& id) const;
     domain::Result<std::vector<domain::SermonDeck>> list_sermons() const;
+    domain::Result<std::vector<domain::Playlist>> list_playlists() const;
+    domain::Status ensure_playlist(const domain::PlaylistId& id, std::string title);
+    domain::Result<domain::Playlist> create_playlist(
+        const domain::PlaylistId& id, std::string title);
+    domain::Status rename_playlist(const domain::PlaylistId& id, std::string title);
+    domain::Status delete_playlist(const domain::PlaylistId& id);
+    domain::Result<domain::PlaylistItem> append_to_playlist(
+        const domain::PlaylistId& playlist_id, domain::ContentRef content);
+    domain::Status remove_playlist_item(const domain::PlaylistItemId& item_id);
+    domain::Status move_playlist_item(
+        const domain::PlaylistItemId& item_id, std::int64_t target_ordinal);
+    domain::Result<std::vector<domain::PlaylistItem>> load_playlist(
+        const domain::PlaylistId& playlist_id) const;
     domain::Status ensure_service_order(const domain::ServiceOrderId& id, std::string title);
     domain::Result<domain::ServiceOrderItem> append_to_service_order(
         const domain::ServiceOrderId& order_id, domain::ContentRef content);
@@ -68,6 +82,7 @@ private:
     std::unique_ptr<SongRepository> songs_;
     std::unique_ptr<SermonRepository> sermons_;
     std::unique_ptr<AssetRepository> assets_;
+    std::unique_ptr<PlaylistRepository> playlists_;
     std::unique_ptr<ServiceOrderRepository> service_orders_;
     std::unique_ptr<ContentArchiveRepository> content_archive_;
     std::unique_ptr<AssetImporter> asset_importer_;

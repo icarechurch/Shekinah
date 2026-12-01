@@ -2,6 +2,7 @@
 
 #include "internal/sqlite_asset_repository.hpp"
 #include "internal/sqlite_content_archive_repository.hpp"
+#include "internal/sqlite_playlist_repository.hpp"
 #include "internal/sqlite_sermon_repository.hpp"
 #include "internal/sqlite_service_order_repository.hpp"
 #include "internal/sqlite_song_repository.hpp"
@@ -29,6 +30,7 @@ domain::Status ProjectSession::open(const std::filesystem::path& root) {
     songs_ = std::make_unique<SqliteSongRepository>(*store_);
     sermons_ = std::make_unique<SqliteSermonRepository>(*store_);
     assets_ = std::make_unique<SqliteAssetRepository>(*store_);
+    playlists_ = std::make_unique<SqlitePlaylistRepository>(*store_);
     service_orders_ = std::make_unique<SqliteServiceOrderRepository>(*store_);
     content_archive_ = std::make_unique<SqliteContentArchiveRepository>(*store_);
     asset_importer_ = std::make_unique<AssetImporter>(*store_);
@@ -143,6 +145,84 @@ domain::Result<std::vector<domain::SermonDeck>> ProjectSession::list_sermons() c
     return sermons_->list_decks();
 }
 
+domain::Result<std::vector<domain::Playlist>> ProjectSession::list_playlists() const {
+    if (playlists_ == nullptr) {
+        return domain::Result<std::vector<domain::Playlist>>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before listing playlists"});
+    }
+    return playlists_->list_playlists();
+}
+
+domain::Status ProjectSession::ensure_playlist(
+    const domain::PlaylistId& id, std::string title) {
+    if (playlists_ == nullptr) {
+        return domain::Status::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before configuring playlists"});
+    }
+    return playlists_->ensure_playlist(id, std::move(title));
+}
+
+domain::Result<domain::Playlist> ProjectSession::create_playlist(
+    const domain::PlaylistId& id, std::string title) {
+    if (playlists_ == nullptr) {
+        return domain::Result<domain::Playlist>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before creating playlists"});
+    }
+    return playlists_->create_playlist(id, std::move(title));
+}
+
+domain::Status ProjectSession::rename_playlist(
+    const domain::PlaylistId& id, std::string title) {
+    if (playlists_ == nullptr) {
+        return domain::Status::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before renaming playlists"});
+    }
+    return playlists_->rename_playlist(id, std::move(title));
+}
+
+domain::Status ProjectSession::delete_playlist(const domain::PlaylistId& id) {
+    if (playlists_ == nullptr) {
+        return domain::Status::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before deleting playlists"});
+    }
+    return playlists_->delete_playlist(id);
+}
+
+domain::Result<domain::PlaylistItem> ProjectSession::append_to_playlist(
+    const domain::PlaylistId& playlist_id, domain::ContentRef content) {
+    if (playlists_ == nullptr) {
+        return domain::Result<domain::PlaylistItem>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before editing playlists"});
+    }
+    return playlists_->append_to_playlist(playlist_id, std::move(content));
+}
+
+domain::Status ProjectSession::remove_playlist_item(const domain::PlaylistItemId& item_id) {
+    if (playlists_ == nullptr) {
+        return domain::Status::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before editing playlists"});
+    }
+    return playlists_->remove_from_playlist(item_id);
+}
+
+domain::Status ProjectSession::move_playlist_item(
+    const domain::PlaylistItemId& item_id, std::int64_t target_ordinal) {
+    if (playlists_ == nullptr) {
+        return domain::Status::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before editing playlists"});
+    }
+    return playlists_->move_in_playlist(item_id, target_ordinal);
+}
+
+domain::Result<std::vector<domain::PlaylistItem>> ProjectSession::load_playlist(
+    const domain::PlaylistId& playlist_id) const {
+    if (playlists_ == nullptr) {
+        return domain::Result<std::vector<domain::PlaylistItem>>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before loading playlists"});
+    }
+    return playlists_->load_playlist(playlist_id);
+}
+
 domain::Status ProjectSession::ensure_service_order(
     const domain::ServiceOrderId& id, std::string title) {
     if (service_orders_ == nullptr) {
@@ -197,6 +277,7 @@ void ProjectSession::close() noexcept {
     sermon_importer_.reset();
     asset_importer_.reset();
     content_archive_.reset();
+    playlists_.reset();
     service_orders_.reset();
     assets_.reset();
     sermons_.reset();
