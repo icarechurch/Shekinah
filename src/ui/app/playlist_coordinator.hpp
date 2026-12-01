@@ -1,0 +1,30 @@
+#pragma once
+
+#include "shekinah/domain/model.hpp"
+#include "shekinah/domain/result.hpp"
+
+#include <optional>
+#include <vector>
+
+namespace shekinah::storage {
+class ProjectSession;
+}
+
+namespace shekinah::ui {
+
+class PlaylistCoordinator final {
+public:
+    explicit PlaylistCoordinator(storage::ProjectSession& session) noexcept;
+
+    domain::Status ensure_default_playlist();
+    domain::Result<std::vector<domain::Playlist>> list() const;
+    [[nodiscard]] std::optional<domain::PlaylistId> active() const;
+    domain::Status activate(const domain::PlaylistId& id);
+    domain::Result<std::vector<domain::PlaylistItem>> load_active() const;
+
+private:
+    storage::ProjectSession& session_;
+    std::optional<domain::PlaylistId> active_;
+};
+
+}  // namespace shekinah::ui
