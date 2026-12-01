@@ -17,6 +17,7 @@
 
 #include "shekinah/application/presentation_service.hpp"
 #include "shekinah/media/audience_output.hpp"
+#include "shekinah/ui/cue_grid_widget.hpp"
 #include "shekinah/ui/library_dock_widget.hpp"
 #include "shekinah/ui/main_window.hpp"
 #include "shekinah/ui/operator_page.hpp"
@@ -250,6 +251,71 @@ TEST_CASE("main window adds library content to the active playlist") {
     REQUIRE(window.operator_page()->service_order_widget()->count() == 1);
     REQUIRE(window.operator_page()->service_order_widget()->items()[0].label ==
             QStringLiteral("Second Song"));
+}
+
+TEST_CASE("switching playlists preserves Program until a new cue is clicked") {
+    ensure_qapplication();
+    auto project = TestProject::create();
+    const auto first_source = project.root() / "first.txt";
+    const auto second_source = project.root() / "second.txt";
+    std::ofstream{first_source} << "# First Song\n[Verse]\nFirst\n";
+    std::ofstream{second_source} << "# Second Song\n[Verse]\nSecond\n";
+
+    ShekinahWindow window;
+    REQUIRE(window.open_project(project.root() / "Sunday"));
+    const auto first = window.import_song_file(first_source);
+    const auto second = window.import_song_file(second_source);
+    REQUIRE(first);
+    REQUIRE(second);
+    window.library_dock()->add_song(*first);
+    window.library_dock()->add_song(*second);
+    window.library_dock()->show_songs();
+    window.library_dock()->activate_song_row(0);
+
+    auto* new_button = window.operator_page()->service_order_widget()->findChild<QPushButton*>(
+        QStringLiteral("playlist-new"));
+    auto* selector = window.operator_page()->service_order_widget()->findChild<QComboBox*>(
+        QStringLiteral("playlist-selector"));
+    REQUIRE(new_button != nullptr);
+    REQUIRE(selector != nullptr);
+    new_button->click();
+    auto* new_dialog = window.findChild<QDialog*>(QStringLiteral("playlist-name-dialog"));
+    REQUIRE(new_dialog != nullptr);
+    auto* new_title = new_dialog->findChild<QLineEdit*>(QStringLiteral("playlist-name"));
+    auto* new_buttons = new_dialog->findChild<QDialogButtonBox*>(
+        QStringLiteral("playlist-name-buttons"));
+    REQUIRE(new_title != nullptr);
+    REQUIRE(new_buttons != nullptr);
+    new_title->setText(QStringLiteral("Evening Service"));
+    new_buttons->button(QDialogButtonBox::Save)->click();
+    QTest::qWait(20);
+
+    window.library_dock()->activate_song_row(1);
+    REQUIRE(window.operator_page()->service_order_widget()->count() == 1);
+    selector->setCurrentIndex(0);
+    QTest::qWait(20);
+    window.show();
+    QTest::qWait(20);
+    auto* first_cue = window.operator_page()->cue_grid()->findChild<QWidget*>(
+        QStringLiteral("cue-%1").arg(QString::fromStdString(first->slides.front().id.value)));
+    REQUIRE(first_cue != nullptr);
+    QTest::mouseClick(first_cue, Qt::LeftButton, Qt::NoModifier, first_cue->rect().center());
+    const auto before_switch = window.audience_output()->program();
+    REQUIRE(before_switch.live_cue.has_value());
+
+    selector->setCurrentIndex(1);
+    QTest::qWait(20);
+    REQUIRE(window.audience_output()->program() == before_switch);
+    REQUIRE(window.operator_page()->service_order_widget()->items()[0].label ==
+            QStringLiteral("Second Song"));
+
+    auto* second_cue = window.operator_page()->cue_grid()->findChild<QWidget*>(
+        QStringLiteral("cue-%1").arg(QString::fromStdString(second->slides.front().id.value)));
+    REQUIRE(second_cue != nullptr);
+    QTest::mouseClick(second_cue, Qt::LeftButton, Qt::NoModifier, second_cue->rect().center());
+    REQUIRE(window.audience_output()->program().live_cue.has_value());
+    REQUIRE(window.audience_output()->program().live_cue->content ==
+            shekinah::domain::ContentRef::song(second->id.value));
 }
 
 TEST_CASE("main window exposes configurable lyrics transition controls") {
