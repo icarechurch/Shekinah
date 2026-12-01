@@ -27,6 +27,12 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
     description->setWordWrap(true);
     layout->addWidget(description);
 
+    validation_ = new QLabel{this};
+    validation_->setObjectName(QStringLiteral("inspector-validation"));
+    validation_->setWordWrap(true);
+    validation_->setVisible(false);
+    layout->addWidget(validation_);
+
     section_ = new QLineEdit{this};
     section_->setObjectName(QStringLiteral("inspector-section"));
     section_->setPlaceholderText(QStringLiteral("Section label"));
@@ -68,7 +74,9 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
 
     auto* buttons = new QDialogButtonBox{QDialogButtonBox::Save | QDialogButtonBox::Close, this};
     buttons->setObjectName(QStringLiteral("inspector-buttons"));
-    QObject::connect(buttons->button(QDialogButtonBox::Save), &QPushButton::clicked, this,
+    save_button_ = buttons->button(QDialogButtonBox::Save);
+    save_button_->setObjectName(QStringLiteral("inspector-save"));
+    QObject::connect(save_button_, &QPushButton::clicked, this,
                      [this] { emit_save(); });
     QObject::connect(buttons->button(QDialogButtonBox::Close), &QPushButton::clicked, this,
                      &QDialog::hide);
@@ -80,6 +88,23 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
                      [this](ThemeId) { apply_theme(); });
 }
 
+void InspectorDialog::set_save_handler(SaveHandler handler) {
+    save_handler_ = std::move(handler);
+    refresh_save_validation();
+}
+
+void InspectorDialog::refresh_save_validation() {
+    const bool supported = content_.kind == domain::ContentKind::song;
+    const bool available = supported && !cue_.empty() && static_cast<bool>(save_handler_);
+    save_button_->setEnabled(available);
+    validation_->setVisible(!available);
+    if (!available) {
+        validation_->setText(
+            !supported ? QStringLiteral("Sermon slides are read-only in Inspector.")
+                       : QStringLiteral("Saving is unavailable for this Inspector."));
+    }
+}
+
 void InspectorDialog::show_inspector(domain::ContentRef content, domain::CueId cue) {
     content_ = std::move(content);
     cue_ = std::move(cue);
@@ -88,6 +113,7 @@ void InspectorDialog::show_inspector(domain::ContentRef content, domain::CueId c
     fit_mode_->setCurrentIndex(1);
     lyrics_transition_->setCurrentIndex(0);
     lyrics_transition_duration_->setValue(0);
+    refresh_save_validation();
     setWindowTitle(QStringLiteral("Inspector — %1").arg(QString::fromStdString(cue_.value)));
     show();
     raise();
@@ -119,6 +145,7 @@ void InspectorDialog::show_slide(domain::ContentRef content,
         lyrics_transition_->setCurrentIndex(0);
         lyrics_transition_duration_->setValue(0);
     }
+    refresh_save_validation();
     setWindowTitle(QStringLiteral("Inspector — %1").arg(QString::fromStdString(cue_.value)));
     show();
     raise();

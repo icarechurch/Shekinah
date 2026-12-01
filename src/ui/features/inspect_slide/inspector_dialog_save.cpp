@@ -11,7 +11,7 @@
 namespace shekinah::ui {
 
 void InspectorDialog::emit_save() {
-    if (!save_handler_ || cue_.empty()) {
+    if (!save_handler_ || cue_.empty() || content_.kind != domain::ContentKind::song) {
         return;
     }
 
