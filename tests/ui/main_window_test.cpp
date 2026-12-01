@@ -2,13 +2,22 @@
 
 #include <QApplication>
 #include <QAction>
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QKeySequence>
+#include <QLineEdit>
+#include <QPushButton>
 #include <QTest>
 
 #include "shekinah/application/presentation_service.hpp"
 #include "shekinah/media/audience_output.hpp"
 #include "shekinah/ui/main_window.hpp"
+#include "shekinah/ui/operator_page.hpp"
+#include "shekinah/ui/playlist_name_dialog.hpp"
+#include "shekinah/ui/service_order_widget.hpp"
 #include "presentation_control_coordinator.hpp"
+#include "test_project.hpp"
 #include "window_resource_coordinator.hpp"
 
 using namespace shekinah::ui;
@@ -53,6 +62,38 @@ TEST_CASE("main window exposes project and presentation actions") {
     REQUIRE(require_action(QStringLiteral("next-cue"))->shortcut() == QKeySequence{Qt::Key_PageDown});
     REQUIRE(require_action(QStringLiteral("clear-program"))->shortcut() == QKeySequence{Qt::Key_Escape});
     REQUIRE(require_action(QStringLiteral("blackout"))->shortcut() == QKeySequence{Qt::Key_B});
+}
+
+TEST_CASE("main window creates an active blank playlist from the toolbar") {
+    ensure_qapplication();
+    auto project = TestProject::create();
+    ShekinahWindow window;
+    REQUIRE(window.open_project(project.root() / "Sunday"));
+
+    auto* new_button = window.operator_page()->service_order_widget()->findChild<QPushButton*>(
+        QStringLiteral("playlist-new"));
+    REQUIRE(new_button != nullptr);
+    auto* selector = window.operator_page()->service_order_widget()->findChild<QComboBox*>(
+        QStringLiteral("playlist-selector"));
+    REQUIRE(selector != nullptr);
+    REQUIRE(selector->count() == 1);
+    new_button->click();
+
+    auto* dialog = window.findChild<QDialog*>(QStringLiteral("playlist-name-dialog"));
+    REQUIRE(dialog != nullptr);
+    auto* playlist_dialog = static_cast<PlaylistNameDialog*>(dialog);
+    auto* title = playlist_dialog->findChild<QLineEdit*>(QStringLiteral("playlist-name"));
+    auto* buttons = playlist_dialog->findChild<QDialogButtonBox*>(
+        QStringLiteral("playlist-name-buttons"));
+    REQUIRE(title != nullptr);
+    REQUIRE(buttons != nullptr);
+    title->setText(QStringLiteral("Evening Service"));
+    buttons->button(QDialogButtonBox::Save)->click();
+    QTest::qWait(20);
+
+    REQUIRE(selector->count() == 2);
+    REQUIRE(selector->currentText() == QStringLiteral("Evening Service"));
+    REQUIRE(window.operator_page()->service_order_widget()->count() == 0);
 }
 
 TEST_CASE("main window exposes configurable lyrics transition controls") {

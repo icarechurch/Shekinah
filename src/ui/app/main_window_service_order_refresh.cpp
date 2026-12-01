@@ -14,9 +14,7 @@ namespace shekinah::ui {
 void ShekinahWindow::refresh_playlist(PlaylistRefreshMode mode) {
     auto playlist_projection = operator_services_->playlist_refresh().refresh(mode);
     const bool has_items = !playlist_projection.views.empty();
-    ServiceOrderRefreshProjection projection{
-        std::move(playlist_projection.views), playlist_projection.select_first};
-    operator_services_->page_projection().apply_service_order(std::move(projection));
+    operator_services_->page_projection().apply_playlist(std::move(playlist_projection));
     if (mode == PlaylistRefreshMode::preserve_program) {
         if (presentation_.selected_item().has_value()) {
             refresh_cues();

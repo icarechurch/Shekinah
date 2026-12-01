@@ -100,6 +100,10 @@ private:
     void import_asset();
     void import_song_text();
     void import_sermon_deck();
+    void create_playlist();
+    void select_playlist(domain::PlaylistId id);
+    void rename_playlist(domain::PlaylistId id);
+    void delete_playlist(domain::PlaylistId id);
     void create_sermon();
     void edit_sermon(const domain::SermonId& id);
     void create_song();

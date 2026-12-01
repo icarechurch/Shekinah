@@ -16,6 +16,13 @@ void ShekinahWindow::configure_operator_feature_handlers() {
         [this] { import_sermon_deck(); },
         [this] { import_asset(); });
     operator_page_->set_service_order_new_sermon_handler([this] { create_sermon(); });
+    operator_page_->set_new_playlist_handler([this] { create_playlist(); });
+    operator_page_->set_playlist_selection_handler(
+        [this](domain::PlaylistId id) { select_playlist(std::move(id)); });
+    operator_page_->set_playlist_rename_handler(
+        [this](domain::PlaylistId id) { rename_playlist(std::move(id)); });
+    operator_page_->set_playlist_delete_handler(
+        [this](domain::PlaylistId id) { delete_playlist(std::move(id)); });
     operator_page_->set_service_order_edit_handler([this](domain::ContentRef content) {
         if (content.kind == domain::ContentKind::song) {
             edit_song(std::get<domain::SongId>(content.id));
