@@ -66,6 +66,44 @@ domain::Result<domain::PlaylistId> PlaylistCoordinator::create(std::string title
     return domain::Result<domain::PlaylistId>::ok(std::move(candidate));
 }
 
+domain::Status PlaylistCoordinator::validate_new_title(std::string title) const {
+    const auto playlists = session_.list_playlists();
+    if (!playlists) {
+        return domain::Status::fail(playlists.error());
+    }
+    return application::playlist_title_available(*playlists, title);
+}
+
+domain::Status PlaylistCoordinator::validate_rename_title(
+    const domain::PlaylistId& id, std::string title) const {
+    const auto playlists = session_.list_playlists();
+    if (!playlists) {
+        return domain::Status::fail(playlists.error());
+    }
+    const auto found = std::find_if(
+        playlists->begin(), playlists->end(), [&](const domain::Playlist& playlist) {
+            return playlist.id == id;
+        });
+    if (found == playlists->end()) {
+        return domain::Status::fail(
+            {domain::ErrorCode::not_found, "Playlist was not found"});
+    }
+    return application::playlist_title_available(*playlists, title, id);
+}
+
+domain::Status PlaylistCoordinator::rename(
+    const domain::PlaylistId& id, std::string title) {
+    const auto normalized = application::normalize_playlist_title(std::move(title));
+    if (!normalized) {
+        return domain::Status::fail(normalized.error());
+    }
+    const auto valid = validate_rename_title(id, normalized.value());
+    if (!valid) {
+        return valid;
+    }
+    return session_.rename_playlist(id, normalized.value());
+}
+
 std::optional<domain::PlaylistId> PlaylistCoordinator::active() const {
     return active_;
 }

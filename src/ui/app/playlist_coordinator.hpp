@@ -20,6 +20,10 @@ public:
     domain::Status ensure_default_playlist();
     domain::Result<std::vector<domain::Playlist>> list() const;
     domain::Result<domain::PlaylistId> create(std::string title);
+    domain::Status validate_new_title(std::string title) const;
+    domain::Status validate_rename_title(
+        const domain::PlaylistId& id, std::string title) const;
+    domain::Status rename(const domain::PlaylistId& id, std::string title);
     [[nodiscard]] std::optional<domain::PlaylistId> active() const;
     domain::Status activate(const domain::PlaylistId& id);
     domain::Result<std::vector<domain::PlaylistItem>> load_active() const;

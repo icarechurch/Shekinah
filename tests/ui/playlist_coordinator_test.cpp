@@ -51,3 +51,31 @@ TEST_CASE("playlist coordinator creates deterministic blank playlists") {
     REQUIRE((*playlists)[1].title == "Morning Service");
     REQUIRE((*playlists)[2].title == "Evening Service");
 }
+
+TEST_CASE("playlist coordinator validates and renames playlists") {
+    auto project = TestProject::create();
+    shekinah::storage::ProjectSession session;
+    REQUIRE(session.open(project.root() / "Sunday"));
+
+    shekinah::ui::PlaylistCoordinator coordinator{session};
+    REQUIRE(coordinator.ensure_default_playlist());
+    const auto second = coordinator.create("Evening Service");
+    REQUIRE(second);
+
+    REQUIRE(coordinator.validate_new_title("  Morning Service  "));
+    REQUIRE_FALSE(coordinator.validate_new_title("   "));
+    REQUIRE_FALSE(coordinator.validate_new_title("service ORDER"));
+    REQUIRE(coordinator.validate_rename_title(
+        shekinah::domain::PlaylistId{"default-service"}, "Service Order"));
+
+    REQUIRE(coordinator.rename(*second, "  Morning Service  "));
+    REQUIRE(coordinator.active() == *second);
+    const auto renamed = coordinator.list();
+    REQUIRE(renamed);
+    REQUIRE((*renamed)[1].title == "Morning Service");
+
+    REQUIRE_FALSE(coordinator.rename(*second, "Service Order"));
+    REQUIRE_FALSE(coordinator.rename(*second, "   "));
+    REQUIRE(coordinator.rename(*second, "Morning Service"));
+    REQUIRE(coordinator.active() == *second);
+}
