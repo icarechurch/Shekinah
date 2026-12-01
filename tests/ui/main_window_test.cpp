@@ -6,9 +6,12 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QKeySequence>
+#include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QTest>
+#include <QTimer>
 
 #include "shekinah/application/presentation_service.hpp"
 #include "shekinah/media/audience_output.hpp"
@@ -94,6 +97,105 @@ TEST_CASE("main window creates an active blank playlist from the toolbar") {
     REQUIRE(selector->count() == 2);
     REQUIRE(selector->currentText() == QStringLiteral("Evening Service"));
     REQUIRE(window.operator_page()->service_order_widget()->count() == 0);
+}
+
+TEST_CASE("main window renames a playlist and rejects duplicate titles") {
+    ensure_qapplication();
+    auto project = TestProject::create();
+    ShekinahWindow window;
+    REQUIRE(window.open_project(project.root() / "Sunday"));
+
+    auto* new_button = window.operator_page()->service_order_widget()->findChild<QPushButton*>(
+        QStringLiteral("playlist-new"));
+    REQUIRE(new_button != nullptr);
+    new_button->click();
+    auto* new_dialog = window.findChild<QDialog*>(QStringLiteral("playlist-name-dialog"));
+    REQUIRE(new_dialog != nullptr);
+    auto* new_title = new_dialog->findChild<QLineEdit*>(QStringLiteral("playlist-name"));
+    auto* new_buttons = new_dialog->findChild<QDialogButtonBox*>(
+        QStringLiteral("playlist-name-buttons"));
+    REQUIRE(new_title != nullptr);
+    REQUIRE(new_buttons != nullptr);
+    new_title->setText(QStringLiteral("Evening Service"));
+    new_buttons->button(QDialogButtonBox::Save)->click();
+    QTest::qWait(20);
+
+    auto* rename_button = window.operator_page()->service_order_widget()->findChild<QPushButton*>(
+        QStringLiteral("playlist-rename"));
+    auto* selector = window.operator_page()->service_order_widget()->findChild<QComboBox*>(
+        QStringLiteral("playlist-selector"));
+    REQUIRE(rename_button != nullptr);
+    REQUIRE(selector != nullptr);
+    rename_button->click();
+
+    auto* rename_dialog = window.findChild<QDialog*>(QStringLiteral("playlist-name-dialog"));
+    REQUIRE(rename_dialog != nullptr);
+    auto* rename_title = rename_dialog->findChild<QLineEdit*>(QStringLiteral("playlist-name"));
+    auto* rename_error = rename_dialog->findChild<QLabel*>(QStringLiteral("playlist-name-error"));
+    auto* rename_buttons = rename_dialog->findChild<QDialogButtonBox*>(
+        QStringLiteral("playlist-name-buttons"));
+    REQUIRE(rename_title != nullptr);
+    REQUIRE(rename_error != nullptr);
+    REQUIRE(rename_buttons != nullptr);
+    REQUIRE(rename_title->text() == QStringLiteral("Evening Service"));
+
+    rename_title->setText(QStringLiteral("Service Order"));
+    rename_buttons->button(QDialogButtonBox::Save)->click();
+    REQUIRE(rename_dialog->isVisible());
+    REQUIRE(rename_error->isVisible());
+    REQUIRE_FALSE(rename_error->text().isEmpty());
+
+    rename_title->setText(QStringLiteral("Sunday Evening"));
+    rename_buttons->button(QDialogButtonBox::Save)->click();
+    QTest::qWait(20);
+    REQUIRE(selector->currentText() == QStringLiteral("Sunday Evening"));
+}
+
+TEST_CASE("main window prevents deleting the final playlist and falls back after deletion") {
+    ensure_qapplication();
+    auto project = TestProject::create();
+    ShekinahWindow window;
+    REQUIRE(window.open_project(project.root() / "Sunday"));
+
+    auto* delete_button = window.operator_page()->service_order_widget()->findChild<QPushButton*>(
+        QStringLiteral("playlist-delete"));
+    auto* new_button = window.operator_page()->service_order_widget()->findChild<QPushButton*>(
+        QStringLiteral("playlist-new"));
+    auto* selector = window.operator_page()->service_order_widget()->findChild<QComboBox*>(
+        QStringLiteral("playlist-selector"));
+    REQUIRE(delete_button != nullptr);
+    REQUIRE(new_button != nullptr);
+    REQUIRE(selector != nullptr);
+    REQUIRE_FALSE(delete_button->isEnabled());
+
+    new_button->click();
+    auto* new_dialog = window.findChild<QDialog*>(QStringLiteral("playlist-name-dialog"));
+    REQUIRE(new_dialog != nullptr);
+    auto* new_title = new_dialog->findChild<QLineEdit*>(QStringLiteral("playlist-name"));
+    auto* new_buttons = new_dialog->findChild<QDialogButtonBox*>(
+        QStringLiteral("playlist-name-buttons"));
+    REQUIRE(new_title != nullptr);
+    REQUIRE(new_buttons != nullptr);
+    new_title->setText(QStringLiteral("Evening Service"));
+    new_buttons->button(QDialogButtonBox::Save)->click();
+    QTest::qWait(20);
+    REQUIRE(delete_button->isEnabled());
+
+    QTimer::singleShot(0, [] {
+        for (auto* widget : QApplication::topLevelWidgets()) {
+            auto* message = qobject_cast<QMessageBox*>(widget);
+            if (message != nullptr) {
+                message->button(QMessageBox::Yes)->click();
+                return;
+            }
+        }
+    });
+    delete_button->click();
+    QTest::qWait(20);
+
+    REQUIRE(selector->count() == 1);
+    REQUIRE(selector->currentText() == QStringLiteral("Service Order"));
+    REQUIRE_FALSE(delete_button->isEnabled());
 }
 
 TEST_CASE("main window exposes configurable lyrics transition controls") {
