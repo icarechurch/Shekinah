@@ -29,6 +29,7 @@ struct SlideRenderData {
     bool checkerboard_fallback{true};
     SlideTextMode text_mode{SlideTextMode::preview};
     QImage background_image;
+    domain::SlideTextStyle text_style;
 };
 
 struct SlidePaintTransform {

@@ -32,14 +32,18 @@ BuiltTextLayout build_text_layout(const QFont& base_font,
                                   const QString& text,
                                   qreal avail_width,
                                   int pixel_size,
-                                  QTextOption::WrapMode wrap_mode) {
+                                  QTextOption::WrapMode wrap_mode,
+                                  domain::SlideTextAlignment alignment) {
     QFont font = base_font;
     font.setPixelSize(pixel_size);
 
     auto layout = std::make_shared<QTextLayout>(text, font);
     layout->setCacheEnabled(true);
     QTextOption option;
-    option.setAlignment(Qt::AlignHCenter);
+    option.setAlignment(alignment == domain::SlideTextAlignment::left
+                            ? Qt::AlignLeft
+                            : alignment == domain::SlideTextAlignment::right ? Qt::AlignRight
+                                                                              : Qt::AlignHCenter);
     option.setWrapMode(wrap_mode);
     layout->setTextOption(option);
 
@@ -69,8 +73,10 @@ BuiltTextLayout build_text_layout(const QFont& base_font,
 
 }  // namespace
 
-void SlideTextRenderer::set_content(QString text, bool show_text, bool cache_layer) {
+void SlideTextRenderer::set_content(
+    QString text, domain::SlideTextStyle text_style, bool show_text, bool cache_layer) {
     text_ = std::move(text);
+    text_style_ = std::move(text_style);
     show_text_ = show_text;
     cache_layer_ = cache_layer;
     text_layout_.reset();
@@ -194,40 +200,65 @@ void SlideTextRenderer::ensure_text_layout() {
     normalized.replace(QLatin1Char('\n'), QChar::LineSeparator);
 
     QFont base_font = QGuiApplication::instance() != nullptr ? QGuiApplication::font() : QFont{};
-    base_font.setBold(true);
+    if (!text_style_.font_family.empty()) {
+        base_font.setFamily(QString::fromStdString(text_style_.font_family));
+    }
+    base_font.setBold(text_style_.bold);
+    base_font.setItalic(text_style_.italic);
     base_font.setHintingPreference(QFont::PreferNoHinting);
 
     const qreal avail_w = static_cast<qreal>(kCanonicalWidth - 2 * kCanonicalPadX);
     const qreal avail_h = static_cast<qreal>(kCanonicalHeight - 2 * kCanonicalPadY);
 
-    int low = kCanonicalMinFontPx;
-    int high = kCanonicalMaxFontPx;
     BuiltTextLayout best;
-    bool any_fit = false;
-
-    while (low <= high) {
-        const int mid = low + (high - low) / 2;
-        auto candidate = build_text_layout(
-            base_font, normalized, avail_w, mid, QTextOption::WordWrap);
-        if (candidate.max_line_width <= avail_w && candidate.total_height <= avail_h) {
-            best = std::move(candidate);
-            any_fit = true;
-            low = mid + 1;
-        } else {
-            high = mid - 1;
-        }
-    }
-
-    if (!any_fit) {
-        best = build_text_layout(
-            base_font, normalized, avail_w, kCanonicalMinFontPx, QTextOption::WordWrap);
+    if (text_style_.font_size_px > 0) {
+        best = build_text_layout(base_font,
+                                 normalized,
+                                 avail_w,
+                                 std::max(1, text_style_.font_size_px),
+                                 QTextOption::WordWrap,
+                                 text_style_.alignment);
         if (best.max_line_width > avail_w) {
-            best = build_text_layout(
-                base_font,
-                normalized,
-                avail_w,
-                kCanonicalMinFontPx,
-                QTextOption::WrapAtWordBoundaryOrAnywhere);
+            best = build_text_layout(base_font,
+                                     normalized,
+                                     avail_w,
+                                     std::max(1, text_style_.font_size_px),
+                                     QTextOption::WrapAtWordBoundaryOrAnywhere,
+                                     text_style_.alignment);
+        }
+    } else {
+        int low = kCanonicalMinFontPx;
+        int high = kCanonicalMaxFontPx;
+        bool any_fit = false;
+
+        while (low <= high) {
+            const int mid = low + (high - low) / 2;
+            auto candidate = build_text_layout(
+                base_font, normalized, avail_w, mid, QTextOption::WordWrap, text_style_.alignment);
+            if (candidate.max_line_width <= avail_w && candidate.total_height <= avail_h) {
+                best = std::move(candidate);
+                any_fit = true;
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        if (!any_fit) {
+            best = build_text_layout(base_font,
+                                     normalized,
+                                     avail_w,
+                                     kCanonicalMinFontPx,
+                                     QTextOption::WordWrap,
+                                     text_style_.alignment);
+            if (best.max_line_width > avail_w) {
+                best = build_text_layout(base_font,
+                                         normalized,
+                                         avail_w,
+                                         kCanonicalMinFontPx,
+                                         QTextOption::WrapAtWordBoundaryOrAnywhere,
+                                         text_style_.alignment);
+            }
         }
     }
 

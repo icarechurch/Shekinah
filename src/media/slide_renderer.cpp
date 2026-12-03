@@ -31,7 +31,10 @@ void SlideRenderer::set_content(SlideRenderData content) {
         content_.background_fit,
         content_.checkerboard_fallback);
     text_->set_content(
-        content_.text, content_.show_text, content_.text_mode == SlideTextMode::audience);
+        content_.text,
+        content_.text_style,
+        content_.show_text,
+        content_.text_mode == SlideTextMode::audience);
 }
 
 void SlideRenderer::paint(
