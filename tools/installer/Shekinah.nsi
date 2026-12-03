@@ -29,6 +29,10 @@ ShowInstDetails show
 ShowUninstDetails show
 BrandingText "${APP_NAME}"
 
+; Project databases and imported media are stored by the application under
+; $LOCALAPPDATA\Shekinah, outside this install directory. The installer payload
+; contains binaries only, so updating the application cannot overwrite project data.
+
 Icon "${APP_ICON}"
 UninstallIcon "${APP_ICON}"
 VIProductVersion "${APP_VERSION}.0"
@@ -77,5 +81,6 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\Shekinah\Shekinah.lnk"
   RMDir "$SMPROGRAMS\Shekinah"
   DeleteRegKey HKCU "${UNINSTALL_KEY}"
+  ; Keep $LOCALAPPDATA\Shekinah: it contains the user's database and media.
   RMDir /r "$INSTDIR"
 SectionEnd

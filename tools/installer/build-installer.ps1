@@ -84,6 +84,14 @@ function Resolve-StagedBinary([string]$Name) {
     return $null
 }
 
+function Assert-PayloadContainsNoProjectData {
+    $databaseFiles = Get-ChildItem -LiteralPath $stagingDirectory -Recurse -File -Filter "shekinah.sqlite"
+    if ($databaseFiles) {
+        $paths = $databaseFiles.FullName -join ", "
+        throw "The installer payload must not contain user project databases: $paths"
+    }
+}
+
 Write-Host "Building $Configuration application..."
 Invoke-Native "cmake" @("--build", "--preset", $buildPreset, "--target", "shekinah_app", "--parallel", "1")
 Assert-File $applicationPath "Release application"
@@ -142,6 +150,8 @@ while ($pending.Count -gt 0) {
         $pending.Enqueue($dependencyPath)
     }
 }
+
+Assert-PayloadContainsNoProjectData
 
 Write-Host "Creating NSIS installer..."
 Push-Location $installerDirectory

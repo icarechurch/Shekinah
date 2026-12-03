@@ -104,7 +104,7 @@ For a self-contained Windows release installer, install NSIS (`makensis.exe`) al
 .\tools\installer\build-installer.ps1
 ```
 
-The script builds the release application, deploys the Qt, Multimedia/FFmpeg, SQLite, and UCRT runtime dependencies, and creates `out/installer/Shekinah-0.1.0-Setup.exe`. The installer is per-user and does not require administrator privileges.
+The script builds the release application, deploys the Qt, Multimedia/FFmpeg, SQLite, and UCRT runtime dependencies, and creates `out/installer/Shekinah-0.1.0-Setup.exe`. The installer is per-user and does not require administrator privileges. Application binaries are installed under `%LOCALAPPDATA%\Programs\Shekinah`; the default project database and imported media are kept under `%LOCALAPPDATA%\Shekinah`, outside the install directory, so updating or uninstalling the application does not remove project contents.
 
 ### Environment Variables
 
