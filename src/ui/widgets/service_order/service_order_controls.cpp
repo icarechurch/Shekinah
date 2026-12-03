@@ -9,15 +9,15 @@ namespace shekinah::ui {
 void ServiceOrderWidget::setup_controls(QVBoxLayout* layout) {
     auto* controls_bar = new QWidget{this};
     controls_bar->setObjectName(QStringLiteral("service-order-controls"));
-    controls_bar->setFixedHeight(32);
+    controls_bar->setFixedHeight(36);
     auto* controls = new QHBoxLayout(controls_bar);
-    controls->setContentsMargins(6, 4, 6, 4);
-    controls->setSpacing(4);
+    controls->setContentsMargins(8, 5, 8, 5);
+    controls->setSpacing(5);
 
     move_up_button_ = new QPushButton{controls_bar};
     move_up_button_->setObjectName(QStringLiteral("service-order-move-up"));
     move_up_button_->setProperty("orderTool", true);
-    move_up_button_->setFixedSize(28, 24);
+    move_up_button_->setFixedSize(30, 26);
     move_up_button_->setCursor(Qt::PointingHandCursor);
     move_up_button_->setToolTip(QStringLiteral("Move Item Up (Alt+Up)"));
     move_up_button_->setIconSize(QSize{13, 13});
@@ -25,7 +25,7 @@ void ServiceOrderWidget::setup_controls(QVBoxLayout* layout) {
     move_down_button_ = new QPushButton{controls_bar};
     move_down_button_->setObjectName(QStringLiteral("service-order-move-down"));
     move_down_button_->setProperty("orderTool", true);
-    move_down_button_->setFixedSize(28, 24);
+    move_down_button_->setFixedSize(30, 26);
     move_down_button_->setCursor(Qt::PointingHandCursor);
     move_down_button_->setToolTip(QStringLiteral("Move Item Down (Alt+Down)"));
     move_down_button_->setIconSize(QSize{13, 13});
@@ -33,7 +33,7 @@ void ServiceOrderWidget::setup_controls(QVBoxLayout* layout) {
     edit_button_ = new QPushButton{controls_bar};
     edit_button_->setObjectName(QStringLiteral("service-order-edit"));
     edit_button_->setProperty("orderTool", true);
-    edit_button_->setFixedSize(28, 24);
+    edit_button_->setFixedSize(30, 26);
     edit_button_->setCursor(Qt::PointingHandCursor);
     edit_button_->setToolTip(QStringLiteral("Edit Selected Song or Sermon (Ctrl+Enter)"));
     edit_button_->setIconSize(QSize{13, 13});
@@ -41,7 +41,7 @@ void ServiceOrderWidget::setup_controls(QVBoxLayout* layout) {
     remove_button_ = new QPushButton{QStringLiteral("Remove"), controls_bar};
     remove_button_->setObjectName(QStringLiteral("service-order-remove"));
     remove_button_->setProperty("orderTool", true);
-    remove_button_->setFixedHeight(24);
+    remove_button_->setFixedHeight(26);
     remove_button_->setCursor(Qt::PointingHandCursor);
     remove_button_->setToolTip(QStringLiteral("Remove Selected Item from Service Order (Del)"));
     remove_button_->setIconSize(QSize{12, 12});

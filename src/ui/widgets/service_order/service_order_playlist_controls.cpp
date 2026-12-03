@@ -3,6 +3,7 @@
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QPushButton>
+#include <QSize>
 #include <QSizePolicy>
 #include <QVBoxLayout>
 
@@ -11,10 +12,10 @@ namespace shekinah::ui {
 void ServiceOrderWidget::setup_playlist_controls(QVBoxLayout* layout) {
     auto* toolbar = new QWidget{this};
     toolbar->setObjectName(QStringLiteral("service-order-playlist-toolbar"));
-    toolbar->setFixedHeight(32);
+    toolbar->setFixedHeight(36);
     auto* toolbar_layout = new QHBoxLayout{toolbar};
-    toolbar_layout->setContentsMargins(6, 4, 6, 4);
-    toolbar_layout->setSpacing(4);
+    toolbar_layout->setContentsMargins(8, 5, 8, 5);
+    toolbar_layout->setSpacing(6);
 
     playlist_selector_ = new QComboBox{toolbar};
     playlist_selector_->setObjectName(QStringLiteral("playlist-selector"));
@@ -24,17 +25,18 @@ void ServiceOrderWidget::setup_playlist_controls(QVBoxLayout* layout) {
     playlist_selector_->setMinimumWidth(0);
     toolbar_layout->addWidget(playlist_selector_, 1);
 
-    const auto make_button = [toolbar](const QString& text,
+    const auto make_button = [toolbar](const QString& /*text*/,
                                        const QString& object_name,
                                        const QString& accessible_name,
                                        const QString& tooltip) {
-        auto* button = new QPushButton{text, toolbar};
+        auto* button = new QPushButton{toolbar};
         button->setObjectName(object_name);
         button->setAccessibleName(accessible_name);
         button->setToolTip(tooltip);
         button->setProperty("playlistTool", true);
-        button->setFixedSize(24, 24);
+        button->setFixedSize(26, 26);
         button->setCursor(Qt::PointingHandCursor);
+        button->setIconSize(QSize{14, 14});
         return button;
     };
 

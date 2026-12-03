@@ -19,15 +19,23 @@ QString make_service_order_stylesheet(const ThemePalette& p) {
                "  border-radius: 4px;"
                "  color: %3;"
                "  font-size: 11px;"
-               "  padding: 2px 6px;"
+               "  padding: 3px 8px;"
+               "  min-height: 26px;"
                "}"
                "#service-order QComboBox#playlist-selector:focus {"
                "  border-color: %29;"
                "}"
+               "#service-order QComboBox#playlist-selector:hover {"
+               "  border-color: %19;"
+               "}"
+               "#service-order QComboBox#playlist-selector::drop-down {"
+               "  border: none;"
+               "  width: 22px;"
+               "}"
                "#service-order QPushButton[playlistTool=\"true\"] {"
                "  background-color: %15;"
                "  border: 1px solid %16;"
-               "  border-radius: 4px;"
+               "  border-radius: 5px;"
                "  color: %17;"
                "  font-size: 14px;"
                "  font-weight: 700;"
@@ -49,7 +57,7 @@ QString make_service_order_stylesheet(const ThemePalette& p) {
                "  color: %5;"
                "  font-size: 10px;"
                "  font-weight: 700;"
-               "  letter-spacing: 1.1px;"
+               "  letter-spacing: 0.9px;"
                "  border: none;"
                "  background: transparent;"
                "}"
@@ -57,8 +65,8 @@ QString make_service_order_stylesheet(const ThemePalette& p) {
                "  background-color: %6;"
                "  color: %7;"
                "  border: 1px solid %8;"
-               "  border-radius: 3px;"
-               "  padding: 0px 6px;"
+               "  border-radius: 9px;"
+               "  padding: 1px 7px;"
                "  font-size: 9px;"
                "  font-weight: 700;"
                "}"
@@ -101,7 +109,7 @@ QString make_service_order_stylesheet(const ThemePalette& p) {
                "#service-order QPushButton[orderTool=\"true\"] {"
                "  background-color: %15;"
                "  border: 1px solid %16;"
-               "  border-radius: 4px;"
+               "  border-radius: 5px;"
                "  color: %17;"
                "  font-size: 11px;"
                "  font-weight: 600;"
@@ -127,7 +135,7 @@ QString make_service_order_stylesheet(const ThemePalette& p) {
                "#service-order QLineEdit#service-order-filter {"
                "  background-color: %27;"
                "  border: 1px solid %28;"
-               "  border-radius: 4px;"
+               "  border-radius: 5px;"
                "  color: %3;"
                "  font-size: 11px;"
                "  padding: 3px 8px;"
@@ -136,7 +144,7 @@ QString make_service_order_stylesheet(const ThemePalette& p) {
                "  border-color: %29;"
                "}")
         .arg(p.panel_bg.name(),               // %1
-             p.border_strong.name(),          // %2
+             p.border_divider.name(),         // %2
              p.text_primary.name(),           // %3
              p.header_bg.name(),              // %4
              p.text_muted.name(),             // %5
@@ -147,7 +155,7 @@ QString make_service_order_stylesheet(const ThemePalette& p) {
              p.text_secondary.name(),         // %10
              p.text_subtle.name(),            // %11
              p.toolbar_bg.name(),             // %12
-             p.border_mid.name(),             // %13
+             p.border_subtle.name(),          // %13
              p.filter_bar_bg.name(),          // %14
              p.button_alt_bg.name(),          // %15
              p.button_alt_border.name(),      // %16

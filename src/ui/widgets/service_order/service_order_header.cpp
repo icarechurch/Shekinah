@@ -12,9 +12,9 @@ namespace shekinah::ui {
 void ServiceOrderWidget::setup_header(QVBoxLayout* layout) {
     auto* header_bar = new QWidget{this};
     header_bar->setObjectName(QStringLiteral("service-order-header"));
-    header_bar->setFixedHeight(26);
+    header_bar->setFixedHeight(32);
     auto* header_layout = new QHBoxLayout(header_bar);
-    header_layout->setContentsMargins(10, 0, 6, 0);
+    header_layout->setContentsMargins(12, 0, 8, 0);
     header_layout->setSpacing(6);
 
     auto* title_label = new ElidedLabel{QStringLiteral("SERVICE ORDER"), header_bar};
