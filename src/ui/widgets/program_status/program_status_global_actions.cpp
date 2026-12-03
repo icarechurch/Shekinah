@@ -10,8 +10,8 @@ void ProgramStatusWidget::build_global_actions(QVBoxLayout* layout) {
     global_controls_ = new QWidget{this};
     global_controls_->setObjectName(QStringLiteral("global-controls"));
     auto* controls = new QHBoxLayout(global_controls_);
-    controls->setContentsMargins(6, 6, 6, 8);
-    controls->setSpacing(4);
+    controls->setContentsMargins(8, 8, 8, 10);
+    controls->setSpacing(6);
 
     const auto add_control = [&](const QString& label,
                                  const QString& object_name,

@@ -27,7 +27,7 @@ QPushButton#quick-clear-all:pressed { background-color: %10; }
 #slide-progress { background-color: %20; border: none; }
 #slide-progress::chunk { background-color: %14; }
 #global-controls { background-color: %19; border-bottom: 1px solid %2; }
-#program-status QWidget#global-controls QPushButton { background-color: %21; border: 1px solid %22; border-radius: 4px; color: %3; font-size: 10px; font-weight: 600; padding: 4px 4px; min-height: 24px; }
+#program-status QWidget#global-controls QPushButton { background-color: %21; border: 1px solid %22; border-radius: 5px; color: %3; font-size: 10px; font-weight: 600; padding: 6px 8px; min-height: 28px; }
 #program-status QWidget#global-controls QPushButton:hover { background-color: %23; border-color: %24; }
 #program-status QWidget#global-controls QPushButton:pressed { background-color: %25; }
 #drawer-tab-bar { background-color: %26; border-bottom: 1px solid %2; }
@@ -55,16 +55,16 @@ QPushButton#quick-clear-all:pressed { background-color: %10; }
 #cues-filter-bar { background-color: %34; border-top: 1px solid %16; }
 #quick-cues-shortcut-hint { color: %35; font-size: 10px; border: none; background: transparent; }
 #program-status QListWidget { background-color: %32; border: none; color: %17; font-size: 11px; outline: 0; }
-#program-status QListWidget::item { padding: 5px 8px; border-bottom: 1px solid %36; }
+#program-status QListWidget::item { padding: 6px 10px; border-bottom: 1px solid %36; }
 #program-status QListWidget::item:selected { background-color: %37; color: %38; }
 #program-status QListWidget::item:hover { background-color: %39; }
-#program-status QLineEdit { background-color: %20; border: 1px solid %33; border-radius: 4px; color: %3; font-size: 11px; padding: 3px 8px; }
+#program-status QLineEdit { background-color: %20; border: 1px solid %33; border-radius: 5px; color: %3; font-size: 11px; padding: 5px 9px; }
 #program-status QLineEdit:focus { border-color: %14; }
 )")
-        .arg(p.status_panel_bg.name(), p.border_strong.name(), p.text_primary.name(), p.header_bg.name(),
+        .arg(p.status_panel_bg.name(), p.border_divider.name(), p.text_primary.name(), p.header_bg.name(),
              p.text_muted.name(), p.monitor_row_bg.name(), p.quick_clear_bg.name(), p.quick_clear_border.name(),
              p.quick_clear_hover_bg.name(), p.quick_clear_pressed_bg.name(), p.rail_bg.name(), p.rail_border.name(),
-             p.rail_hover_bg.name(), p.accent.name(), p.toolbar_bg.name(), p.border_mid.name(), p.text_secondary.name(),
+             p.rail_hover_bg.name(), p.accent.name(), p.toolbar_bg.name(), p.border_subtle.name(), p.text_secondary.name(),
              p.menu_hover_bg.name(), p.toolbar_bg.name(), p.input_alt_bg.name(), p.button_bg.name(), p.button_border.name(),
              p.button_hover_bg.name(), p.button_hover_border.name(), p.button_pressed_bg.name(), p.tab_bar_bg.name(),
              p.panel_alt_bg.name(), p.sub_header_bg.name(), p.text_link.name(), p.text_link_hover.name(), p.panel_bg.name(),

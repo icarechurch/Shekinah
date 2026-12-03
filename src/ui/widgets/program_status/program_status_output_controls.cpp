@@ -13,7 +13,7 @@ namespace shekinah::ui {
 void ProgramStatusWidget::build_screen_selector(QVBoxLayout* layout) {
     auto* screen_bar = new QWidget{this};
     screen_bar->setObjectName(QStringLiteral("screen-selector-bar"));
-    screen_bar->setFixedHeight(26);
+    screen_bar->setFixedHeight(30);
     auto* screen_layout = new QHBoxLayout(screen_bar);
     screen_layout->setContentsMargins(8, 0, 8, 0);
     screen_layout->setSpacing(4);
