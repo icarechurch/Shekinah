@@ -31,6 +31,7 @@ CuePresentationSet build_sermon_cue_presentation(
             number,
             std::move(background_path),
             domain::FitMode::cover,
+            {},
             std::nullopt,
             label,
             false,

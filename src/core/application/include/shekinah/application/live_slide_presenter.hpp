@@ -13,6 +13,7 @@ struct LiveSlidePresentation {
     std::string slide_text;
     std::optional<domain::AssetId> background_asset;
     domain::FitMode background_fit{domain::FitMode::cover};
+    domain::SlideTextStyle text_style;
     std::optional<domain::LyricsTransition> lyrics_transition;
     std::string next_section;
     std::string next_summary;

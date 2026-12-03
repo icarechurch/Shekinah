@@ -6,6 +6,7 @@ using namespace shekinah::application;
 using namespace shekinah::domain;
 
 TEST_CASE("live Song presentation resolves slide text, navigation, and background") {
+    const SlideTextStyle style{"Inter", 52, true, true, SlideTextAlignment::right};
     const Song song{
         SongId{"song"},
         "Goodness",
@@ -14,7 +15,8 @@ TEST_CASE("live Song presentation resolves slide text, navigation, and backgroun
             Slide{CueId{"verse"}, "Verse", {"One"}, std::nullopt},
             Slide{CueId{"chorus"}, "Chorus", {"Two", "Three"},
                   BackgroundRef{AssetId{"chorus-background"}, FitMode::contain},
-                  LyricsTransition{LyricsTransitionType::slide_left, 300}},
+                  LyricsTransition{LyricsTransitionType::slide_left, 300},
+                  style},
             Slide{CueId{"bridge"}, "Bridge", {"Four"}, std::nullopt},
         },
         LyricsTransition{LyricsTransitionType::fade, 500},
@@ -30,6 +32,7 @@ TEST_CASE("live Song presentation resolves slide text, navigation, and backgroun
     REQUIRE(presented.slide_text == "Two\nThree");
     REQUIRE(presented.background_asset == AssetId{"chorus-background"});
     REQUIRE(presented.background_fit == FitMode::contain);
+    REQUIRE(presented.text_style == style);
     REQUIRE(presented.lyrics_transition == expected_transition);
     REQUIRE(presented.next_section == "Bridge");
     REQUIRE(presented.next_summary == "Four");

@@ -17,6 +17,7 @@ struct CuePresentation {
     int number{0};
     std::filesystem::path background_path;
     domain::FitMode background_fit{domain::FitMode::cover};
+    domain::SlideTextStyle text_style;
     std::optional<domain::LyricsTransition> lyrics_transition;
     std::string footer_label;
     bool show_text{true};

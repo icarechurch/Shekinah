@@ -8,13 +8,14 @@ using namespace shekinah::application;
 using namespace shekinah::domain;
 
 TEST_CASE("song cue presentation preserves summaries and background ranges") {
+    const SlideTextStyle style{"Inter", 48, false, true, SlideTextAlignment::left};
     const Song song{
         SongId{"song"},
         "Goodness",
         BackgroundRef{AssetId{"default"}, FitMode::cover},
         {
             Slide{CueId{"verse"}, "Verse", {"One", "Two"}, std::nullopt},
-            Slide{CueId{"chorus"}, "Chorus", {"Three"}, std::nullopt},
+            Slide{CueId{"chorus"}, "Chorus", {"Three"}, std::nullopt, std::nullopt, style},
             Slide{CueId{"bridge"}, "Bridge", {}, std::nullopt},
             Slide{CueId{"tag"}, "Tag", {"Four"},
                   BackgroundRef{AssetId{"override"}, FitMode::contain}},
@@ -40,6 +41,7 @@ TEST_CASE("song cue presentation preserves summaries and background ranges") {
     REQUIRE(presented.cues[0].footer_label == "Verse");
     REQUIRE(presented.cues[0].show_text);
     REQUIRE(presented.cues[0].lyrics_transition == expected_transition);
+    REQUIRE(presented.cues[1].text_style == style);
     REQUIRE(presented.quick_cues[0].summary == "One\nTwo");
     REQUIRE(presented.quick_cues[0].number == 1);
 }
