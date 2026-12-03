@@ -16,6 +16,8 @@ SermonEditorDialog::SermonEditorDialog(QWidget* parent) : QDialog(parent) {
     setObjectName(QStringLiteral("sermon-editor-dialog"));
     setWindowTitle(QStringLiteral("Sermon Deck"));
     auto* layout = new QVBoxLayout{this};
+    layout->setContentsMargins(18, 18, 18, 16);
+    layout->setSpacing(10);
     auto* title_label = new QLabel{QStringLiteral("Title"), this};
     layout->addWidget(title_label);
     title_ = new QLineEdit{this};
@@ -34,6 +36,7 @@ SermonEditorDialog::SermonEditorDialog(QWidget* parent) : QDialog(parent) {
     layout->addWidget(files_, 1);
 
     auto* controls = new QHBoxLayout;
+    controls->setSpacing(6);
     const auto add_button = [&](const QString& label, const QString& name, auto handler) {
         auto* button = new QPushButton{label, this};
         button->setObjectName(name);

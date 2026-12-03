@@ -7,6 +7,7 @@
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
@@ -19,11 +20,20 @@ ReflowEditorDialog::ReflowEditorDialog(QWidget* parent) : QDialog(parent) {
     setObjectName(QStringLiteral("reflow-editor-dialog"));
     setWindowTitle(QStringLiteral("Song Reflow"));
     auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(18, 18, 18, 16);
+    layout->setSpacing(10);
+    auto* title_label = new QLabel{QStringLiteral("Song title"), this};
+    title_label->setObjectName(QStringLiteral("song-title-label"));
+    layout->addWidget(title_label);
     title_ = new QLineEdit{this};
     title_->setObjectName(QStringLiteral("song-title"));
     title_->setPlaceholderText(QStringLiteral("Song title"));
+    title_label->setBuddy(title_);
     layout->addWidget(title_);
 
+    auto* transition_label = new QLabel{QStringLiteral("Lyrics transition"), this};
+    transition_label->setObjectName(QStringLiteral("song-lyrics-transition-label"));
+    layout->addWidget(transition_label);
     lyrics_transition_ = new QComboBox{this};
     lyrics_transition_->setObjectName(QStringLiteral("song-lyrics-transition"));
     lyrics_transition_->addItem(QStringLiteral("Global default"));
@@ -36,13 +46,18 @@ ReflowEditorDialog::ReflowEditorDialog(QWidget* parent) : QDialog(parent) {
     lyrics_transition_->addItem(QStringLiteral("Slide down"));
     lyrics_transition_->addItem(QStringLiteral("Scale in"));
     lyrics_transition_->addItem(QStringLiteral("Scale out"));
+    transition_label->setBuddy(lyrics_transition_);
     layout->addWidget(lyrics_transition_);
 
+    auto* duration_label = new QLabel{QStringLiteral("Transition duration"), this};
+    duration_label->setObjectName(QStringLiteral("song-lyrics-transition-duration-label"));
+    layout->addWidget(duration_label);
     lyrics_transition_duration_ = new QSpinBox{this};
     lyrics_transition_duration_->setObjectName(QStringLiteral("song-lyrics-transition-duration"));
     lyrics_transition_duration_->setRange(0, 60000);
     lyrics_transition_duration_->setSingleStep(50);
     lyrics_transition_duration_->setSuffix(QStringLiteral(" ms"));
+    duration_label->setBuddy(lyrics_transition_duration_);
     layout->addWidget(lyrics_transition_duration_);
     auto* splitter = new QSplitter{Qt::Horizontal, this};
     editor_ = new ReflowTextEdit{splitter};

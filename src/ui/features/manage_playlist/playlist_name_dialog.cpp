@@ -15,6 +15,8 @@ PlaylistNameDialog::PlaylistNameDialog(QWidget* parent) : QDialog(parent) {
     setModal(true);
 
     auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(18, 18, 18, 16);
+    layout->setSpacing(10);
     auto* description = new QLabel{
         QStringLiteral("Give this playlist a name so it is easy to find during a service."), this};
     description->setWordWrap(true);

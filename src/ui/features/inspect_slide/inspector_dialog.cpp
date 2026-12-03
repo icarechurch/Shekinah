@@ -21,6 +21,8 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
     setModal(false);
     setWindowTitle(QStringLiteral("Inspector"));
     auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(18, 18, 18, 16);
+    layout->setSpacing(10);
     auto* description = new QLabel{
         QStringLiteral("Edit this cue without changing the live Program."), this};
     description->setObjectName(QStringLiteral("inspector-description"));
@@ -33,23 +35,38 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
     validation_->setVisible(false);
     layout->addWidget(validation_);
 
+    auto* section_label = new QLabel{QStringLiteral("Section"), this};
+    section_label->setObjectName(QStringLiteral("inspector-section-label"));
+    layout->addWidget(section_label);
     section_ = new QLineEdit{this};
     section_->setObjectName(QStringLiteral("inspector-section"));
     section_->setPlaceholderText(QStringLiteral("Section label"));
+    section_label->setBuddy(section_);
     layout->addWidget(section_);
 
+    auto* lyrics_label = new QLabel{QStringLiteral("Slide text"), this};
+    lyrics_label->setObjectName(QStringLiteral("inspector-lyrics-label"));
+    layout->addWidget(lyrics_label);
     lyrics_ = new QPlainTextEdit{this};
     lyrics_->setObjectName(QStringLiteral("inspector-lyrics"));
     lyrics_->setPlaceholderText(QStringLiteral("Slide lyrics"));
+    lyrics_label->setBuddy(lyrics_);
     layout->addWidget(lyrics_, 1);
 
+    auto* fit_label = new QLabel{QStringLiteral("Background fit"), this};
+    fit_label->setObjectName(QStringLiteral("inspector-fit-mode-label"));
+    layout->addWidget(fit_label);
     fit_mode_ = new QComboBox{this};
     fit_mode_->setObjectName(QStringLiteral("inspector-fit-mode"));
     fit_mode_->addItem(QStringLiteral("Contain"));
     fit_mode_->addItem(QStringLiteral("Cover"));
     fit_mode_->addItem(QStringLiteral("Stretch"));
+    fit_label->setBuddy(fit_mode_);
     layout->addWidget(fit_mode_);
 
+    auto* transition_label = new QLabel{QStringLiteral("Lyrics transition"), this};
+    transition_label->setObjectName(QStringLiteral("inspector-lyrics-transition-label"));
+    layout->addWidget(transition_label);
     lyrics_transition_ = new QComboBox{this};
     lyrics_transition_->setObjectName(QStringLiteral("inspector-lyrics-transition"));
     lyrics_transition_->addItem(QStringLiteral("Song default"));
@@ -62,14 +79,19 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
     lyrics_transition_->addItem(QStringLiteral("Slide down"));
     lyrics_transition_->addItem(QStringLiteral("Scale in"));
     lyrics_transition_->addItem(QStringLiteral("Scale out"));
+    transition_label->setBuddy(lyrics_transition_);
     layout->addWidget(lyrics_transition_);
 
+    auto* duration_label = new QLabel{QStringLiteral("Transition duration"), this};
+    duration_label->setObjectName(QStringLiteral("inspector-lyrics-transition-duration-label"));
+    layout->addWidget(duration_label);
     lyrics_transition_duration_ = new QSpinBox{this};
     lyrics_transition_duration_->setObjectName(
         QStringLiteral("inspector-lyrics-transition-duration"));
     lyrics_transition_duration_->setRange(0, 60000);
     lyrics_transition_duration_->setSingleStep(50);
     lyrics_transition_duration_->setSuffix(QStringLiteral(" ms"));
+    duration_label->setBuddy(lyrics_transition_duration_);
     layout->addWidget(lyrics_transition_duration_);
 
     auto* buttons = new QDialogButtonBox{QDialogButtonBox::Save | QDialogButtonBox::Close, this};
