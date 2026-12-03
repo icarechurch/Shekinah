@@ -1,6 +1,7 @@
 #include "shekinah/media/audience_output.hpp"
 
 #include "audience_video_output.hpp"
+#include "audience_lyrics_overlay.hpp"
 #include "shekinah/media/decoded_image_cache.hpp"
 
 #include <QImageReader>
@@ -70,7 +71,11 @@ domain::Status AudienceOutput::load_loop_video(const std::filesystem::path& path
     if (!std::filesystem::is_regular_file(path)) {
         return domain::Status::fail({domain::ErrorCode::io_failure, "loop-video path is not a file"});
     }
-    return video_output_->load(path, program_.mode == domain::ProgramMode::cue);
+    const auto result = video_output_->load(path, program_.mode == domain::ProgramMode::cue);
+    if (result) {
+        lyrics_overlay_->raise();
+    }
+    return result;
 }
 
 void AudienceOutput::clear_loop_video() {

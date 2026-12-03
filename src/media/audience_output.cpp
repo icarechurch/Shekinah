@@ -80,6 +80,7 @@ void AudienceOutput::present(const domain::ProgramState& program) {
         if (video_output_->loaded()) {
             video_output_->set_visible(true);
         }
+        lyrics_overlay_->raise();
     }
     update();
 }
