@@ -18,6 +18,7 @@ CueGridWidget::CueCard::CueCard(const CueView& cue, std::size_t index, CueGridWi
     setMinimumSize(120, 100);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     setCursor(Qt::PointingHandCursor);
+    setFocusPolicy(Qt::StrongFocus);
     setAttribute(Qt::WA_Hover, true);
     setAcceptDrops(true);
     setProperty("cue-section", cue.section);
@@ -32,6 +33,10 @@ CueGridWidget::CueCard::CueCard(const CueView& cue, std::size_t index, CueGridWi
     setProperty("cue-live", false);
     setProperty("cue-drop-target", false);
     setToolTip(cue.summary);
+    setAccessibleName(QStringLiteral("Cue %1: %2")
+                          .arg(cue.number > 0 ? QString::number(cue.number)
+                                               : QString::fromStdString(cue.id.value),
+                               cue.summary));
     slide_renderer_.set_content(media::SlideRenderData{
         cue.summary,
         cue.background_path,
@@ -127,8 +132,9 @@ void CueGridWidget::CueCard::paintEvent(QPaintEvent*) {
     const auto drop_target = property("cue-drop-target").toBool();
     painter.setPen(QPen{drop_target
                             ? p.drop_highlight
-                            : live ? p.accent
-                                   : p.cue_card_border,
+                            : live || hasFocus()
+                                  ? p.accent
+                                  : underMouse() ? p.border_hover : p.cue_card_border,
                         static_cast<qreal>(drop_target || live ? 2 : 1)});
     painter.drawRect(rect().adjusted(1, 1, -2, -2));
 }

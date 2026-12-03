@@ -32,9 +32,9 @@ void CueGridWidget::apply_theme() {
             "QWidget#cue-grid QPushButton {"
             "  background-color: %4;"
             "  border: 1px solid %5;"
-            "  border-radius: 4px;"
+            "  border-radius: 5px;"
             "  color: %2;"
-            "  padding: 5px 10px;"
+            "  padding: 7px 14px;"
             "  font-weight: 600;"
             "}"
             "QWidget#cue-grid QPushButton:hover {"
@@ -43,6 +43,15 @@ void CueGridWidget::apply_theme() {
             "}"
             "QWidget#cue-grid QPushButton:pressed {"
             "  background-color: %8;"
+            "}"
+            "QWidget#cue-grid QPushButton[primaryAction=\"true\"] {"
+            "  background-color: %9;"
+            "  border-color: %10;"
+            "  color: %11;"
+            "}"
+            "QWidget#cue-grid QPushButton[primaryAction=\"true\"]:hover {"
+            "  background-color: %12;"
+            "  border-color: %13;"
             "}")
             .arg(p.window_bg.name(),
                  p.text_primary.name(),
@@ -51,7 +60,12 @@ void CueGridWidget::apply_theme() {
                  p.button_border.name(),
                  p.button_hover_bg.name(),
                  p.button_hover_border.name(),
-                 p.button_pressed_bg.name()));
+                 p.button_pressed_bg.name(),
+                 p.accent.name(),
+                 p.accent_border.name(),
+                 p.text_on_accent.name(),
+                 p.accent_hover.name(),
+                 p.accent_hover_border.name()));
     if (grid_container_ != nullptr) {
         grid_container_->setStyleSheet(
             QStringLiteral("background-color: %1;").arg(p.window_bg.name()));

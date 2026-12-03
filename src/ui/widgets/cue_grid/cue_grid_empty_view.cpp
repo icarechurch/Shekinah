@@ -36,6 +36,7 @@ void CueGridWidget::setup_empty_view(QVBoxLayout* outer_layout) {
     const auto add_action = [&](const QString& label, const QString& name, auto handler) {
         auto* button = new QPushButton{label, empty_state_};
         button->setObjectName(name);
+        button->setProperty("primaryAction", name == QStringLiteral("presentation-new-song"));
         button->setMinimumHeight(34);
         button->setMaximumWidth(320);
         button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
