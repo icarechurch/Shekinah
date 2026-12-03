@@ -25,7 +25,8 @@ domain::Status write_slides(sqlite3* database, const domain::Song& song) {
     Statement slide_insert{
         database,
         "INSERT INTO song_slides(id,song_id,ordinal,section_label,lines_json,background_asset_id,"
-        "transition_type,transition_duration_ms) VALUES(?1,?2,?3,?4,?5,?6,?7,?8);"};
+        "transition_type,transition_duration_ms,text_font_family,text_font_size_px,text_bold,"
+        "text_italic,text_alignment) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13);"};
     if (!slide_insert.ready()) {
         return sqlite_failure(database, "Could not prepare Song slide save");
     }
@@ -70,6 +71,27 @@ domain::Status write_slides(sqlite3* database, const domain::Song& song) {
             return bound;
         }
         if (const auto bound = bind_optional_integer(slide_insert, 8, transition_duration); !bound) {
+            return bound;
+        }
+        if (const auto bound = bind_text(slide_insert, 9, slide.text_style.font_family); !bound) {
+            return bound;
+        }
+        if (const auto bound = bind_integer(
+                slide_insert, 10, std::max(0, slide.text_style.font_size_px));
+            !bound) {
+            return bound;
+        }
+        if (const auto bound = bind_integer(slide_insert, 11, slide.text_style.bold ? 1 : 0);
+            !bound) {
+            return bound;
+        }
+        if (const auto bound = bind_integer(slide_insert, 12, slide.text_style.italic ? 1 : 0);
+            !bound) {
+            return bound;
+        }
+        if (const auto bound = bind_integer(
+                slide_insert, 13, static_cast<std::int64_t>(slide.text_style.alignment));
+            !bound) {
             return bound;
         }
         if (const auto stepped = step_done(slide_insert, "Song slide save failed"); !stepped) {

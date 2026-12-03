@@ -33,6 +33,18 @@ std::optional<domain::LyricsTransition> read_transition(
         static_cast<domain::LyricsTransitionType>(raw_type), std::max(0, raw_duration)};
 }
 
+domain::SlideTextAlignment read_alignment(sqlite3_stmt* statement, int index) {
+    const auto raw_alignment = sqlite3_column_int(statement, index);
+    switch (raw_alignment) {
+    case 0:
+        return domain::SlideTextAlignment::left;
+    case 2:
+        return domain::SlideTextAlignment::right;
+    default:
+        return domain::SlideTextAlignment::center;
+    }
+}
+
 }  // namespace
 
 domain::Result<domain::Song> SqliteSongRepository::load_song(const domain::SongId& id) const {
@@ -66,7 +78,8 @@ domain::Result<domain::Song> SqliteSongRepository::load_song(const domain::SongI
 
     Statement slide_statement{store_.native_handle(),
                               "SELECT id,section_label,lines_json,background_asset_id,transition_type,"
-                              "transition_duration_ms FROM song_slides "
+                              "transition_duration_ms,text_font_family,text_font_size_px,text_bold,"
+                              "text_italic,text_alignment FROM song_slides "
                               "WHERE song_id=?1 ORDER BY ordinal ASC;"};
     if (!slide_statement.ready()) {
         return domain::Result<domain::Song>::fail(
@@ -103,12 +116,22 @@ domain::Result<domain::Song> SqliteSongRepository::load_song(const domain::SongI
             };
         }
         const auto transition = read_transition(slide_statement.get(), 4, 5);
+        const auto* raw_font_family = sqlite3_column_text(slide_statement.get(), 6);
+        domain::SlideTextStyle text_style;
+        if (raw_font_family != nullptr) {
+            text_style.font_family = reinterpret_cast<const char*>(raw_font_family);
+        }
+        text_style.font_size_px = std::max(0, sqlite3_column_int(slide_statement.get(), 7));
+        text_style.bold = sqlite3_column_int(slide_statement.get(), 8) != 0;
+        text_style.italic = sqlite3_column_int(slide_statement.get(), 9) != 0;
+        text_style.alignment = read_alignment(slide_statement.get(), 10);
         slides.push_back(domain::Slide{
             domain::CueId{reinterpret_cast<const char*>(raw_id)},
             reinterpret_cast<const char*>(raw_section),
             std::move(lines),
             background,
             transition,
+            std::move(text_style),
         });
     }
     if (result != SQLITE_DONE) {

@@ -175,6 +175,28 @@ TEST_CASE("SQLite content repository round-trips song and slide lyric transition
     REQUIRE(loaded->slides[1].lyrics_transition == expected_slide_transition);
 }
 
+TEST_CASE("SQLite content repository round-trips slide text styles") {
+    auto project = TestProject::create();
+    auto store = ProjectStore::create_or_open(project.root() / "Sunday");
+    REQUIRE(store);
+    SqliteContentRepository repository{*store};
+    const SlideTextStyle style{
+        "Aptos Display", 54, false, true, SlideTextAlignment::right};
+    const Song song{
+        SongId{"song-typography"},
+        "Typography",
+        std::nullopt,
+        {Slide{CueId{"slide-0"}, "Verse", {"Styled"}, std::nullopt, std::nullopt, style}},
+    };
+
+    REQUIRE(repository.save_song(song));
+    const auto loaded = repository.load_song(song.id);
+
+    REQUIRE(loaded);
+    REQUIRE(loaded->slides.size() == 1);
+    REQUIRE(loaded->slides.front().text_style == style);
+}
+
 TEST_CASE("reusable content cannot be archived while a service order references it") {
     auto project = TestProject::create();
     auto store = ProjectStore::create_or_open(project.root() / "Sunday");
