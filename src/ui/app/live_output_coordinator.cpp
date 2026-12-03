@@ -78,7 +78,7 @@ void LiveOutputCoordinator::present(const LiveMediaSnapshot& snapshot,
                 ? std::optional<media::TransitionSpec>{
                       to_media_transition(*presented.lyrics_transition)}
                 : std::nullopt);
-        audience_output_->set_live_text(preview_text);
+        audience_output_->set_live_text(preview_text, presented.text_style);
     }
 
     if (!presented.background_asset.has_value()) {

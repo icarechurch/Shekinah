@@ -267,6 +267,37 @@ TEST_CASE("slide previews fit multi-line lyrics inside compact cards without edg
     }
 }
 
+TEST_CASE("slide renderer honors explicit font size and alignment") {
+    ensure_qapplication();
+    SlideRenderer renderer;
+    renderer.set_content(SlideRenderData{
+        QStringLiteral("Styled lyric"),
+        {},
+        FitMode::cover,
+        true,
+        false,
+        SlideTextMode::preview,
+        {},
+        SlideTextStyle{"", 72, false, true, SlideTextAlignment::left},
+    });
+
+    const QColor background{QStringLiteral("#182337")};
+    QImage rendered{QSize{640, 360}, QImage::Format_ARGB32_Premultiplied};
+    rendered.fill(background);
+    QPainter painter{&rendered};
+    renderer.paint(painter, rendered.rect());
+
+    int min_x = rendered.width();
+    for (int y = 0; y < rendered.height(); ++y) {
+        for (int x = 0; x < rendered.width(); ++x) {
+            if (rendered.pixelColor(x, y) != background) {
+                min_x = std::min(min_x, x);
+            }
+        }
+    }
+    REQUIRE(min_x < 100);
+}
+
 TEST_CASE("resized audience output fits multi-line lyrics without edge clipping") {
     ensure_qapplication();
     AudienceOutput output;

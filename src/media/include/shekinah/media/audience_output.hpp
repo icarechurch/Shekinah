@@ -33,7 +33,7 @@ public:
     void show_fullscreen(QScreen* screen);
     void show_movable();
     void present(const domain::ProgramState& program);
-    void set_live_text(QString text);
+    void set_live_text(QString text, domain::SlideTextStyle text_style = {});
     void set_lyrics_transition(TransitionSpec spec) noexcept;
     void set_lyrics_transition_override(std::optional<TransitionSpec> spec) noexcept;
     void set_lyrics_frame_interval(std::chrono::milliseconds interval) noexcept;

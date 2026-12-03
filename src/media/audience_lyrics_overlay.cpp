@@ -20,13 +20,13 @@ AudienceLyricsOverlay::AudienceLyricsOverlay(QWidget* parent) : QWidget(parent) 
     timer_ = new QTimer{this};
     timer_->setTimerType(Qt::PreciseTimer);
     QObject::connect(timer_, &QTimer::timeout, this, [this] { tick(); });
-    set_renderer_content(outgoing_renderer_, {});
-    set_renderer_content(incoming_renderer_, {});
+    set_renderer_content(outgoing_renderer_, {}, {});
+    set_renderer_content(incoming_renderer_, {}, {});
 }
 
 AudienceLyricsOverlay::~AudienceLyricsOverlay() = default;
 
-void AudienceLyricsOverlay::set_text(QString text) {
+void AudienceLyricsOverlay::set_text(QString text, domain::SlideTextStyle text_style) {
     // A cue change can reuse the same lyric text. Keep the empty-state update
     // idempotent, but let non-empty cue content enter with its selected effect.
     if (text == current_text_ && text.isEmpty()) {
@@ -38,16 +38,19 @@ void AudienceLyricsOverlay::set_text(QString text) {
                          transition_spec_.duration.count() > 0;
     if (animate) {
         outgoing_text_ = current_text_;
-        set_renderer_content(outgoing_renderer_, outgoing_text_);
+        outgoing_text_style_ = current_text_style_;
+        set_renderer_content(outgoing_renderer_, outgoing_text_, outgoing_text_style_);
         transition_.start(transition_spec_, now);
     } else {
         outgoing_text_.clear();
-        set_renderer_content(outgoing_renderer_, {});
+        outgoing_text_style_ = {};
+        set_renderer_content(outgoing_renderer_, {}, outgoing_text_style_);
         transition_.cancel();
     }
 
     current_text_ = std::move(text);
-    set_renderer_content(incoming_renderer_, current_text_);
+    current_text_style_ = std::move(text_style);
+    set_renderer_content(incoming_renderer_, current_text_, current_text_style_);
     update_timer_state(animate);
     update();
 }
@@ -56,8 +59,10 @@ void AudienceLyricsOverlay::clear() noexcept {
     transition_.cancel();
     current_text_.clear();
     outgoing_text_.clear();
-    set_renderer_content(outgoing_renderer_, {});
-    set_renderer_content(incoming_renderer_, {});
+    current_text_style_ = {};
+    outgoing_text_style_ = {};
+    set_renderer_content(outgoing_renderer_, {}, outgoing_text_style_);
+    set_renderer_content(incoming_renderer_, {}, current_text_style_);
     update_timer_state(false);
     update();
 }
@@ -108,13 +113,17 @@ void AudienceLyricsOverlay::tick() {
     if (!sample.active) {
         transition_.complete();
         outgoing_text_.clear();
-        set_renderer_content(outgoing_renderer_, {});
+        outgoing_text_style_ = {};
+        set_renderer_content(outgoing_renderer_, {}, outgoing_text_style_);
         update_timer_state(false);
     }
     update();
 }
 
-void AudienceLyricsOverlay::set_renderer_content(SlideRenderer& renderer, const QString& text) {
+void AudienceLyricsOverlay::set_renderer_content(
+    SlideRenderer& renderer,
+    const QString& text,
+    const domain::SlideTextStyle& text_style) {
     renderer.set_content(SlideRenderData{
         text,
         {},
@@ -123,6 +132,7 @@ void AudienceLyricsOverlay::set_renderer_content(SlideRenderer& renderer, const 
         false,
         SlideTextMode::audience,
         {},
+        text_style,
     });
 }
 

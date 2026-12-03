@@ -18,7 +18,7 @@ public:
     explicit AudienceLyricsOverlay(QWidget* parent);
     ~AudienceLyricsOverlay() override;
 
-    void set_text(QString text);
+    void set_text(QString text, domain::SlideTextStyle text_style = {});
     void clear() noexcept;
     void set_transition(TransitionSpec spec) noexcept;
     void set_frame_interval(std::chrono::milliseconds interval) noexcept;
@@ -33,7 +33,8 @@ protected:
 
 private:
     void tick();
-    void set_renderer_content(SlideRenderer& renderer, const QString& text);
+    void set_renderer_content(
+        SlideRenderer& renderer, const QString& text, const domain::SlideTextStyle& text_style);
     void update_timer_state(bool active) noexcept;
 
     QTimer* timer_{nullptr};
@@ -42,6 +43,8 @@ private:
     TransitionController transition_;
     QString current_text_;
     QString outgoing_text_;
+    domain::SlideTextStyle current_text_style_;
+    domain::SlideTextStyle outgoing_text_style_;
     SlideRenderer outgoing_renderer_;
     SlideRenderer incoming_renderer_;
     RenderMetrics metrics_;

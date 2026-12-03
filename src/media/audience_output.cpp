@@ -85,9 +85,9 @@ void AudienceOutput::present(const domain::ProgramState& program) {
     update();
 }
 
-void AudienceOutput::set_live_text(QString text) {
+void AudienceOutput::set_live_text(QString text, domain::SlideTextStyle text_style) {
     live_text_ = std::move(text);
-    lyrics_overlay_->set_text(live_text_);
+    lyrics_overlay_->set_text(live_text_, std::move(text_style));
     update();
 }
 
