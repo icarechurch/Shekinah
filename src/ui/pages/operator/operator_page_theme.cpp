@@ -20,12 +20,12 @@ void OperatorPage::apply_theme() {
             "  color: %5;"
             "  font-size: 10px;"
             "  font-weight: 700;"
-            "  letter-spacing: 1.1px;"
+            "  letter-spacing: 0.9px;"
             "  border: none;"
             "  background: transparent;"
             "}"
             "#presentation-active-item {"
-            "  color: %6;"
+            "  color: %2;"
             "  font-size: 11px;"
             "  font-weight: 600;"
             "  border: none;"
@@ -34,9 +34,8 @@ void OperatorPage::apply_theme() {
             .arg(p.window_bg.name(),
                  p.text_primary.name(),
                  p.header_bg.name(),
-                 p.border_strong.name(),
-                 p.text_muted.name(),
-                 p.text_secondary.name()));
+                 p.border_divider.name(),
+                 p.text_muted.name()));
 }
 
 }  // namespace shekinah::ui

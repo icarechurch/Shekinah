@@ -23,11 +23,11 @@ OperatorPage::OperatorPage(QWidget* parent) : QWidget(parent) {
 
     auto* workspace = new QSplitter{Qt::Horizontal, this};
     workspace->setObjectName(QStringLiteral("operator-workspace"));
-    workspace->setHandleWidth(2);
+    workspace->setHandleWidth(1);
 
     service_order_ = new ServiceOrderWidget{workspace};
-    service_order_->setMinimumWidth(200);
-    service_order_->setMaximumWidth(380);
+    service_order_->setMinimumWidth(224);
+    service_order_->setMaximumWidth(360);
 
     auto* center_pane = new QWidget{workspace};
     center_pane->setObjectName(QStringLiteral("presentation-pane"));
@@ -37,7 +37,7 @@ OperatorPage::OperatorPage(QWidget* parent) : QWidget(parent) {
 
     auto* presentation_header = new QWidget{center_pane};
     presentation_header->setObjectName(QStringLiteral("presentation-section"));
-    presentation_header->setFixedHeight(26);
+    presentation_header->setFixedHeight(32);
     auto* presentation_header_layout = new QHBoxLayout(presentation_header);
     presentation_header_layout->setContentsMargins(10, 0, 10, 0);
     presentation_header_layout->setSpacing(8);
@@ -65,7 +65,7 @@ OperatorPage::OperatorPage(QWidget* parent) : QWidget(parent) {
     workspace->addWidget(service_order_);
     workspace->addWidget(center_pane);
     program_status_ = new ProgramStatusWidget{workspace};
-    program_status_->setMinimumWidth(270);
+    program_status_->setMinimumWidth(280);
     program_status_->setMaximumWidth(400);
     workspace->addWidget(program_status_);
     workspace->setCollapsible(0, false);
@@ -74,7 +74,7 @@ OperatorPage::OperatorPage(QWidget* parent) : QWidget(parent) {
     workspace->setStretchFactor(0, 0);
     workspace->setStretchFactor(1, 1);
     workspace->setStretchFactor(2, 0);
-    workspace->setSizes({248, 712, 320});
+    workspace->setSizes({260, 700, 320});
     layout->addWidget(workspace, 1);
     inspector_ = new InspectorDialog{this};
 
