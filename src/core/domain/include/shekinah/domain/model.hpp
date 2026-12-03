@@ -81,6 +81,18 @@ struct PlaylistItem {
 
 enum class FitMode { contain, cover, stretch };
 
+enum class SlideTextAlignment { left, center, right };
+
+struct SlideTextStyle {
+    std::string font_family;
+    int font_size_px{0};
+    bool bold{true};
+    bool italic{false};
+    SlideTextAlignment alignment{SlideTextAlignment::center};
+
+    friend bool operator==(const SlideTextStyle&, const SlideTextStyle&) = default;
+};
+
 enum class LyricsTransitionType {
     instant_cut,
     fade,
@@ -112,18 +124,21 @@ struct Slide {
     std::vector<std::string> lines;
     std::optional<BackgroundRef> background;
     std::optional<LyricsTransition> lyrics_transition;
+    SlideTextStyle text_style;
 
     Slide() = default;
     Slide(CueId cue_id,
           std::string section_label,
           std::vector<std::string> lyric_lines,
           std::optional<BackgroundRef> slide_background,
-          std::optional<LyricsTransition> transition = {})
+          std::optional<LyricsTransition> transition = {},
+          SlideTextStyle slide_text_style = {})
         : id(std::move(cue_id)),
           section(std::move(section_label)),
           lines(std::move(lyric_lines)),
           background(std::move(slide_background)),
-          lyrics_transition(std::move(transition)) {}
+          lyrics_transition(std::move(transition)),
+          text_style(std::move(slide_text_style)) {}
 
     friend bool operator==(const Slide&, const Slide&) = default;
 };

@@ -38,3 +38,13 @@ TEST_CASE("slide transition overrides the song default and falls back when absen
     REQUIRE(resolve_lyrics_transition(song, song.slides[0]) == song_transition);
     REQUIRE(resolve_lyrics_transition(song, song.slides[1]) == slide_transition);
 }
+
+TEST_CASE("slide text style defaults preserve the existing lyric presentation") {
+    const Slide slide{CueId{"verse-1"}, "Verse", {"I have loved You"}, std::nullopt};
+
+    REQUIRE(slide.text_style.font_family.empty());
+    REQUIRE(slide.text_style.font_size_px == 0);
+    REQUIRE(slide.text_style.bold);
+    REQUIRE_FALSE(slide.text_style.italic);
+    REQUIRE(slide.text_style.alignment == SlideTextAlignment::center);
+}
