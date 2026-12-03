@@ -77,12 +77,12 @@ public:
 
         QString subtitle = is_song ? QStringLiteral("Song") : QStringLiteral("Sermon");
         if (slide_count > 0) {
-            subtitle += QStringLiteral(" Ãƒâ€šÃ‚Â· %1 slide%2")
+            subtitle += QStringLiteral(" | %1 slide%2")
                             .arg(slide_count)
                             .arg(slide_count == 1 ? QString() : QStringLiteral("s"));
         }
         if (is_song && has_bg) {
-            subtitle += QStringLiteral(" Ãƒâ€šÃ‚Â· Bg");
+            subtitle += QStringLiteral(" | Bg");
         }
         if (drop_target) {
             subtitle = QStringLiteral("Drop to apply background");

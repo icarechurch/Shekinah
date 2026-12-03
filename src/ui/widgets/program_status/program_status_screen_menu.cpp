@@ -17,7 +17,7 @@ void ProgramStatusWidget::open_screen_menu() {
             continue;
         }
         const QRect geo = screen->geometry();
-        const QString label = QStringLiteral("Monitor %1 (%2Ãƒâ€”%3) Ã¢â‚¬â€ Full-screen")
+        const QString label = QStringLiteral("Monitor %1 (%2 x %3) - Full-screen")
                                   .arg(i + 1)
                                   .arg(geo.width())
                                   .arg(geo.height());

@@ -60,11 +60,11 @@ public:
                           title_fm.elidedText(title, Qt::ElideRight, text_width));
 
         QString subtitle = is_song ? QStringLiteral("Song") : QStringLiteral("Sermon");
-        subtitle += QStringLiteral(" Ãƒâ€šÃ‚Â· %1 slide%2")
+        subtitle += QStringLiteral(" | %1 slide%2")
                         .arg(slide_count)
                         .arg(slide_count == 1 ? QString() : QStringLiteral("s"));
         if (is_song && has_bg) {
-            subtitle += QStringLiteral(" Ãƒâ€šÃ‚Â· Bg");
+            subtitle += QStringLiteral(" | Bg");
         }
         QFont sub_font = option.font;
         sub_font.setPixelSize(10);

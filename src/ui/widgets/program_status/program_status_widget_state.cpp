@@ -16,7 +16,7 @@ void ProgramStatusWidget::set_item_cues(QString item_title, std::vector<QuickCue
     item_cues_ = std::move(cues);
     cues_list_->clear();
     for (const auto& cue : item_cues_) {
-        const QString num = cue.number > 0 ? QString::number(cue.number) : QStringLiteral("â€¢");
+        const QString num = cue.number > 0 ? QString::number(cue.number) : QStringLiteral("-");
         const QString sec = cue.section.trimmed().isEmpty() ? QStringLiteral("Slide") : cue.section.trimmed();
         QString first_line = cue.summary.section(QLatin1Char('\n'), 0, 0).trimmed();
         if (first_line.isEmpty()) {
@@ -61,7 +61,7 @@ void ProgramStatusWidget::set_memory_status(std::size_t working_set_bytes, bool 
             "QProgressBar::chunk { background-color: %3; border-radius: 2px; }")
             .arg(p.input_bg.name(), p.border_subtle.name(), chunk_color));
     memory_status_label_->setText(
-        QStringLiteral("Memory: %1 MB / 270 MB Â· %2")
+        QStringLiteral("Memory: %1 MB / 270 MB | %2")
             .arg(mb, 0, 'f', 1)
             .arg(live_media_admitted ? QStringLiteral("Live Video Admitted")
                                      : QStringLiteral("Live Video Throttled")));

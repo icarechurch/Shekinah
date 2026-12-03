@@ -13,7 +13,7 @@ void ReflowEditorDialog::refresh_thumbnails() {
     for (const auto& slide : editor_->reflow_document().to_slides()) {
         const auto section = slide.section.empty() ? "Slide" : slide.section;
         const auto summary = slide.lines.empty() ? "" : slide.lines.front();
-        thumbnails_->addItem(QStringLiteral("%1 â€” %2")
+        thumbnails_->addItem(QStringLiteral("%1 - %2")
                                  .arg(QString::fromStdString(section))
                                  .arg(QString::fromStdString(summary)));
     }

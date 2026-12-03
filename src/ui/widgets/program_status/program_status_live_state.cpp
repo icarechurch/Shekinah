@@ -70,7 +70,7 @@ void ProgramStatusWidget::set_live_details(LiveSlideDetails details) {
             live_asset_label_->setText(
                 live_details_.asset_name.isEmpty()
                     ? QStringLiteral("Background: Active (%1)").arg(kind)
-                    : QStringLiteral("Bg: %1 Ã‚Â· %2").arg(live_details_.asset_name, kind));
+                    : QStringLiteral("Bg: %1 | %2").arg(live_details_.asset_name, kind));
         } else {
             live_asset_label_->setText(QStringLiteral("Background: None"));
         }

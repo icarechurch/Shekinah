@@ -27,7 +27,7 @@ void LibraryDockWidget::setup_title_bar() {
     title_layout->addWidget(header_count_badge_, 0, Qt::AlignVCenter);
 
     auto* hint_label = new ElidedLabel{
-        QStringLiteral("Drag Assets to Slides/Orders  Ãƒâ€šÃ‚Â·  Double-click Song/Sermon to add"),
+        QStringLiteral("Drag media to Slides or Service Order  |  Double-click a Song or Sermon to add"),
         title_bar};
     hint_label->setObjectName(QStringLiteral("library-dock-hint"));
     hint_label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);

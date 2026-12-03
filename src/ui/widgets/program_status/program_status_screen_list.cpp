@@ -18,7 +18,7 @@ void ProgramStatusWidget::refresh_screens_list() {
         const QRect geo = screen->geometry();
         const QString primary_tag =
             (screen == QGuiApplication::primaryScreen()) ? QStringLiteral(" (Primary)") : QString{};
-        const QString label = QStringLiteral("Monitor %1 Ã¢â‚¬â€ %2 (%3Ãƒâ€”%4)%5")
+        const QString label = QStringLiteral("Monitor %1 - %2 (%3 x %4)%5")
                                   .arg(i + 1)
                                   .arg(screen->name())
                                   .arg(geo.width())
