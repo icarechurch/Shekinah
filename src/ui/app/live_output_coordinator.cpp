@@ -82,7 +82,8 @@ void LiveOutputCoordinator::present(const LiveMediaSnapshot& snapshot,
     }
 
     if (!presented.background_asset.has_value()) {
-        operator_page_.program_status()->set_slide_preview(std::move(preview_text));
+        operator_page_.program_status()->set_slide_preview(
+            std::move(preview_text), {}, domain::FitMode::cover, presented.text_style);
         operator_page_.program_status()->set_live_details(std::move(details));
         if (audience_output_ != nullptr) {
             audience_output_->clear_slide_image();
@@ -91,7 +92,8 @@ void LiveOutputCoordinator::present(const LiveMediaSnapshot& snapshot,
         return;
     }
     if (!snapshot.asset.has_value()) {
-        operator_page_.program_status()->set_slide_preview(std::move(preview_text));
+        operator_page_.program_status()->set_slide_preview(
+            std::move(preview_text), {}, domain::FitMode::cover, presented.text_style);
         operator_page_.program_status()->set_live_details(std::move(details));
         return;
     }
@@ -100,14 +102,18 @@ void LiveOutputCoordinator::present(const LiveMediaSnapshot& snapshot,
     const auto& path = snapshot.asset_path;
     if (asset.kind == domain::AssetKind::image) {
         operator_page_.program_status()->set_slide_preview(
-            std::move(preview_text), QString::fromStdString(path.string()), presented.background_fit);
+            std::move(preview_text),
+            QString::fromStdString(path.string()),
+            presented.background_fit,
+            presented.text_style);
         operator_page_.program_status()->set_live_details(std::move(details));
         if (audience_output_ != nullptr) {
             audience_output_->clear_loop_video();
             audience_output_->load_slide_image(path, presented.background_fit);
         }
     } else {
-        operator_page_.program_status()->set_slide_preview(std::move(preview_text));
+        operator_page_.program_status()->set_slide_preview(
+            std::move(preview_text), {}, domain::FitMode::cover, presented.text_style);
         operator_page_.program_status()->set_live_details(std::move(details));
         if (audience_output_ == nullptr || !media_admitted) {
             return;

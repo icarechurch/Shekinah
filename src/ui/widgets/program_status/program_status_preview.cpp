@@ -32,7 +32,8 @@ void ProgramSlidePreview::set_mode(domain::ProgramMode mode) {
 
 void ProgramSlidePreview::set_content(QString text,
                                       QString background_path,
-                                      domain::FitMode background_fit) {
+                                      domain::FitMode background_fit,
+                                      domain::SlideTextStyle text_style) {
     text_ = std::move(text);
     background_path_ = std::move(background_path);
     background_fit_ = background_fit;
@@ -44,6 +45,7 @@ void ProgramSlidePreview::set_content(QString text,
         false,
         {},
         {},
+        std::move(text_style),
     });
     setProperty("slide-text", text_);
     setProperty("slide-background-path", background_path_);

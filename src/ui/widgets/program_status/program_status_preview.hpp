@@ -17,7 +17,10 @@ public:
     [[nodiscard]] int heightForWidth(int width) const override;
 
     void set_mode(domain::ProgramMode mode);
-    void set_content(QString text, QString background_path, domain::FitMode background_fit);
+    void set_content(QString text,
+                     QString background_path,
+                     domain::FitMode background_fit,
+                     domain::SlideTextStyle text_style = {});
 
 protected:
     void paintEvent(QPaintEvent*) override;

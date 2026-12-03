@@ -45,6 +45,7 @@ CueGridWidget::CueCard::CueCard(const CueView& cue, std::size_t index, CueGridWi
         true,
         {},
         {},
+        cue.text_style,
     });
 }
 

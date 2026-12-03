@@ -16,6 +16,7 @@ CueViewSet make_cue_views(const application::CuePresentationSet& presented) {
             cue.background_fit,
             QString::fromStdString(cue.footer_label),
             cue.show_text,
+            cue.text_style,
         });
     }
 

@@ -15,9 +15,11 @@ void ProgramStatusWidget::set_program_title(QString title) {
 
 void ProgramStatusWidget::set_slide_preview(QString text,
                                             QString background_path,
-                                            domain::FitMode background_fit) {
+                                            domain::FitMode background_fit,
+                                            domain::SlideTextStyle text_style) {
     auto* preview = static_cast<ProgramSlidePreview*>(slide_preview_);
-    preview->set_content(std::move(text), std::move(background_path), background_fit);
+    preview->set_content(
+        std::move(text), std::move(background_path), background_fit, std::move(text_style));
 }
 
 void ProgramStatusWidget::set_program(const domain::ProgramState& program) {

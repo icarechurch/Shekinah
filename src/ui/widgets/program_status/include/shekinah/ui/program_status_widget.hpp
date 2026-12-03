@@ -27,7 +27,8 @@ public:
     void set_program_title(QString title);
     void set_slide_preview(QString text,
                            QString background_path = {},
-                           domain::FitMode background_fit = domain::FitMode::cover);
+                           domain::FitMode background_fit = domain::FitMode::cover,
+                           domain::SlideTextStyle text_style = {});
     void set_live_details(LiveSlideDetails details);
     void set_item_cues(QString item_title, std::vector<QuickCueItem> cues);
     void set_output_status(QString target_name, QString mode_label, bool output_visible);
