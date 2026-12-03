@@ -27,7 +27,7 @@ QPushButton#quick-clear-all:pressed { background-color: %10; }
 #slide-progress { background-color: %20; border: none; }
 #slide-progress::chunk { background-color: %14; }
 #global-controls { background-color: %19; border-bottom: 1px solid %2; }
-#program-status QWidget#global-controls QPushButton { background-color: %21; border: 1px solid %22; border-radius: 5px; color: %3; font-size: 10px; font-weight: 600; padding: 6px 8px; min-height: 28px; }
+#program-status QWidget#global-controls QPushButton { background-color: %21; border: 1px solid %22; border-radius: 5px; color: %3; font-size: 10px; font-weight: 600; padding: 6px 4px; min-height: 27px; }
 #program-status QWidget#global-controls QPushButton:hover { background-color: %23; border-color: %24; }
 #program-status QWidget#global-controls QPushButton:pressed { background-color: %25; }
 #drawer-tab-bar { background-color: %26; border-bottom: 1px solid %2; }

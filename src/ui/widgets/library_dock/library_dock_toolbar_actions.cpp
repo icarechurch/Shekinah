@@ -40,7 +40,7 @@ QPushButton* LibraryDockWidget::add_toolbar_action(QWidget* group_parent,
     button->setObjectName(object_name);
     button->setProperty("libAction", true);
     button->setProperty("primaryAction", false);
-    button->setFixedHeight(28);
+    button->setFixedHeight(26);
     button->setCursor(Qt::PointingHandCursor);
     button->setToolTip(tooltip);
     button->setIcon(make_library_icon(glyph, icon_color, 12));

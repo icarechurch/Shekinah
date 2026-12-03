@@ -11,9 +11,9 @@ namespace shekinah::ui {
 void LibraryDockWidget::setup_title_bar() {
     auto* title_bar = new QWidget{this};
     title_bar->setObjectName(QStringLiteral("library-dock-header"));
-    title_bar->setFixedHeight(32);
+    title_bar->setFixedHeight(26);
     auto* title_layout = new QHBoxLayout(title_bar);
-    title_layout->setContentsMargins(12, 0, 8, 0);
+    title_layout->setContentsMargins(10, 0, 6, 0);
     title_layout->setSpacing(6);
 
     auto* title_label = new QLabel{QStringLiteral("LIBRARY"), title_bar};
