@@ -1,0 +1,52 @@
+name: Shekinah quality
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Architecture and source quality
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install MSYS2 dependencies
+        uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-multimedia
+            mingw-w64-ucrt-x86_64-qt6-multimedia-widgets
+            mingw-w64-ucrt-x86_64-sqlite3
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-catch
+            mingw-w64-ucrt-x86_64-nlohmann-json
+
+      - name: Check patch formatting
+        run: git diff --check
+
+      - name: Configure
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          cmake --preset windows-ucrt64-debug \
+            -DCMAKE_CXX_COMPILER="$(cygpath -m "$MSYS2_LOCATION/ucrt64/bin/g++.exe")" \
+            -DCMAKE_PREFIX_PATH="$(cygpath -m "$MSYS2_LOCATION/ucrt64")"
+
+      - name: Run hotspot report
+        run: cmake --build --preset windows-ucrt64-debug --target shekinah_hotspots
