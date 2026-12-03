@@ -50,6 +50,11 @@ CREATE TABLE IF NOT EXISTS song_slides(
     background_asset_id TEXT REFERENCES assets(id) ON DELETE SET NULL,
     transition_type INTEGER,
     transition_duration_ms INTEGER,
+    text_font_family TEXT NOT NULL DEFAULT '',
+    text_font_size_px INTEGER NOT NULL DEFAULT 0,
+    text_bold INTEGER NOT NULL DEFAULT 1,
+    text_italic INTEGER NOT NULL DEFAULT 0,
+    text_alignment INTEGER NOT NULL DEFAULT 1,
     UNIQUE(song_id, ordinal)
 );
 CREATE TABLE IF NOT EXISTS sermon_decks(

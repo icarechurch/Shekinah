@@ -88,6 +88,36 @@ domain::Status ProjectStore::migrate() {
             return status;
         }
     }
+    if (schema_version() < 4) {
+        const std::pair<const char*, const char*> columns[] = {
+            {"song_slides", "text_font_family"},
+            {"song_slides", "text_font_size_px"},
+            {"song_slides", "text_bold"},
+            {"song_slides", "text_italic"},
+            {"song_slides", "text_alignment"},
+        };
+        const char* definitions[] = {
+            "ALTER TABLE song_slides ADD COLUMN text_font_family TEXT NOT NULL DEFAULT '';",
+            "ALTER TABLE song_slides ADD COLUMN text_font_size_px INTEGER NOT NULL DEFAULT 0;",
+            "ALTER TABLE song_slides ADD COLUMN text_bold INTEGER NOT NULL DEFAULT 1;",
+            "ALTER TABLE song_slides ADD COLUMN text_italic INTEGER NOT NULL DEFAULT 0;",
+            "ALTER TABLE song_slides ADD COLUMN text_alignment INTEGER NOT NULL DEFAULT 1;",
+        };
+        for (std::size_t index = 0; index != std::size(columns); ++index) {
+            if (column_exists(database_, columns[index].first, columns[index].second)) {
+                continue;
+            }
+            if (const auto status = execute(definitions[index]); !status) {
+                execute("ROLLBACK;");
+                return status;
+            }
+        }
+        if (const auto status = execute("INSERT OR IGNORE INTO schema_migrations(version) VALUES(4);");
+            !status) {
+            execute("ROLLBACK;");
+            return status;
+        }
+    }
     if (const auto status = execute("COMMIT;"); !status) {
         execute("ROLLBACK;");
         return status;
