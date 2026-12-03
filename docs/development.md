@@ -47,6 +47,14 @@ ctest --test-dir build/windows-ucrt64-release --output-on-failure
 
 CTest labels are `smoke`, `support`, `domain`, `storage`, `application`, `media`, `ui`, `e2e`, and `performance`. Targeted checks are useful during development, but the full unfiltered command is the completion gate.
 
+The test executables can be built without the application or benchmark targets:
+
+```powershell
+cmake --build --preset windows-ucrt64-debug --target shekinah_all_tests
+```
+
+CI keeps application builds, test execution, the transition benchmark, and source-quality checks in separate GitHub Actions workflows. This lets the test workflow report independently when an application-only build fails.
+
 ## Low-end verification
 
 The minimum target is an Intel Celeron N4000-class machine with UHD 600 graphics. The runtime keeps still-image decode bounded to 1920×1080, permits one active loop video, samples the process working set every second, and stops admitting new live video at 270,000,000 bytes. The hard performance gate is 300,000,000 bytes.

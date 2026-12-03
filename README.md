@@ -197,7 +197,7 @@ Shekinah is an active MVP project. When changing behavior:
 - Run the N4000 benchmark when changing media loading, rendering, or resource-governor behavior.
 - Keep the Qt UI, application services, domain model, SQLite storage, and media responsibilities separated along the existing project boundaries.
 
-The GitHub Actions workflow builds and tests both debug and release configurations, and uploads the N4000 benchmark report.
+GitHub Actions runs four independent pipelines: `Shekinah build` compiles the debug and release application targets, `Shekinah tests` builds the test targets and runs the complete debug and release CTest suites, `Shekinah benchmark` publishes the bounded transition-policy report, and `Shekinah quality` checks architecture boundaries, source hotspots, and patch formatting. The test pipeline does not depend on the application build pipeline, so an application build failure does not hide test results.
 
 ---
 
