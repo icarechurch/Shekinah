@@ -119,6 +119,16 @@ Launch the debug build from PowerShell:
 .\build\windows-ucrt64-debug\shekinah_app.exe
 ```
 
+For a repeatable manual-testing build, use the resource-friendly helper:
+
+```powershell
+.\tools\build-manual-test.ps1 -Run
+```
+
+The helper builds the debug application with one job, adds the MSYS2 runtime to
+the process path, and launches the executable. Add `-Tests` to run the full
+single-job CTest suite before launching.
+
 The current operator flow is:
 
 1. Create or open a project folder.
