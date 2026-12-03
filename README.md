@@ -41,6 +41,7 @@ The project is intentionally focused on the needs of I Care Balaybay Mountain Ch
 - **Live cue control:** Select cues from the operator workspace, navigate presentation state, and manage clear or black output states.
 - **Audience output:** Show the live presentation in a separate audience-output window.
 - **Slide editing:** Inspect, edit, duplicate, reorder, and delete Song or Sermon slides where supported by the current UI.
+- **Slide typography:** Choose an installed font, explicit or automatic font size, bold/italic styling, and text alignment per Song slide; the setting is saved and used in previews and Audience Output.
 - **Local project storage:** Persist project content and metadata in SQLite while keeping media files in the project asset store.
 - **Low-end resource controls:** Bound image and video handling for Celeron N4000-class hardware and modest memory budgets.
 
@@ -137,6 +138,8 @@ The current operator flow is:
 4. Arrange Songs and Sermons in the service order.
 5. Select a cue in the presentation workspace to send it live.
 6. Use **Show Audience Output** to open the separate output window.
+
+To customize a Song slide, right-click its cue and choose **Open Inspector**. The Font list is populated from fonts available on the current computer; **Auto (fit)** keeps the existing automatic sizing behavior. Saved typography follows the slide into the cue grid, operator preview, and Audience Output.
 
 For a release build and the complete local test gate:
 
