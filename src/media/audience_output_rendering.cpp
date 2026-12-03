@@ -42,6 +42,7 @@ void AudienceOutput::update_slide_renderer() {
         false,
         SlideTextMode::audience,
         slide_background_image_,
+        {},
     });
 }
 
