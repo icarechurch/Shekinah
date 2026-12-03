@@ -1,19 +1,99 @@
 #include "shekinah/ui/inspector_dialog.hpp"
 
+#include "shekinah/media/slide_renderer.hpp"
 #include "shekinah/ui/support/theme.hpp"
 
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QFrame>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPainter>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSizePolicy>
 #include <QSpinBox>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <cmath>
+#include <utility>
 
 namespace shekinah::ui {
+namespace {
+
+class InspectorSlidePreview final : public QFrame {
+public:
+    explicit InspectorSlidePreview(QWidget* parent) : QFrame(parent) {
+        setAttribute(Qt::WA_OpaquePaintEvent);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+        setMinimumHeight(120);
+    }
+
+    [[nodiscard]] bool hasHeightForWidth() const override { return true; }
+
+    [[nodiscard]] int heightForWidth(int width) const override {
+        return std::clamp(static_cast<int>(std::lround(static_cast<double>(width) * 9.0 / 16.0)),
+                          120,
+                          240);
+    }
+
+    void set_content(QString text, QString background_path, domain::FitMode background_fit) {
+        text_ = std::move(text);
+        background_path_ = std::move(background_path);
+        background_fit_ = background_fit;
+        renderer_.set_content(media::SlideRenderData{
+            text_,
+            background_path_,
+            background_fit_,
+            true,
+            true,
+            media::SlideTextMode::preview,
+            {},
+        });
+        setProperty("slide-text", text_);
+        setProperty("slide-background-path", background_path_);
+        setProperty("slide-background-fit", static_cast<int>(background_fit_));
+        update();
+    }
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        const auto& palette = ThemeManager::instance().palette();
+        QPainter painter{this};
+        painter.setRenderHint(QPainter::Antialiasing, true);
+
+        const bool has_content = !text_.trimmed().isEmpty() || !background_path_.trimmed().isEmpty();
+        if (has_content) {
+            renderer_.paint(painter, rect());
+        } else {
+            painter.fillRect(rect(), palette.preview_well_bg);
+            painter.setPen(palette.preview_well_text);
+            QFont font = painter.font();
+            font.setPixelSize(10);
+            font.setBold(true);
+            font.setLetterSpacing(QFont::AbsoluteSpacing, 1.8);
+            painter.setFont(font);
+            painter.drawText(rect(), Qt::AlignCenter, QStringLiteral("EDIT PREVIEW"));
+        }
+
+        painter.setPen(QPen{palette.accent, 1.5});
+        painter.drawRect(rect().adjusted(1, 1, -1, -1));
+    }
+
+private:
+    QString text_;
+    QString background_path_;
+    domain::FitMode background_fit_{domain::FitMode::cover};
+    media::SlideRenderer renderer_;
+};
+
+domain::FitMode fit_from_index(int index) {
+    return index == 0 ? domain::FitMode::contain
+                      : index == 1 ? domain::FitMode::cover : domain::FitMode::stretch;
+}
+
+}  // namespace
 
 InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
     setObjectName(QStringLiteral("inspector-dialog"));
@@ -34,6 +114,13 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
     validation_->setWordWrap(true);
     validation_->setVisible(false);
     layout->addWidget(validation_);
+
+    auto* preview_label = new QLabel{QStringLiteral("Draft preview (not live until saved)"), this};
+    preview_label->setObjectName(QStringLiteral("inspector-preview-label"));
+    layout->addWidget(preview_label);
+    preview_ = new InspectorSlidePreview{this};
+    preview_->setObjectName(QStringLiteral("inspector-slide-preview"));
+    layout->addWidget(preview_);
 
     auto* section_label = new QLabel{QStringLiteral("Section"), this};
     section_label->setObjectName(QStringLiteral("inspector-section-label"));
@@ -94,6 +181,11 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
     duration_label->setBuddy(lyrics_transition_duration_);
     layout->addWidget(lyrics_transition_duration_);
 
+    QObject::connect(lyrics_, &QPlainTextEdit::textChanged, this,
+                     [this] { refresh_preview(); });
+    QObject::connect(fit_mode_, qOverload<int>(&QComboBox::currentIndexChanged), this,
+                     [this](int) { refresh_preview(); });
+
     auto* buttons = new QDialogButtonBox{QDialogButtonBox::Save | QDialogButtonBox::Close, this};
     buttons->setObjectName(QStringLiteral("inspector-buttons"));
     save_button_ = buttons->button(QDialogButtonBox::Save);
@@ -103,11 +195,19 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
     QObject::connect(buttons->button(QDialogButtonBox::Close), &QPushButton::clicked, this,
                      &QDialog::hide);
     layout->addWidget(buttons);
-    resize(420, 360);
+    resize(420, 600);
 
     apply_theme();
     QObject::connect(&ThemeManager::instance(), &ThemeManager::theme_changed, this,
                      [this](ThemeId) { apply_theme(); });
+}
+
+void InspectorDialog::refresh_preview() {
+    if (preview_ == nullptr) {
+        return;
+    }
+    static_cast<InspectorSlidePreview*>(preview_)->set_content(
+        lyrics_->toPlainText(), background_path_, fit_from_index(fit_mode_->currentIndex()));
 }
 
 void InspectorDialog::set_save_handler(SaveHandler handler) {
@@ -130,11 +230,13 @@ void InspectorDialog::refresh_save_validation() {
 void InspectorDialog::show_inspector(domain::ContentRef content, domain::CueId cue) {
     content_ = std::move(content);
     cue_ = std::move(cue);
+    background_path_.clear();
     section_->clear();
     lyrics_->clear();
     fit_mode_->setCurrentIndex(1);
     lyrics_transition_->setCurrentIndex(0);
     lyrics_transition_duration_->setValue(0);
+    refresh_preview();
     refresh_save_validation();
     setWindowTitle(QStringLiteral("Inspector — %1").arg(QString::fromStdString(cue_.value)));
     show();
@@ -147,9 +249,11 @@ void InspectorDialog::show_slide(domain::ContentRef content,
                                  std::string section,
                                  std::vector<std::string> lines,
                                  domain::FitMode fit,
-                                 std::optional<domain::LyricsTransition> transition) {
+                                 std::optional<domain::LyricsTransition> transition,
+                                 std::filesystem::path background_path) {
     content_ = std::move(content);
     cue_ = std::move(cue);
+    background_path_ = QString::fromStdString(background_path.string());
     section_->setText(QString::fromStdString(section));
     QString lyrics;
     for (std::size_t index = 0; index != lines.size(); ++index) {
@@ -167,6 +271,7 @@ void InspectorDialog::show_slide(domain::ContentRef content,
         lyrics_transition_->setCurrentIndex(0);
         lyrics_transition_duration_->setValue(0);
     }
+    refresh_preview();
     refresh_save_validation();
     setWindowTitle(QStringLiteral("Inspector — %1").arg(QString::fromStdString(cue_.value)));
     show();

@@ -3,6 +3,7 @@
 #include "shekinah/domain/model.hpp"
 #include "shekinah/domain/result.hpp"
 
+#include <filesystem>
 #include <optional>
 #include <string>
 #include <vector>
@@ -20,6 +21,7 @@ struct SlideInspection final {
     std::vector<std::string> lines;
     domain::FitMode fit{domain::FitMode::cover};
     std::optional<domain::LyricsTransition> lyrics_transition;
+    std::filesystem::path background_path;
 };
 
 class SlideInspectionCoordinator final {

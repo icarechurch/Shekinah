@@ -4,6 +4,7 @@
 
 #include <QDialog>
 
+#include <filesystem>
 #include <functional>
 #include <string>
 #include <utility>
@@ -34,7 +35,8 @@ public:
                     std::string section,
                     std::vector<std::string> lines,
                     domain::FitMode fit,
-                    std::optional<domain::LyricsTransition> transition = {});
+                    std::optional<domain::LyricsTransition> transition = {},
+                    std::filesystem::path background_path = {});
     void set_save_handler(SaveHandler handler);
     [[nodiscard]] const domain::ContentRef& requested_content() const noexcept { return content_; }
     [[nodiscard]] const domain::CueId& requested_cue() const noexcept { return cue_; }
@@ -42,11 +44,14 @@ public:
 private:
     void apply_theme();
     void emit_save();
+    void refresh_preview();
     void refresh_save_validation();
 
     domain::ContentRef content_{domain::ContentRef::song("selected")};
     domain::CueId cue_;
+    QString background_path_;
     QLabel* validation_{nullptr};
+    QWidget* preview_{nullptr};
     QLineEdit* section_{nullptr};
     QPlainTextEdit* lyrics_{nullptr};
     QComboBox* fit_mode_{nullptr};

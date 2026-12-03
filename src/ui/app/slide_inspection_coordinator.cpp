@@ -37,12 +37,21 @@ std::optional<SlideInspection> SlideInspectionCoordinator::inspect(
         if (slide == song->slides.end()) {
             return std::nullopt;
         }
+        const auto background = slide->background.has_value()
+                                  ? slide->background
+                                  : song->default_background;
+        std::filesystem::path background_path;
+        if (background.has_value()) {
+            if (const auto resolved = session_.resolve_asset_path(background->asset); resolved) {
+                background_path = *resolved;
+            }
+        }
         return SlideInspection{slide->id,
                                slide->section,
                                slide->lines,
-                               slide->background.has_value() ? slide->background->fit
-                                                             : domain::FitMode::cover,
-                               slide->lyrics_transition};
+                               background.has_value() ? background->fit : domain::FitMode::cover,
+                               slide->lyrics_transition,
+                               std::move(background_path)};
     }
 
     const auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
@@ -55,8 +64,17 @@ std::optional<SlideInspection> SlideInspectionCoordinator::inspect(
     if (slide == sermon->slides.end()) {
         return std::nullopt;
     }
+    std::filesystem::path background_path;
+    if (const auto resolved = session_.resolve_asset_path(slide->image); resolved) {
+        background_path = *resolved;
+    }
     return SlideInspection{
-        slide->id, "Sermon slide", {slide->image.value}, domain::FitMode::cover, std::nullopt};
+        slide->id,
+        "Sermon slide",
+        {slide->image.value},
+        domain::FitMode::cover,
+        std::nullopt,
+        std::move(background_path)};
 }
 
 domain::Status SlideInspectionCoordinator::save_song_slide(

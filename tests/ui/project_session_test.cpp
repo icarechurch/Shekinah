@@ -192,6 +192,15 @@ TEST_CASE("Inspector edits a live Song cue through the operator context menu") {
     window.show();
     QTest::qWait(20);
 
+    auto* live_cue = window.operator_page()->cue_grid()->findChild<QWidget*>(
+        QStringLiteral("cue-%1").arg(QString::fromStdString(song->slides[0].id.value)));
+    REQUIRE(live_cue != nullptr);
+    QTest::mouseClick(live_cue, Qt::LeftButton, Qt::NoModifier, live_cue->rect().center());
+    auto* program_preview = window.operator_page()->program_status()->findChild<QWidget*>(
+        QStringLiteral("program-preview"));
+    REQUIRE(program_preview != nullptr);
+    REQUIRE(program_preview->property("slide-text").toString() == QStringLiteral("You are good"));
+
     auto* menu = window.operator_page()->create_context_menu(song->slides[0].id);
     REQUIRE(menu != nullptr);
     REQUIRE(menu->actions().size() >= 2);
@@ -203,6 +212,7 @@ TEST_CASE("Inspector edits a live Song cue through the operator context menu") {
     REQUIRE(inspector->isVisible());
     inspector->findChild<QLineEdit*>(QStringLiteral("inspector-section"))->setText(QStringLiteral("Bridge"));
     inspector->findChild<QPlainTextEdit*>(QStringLiteral("inspector-lyrics"))->setPlainText(QStringLiteral("Changed live"));
+    REQUIRE(program_preview->property("slide-text").toString() == QStringLiteral("You are good"));
     auto* buttons = inspector->findChild<QDialogButtonBox*>(QStringLiteral("inspector-buttons"));
     REQUIRE(buttons != nullptr);
     QTest::mouseClick(buttons->button(QDialogButtonBox::Save), Qt::LeftButton);
@@ -212,6 +222,7 @@ TEST_CASE("Inspector edits a live Song cue through the operator context menu") {
         QStringLiteral("cue-%1").arg(QString::fromStdString(song->slides[0].id.value)));
     REQUIRE(cue != nullptr);
     REQUIRE(cue->property("cue-summary").toString().contains(QStringLiteral("Changed live")));
+    REQUIRE(program_preview->property("slide-text").toString() == QStringLiteral("Changed live"));
 }
 
 TEST_CASE("project lifecycle resets generated content ids after a successful open") {

@@ -22,7 +22,8 @@ void ShekinahWindow::show_inspector(const domain::CueId& cue) {
                                             inspection->section,
                                             inspection->lines,
                                             inspection->fit,
-                                            inspection->lyrics_transition);
+                                            inspection->lyrics_transition,
+                                            inspection->background_path);
 }
 
 void ShekinahWindow::save_inspected_slide(domain::CueId cue,

@@ -87,6 +87,7 @@ TEST_CASE("Inspector is a non-live floating popup") {
 TEST_CASE("Inspector saves a slide draft and closes the popup") {
     ensure_qapplication();
     InspectorDialog dialog;
+    bool save_called = false;
     shekinah::domain::CueId saved_cue;
     std::string saved_section;
     std::vector<std::string> saved_lines;
@@ -97,6 +98,7 @@ TEST_CASE("Inspector saves a slide draft and closes the popup") {
                                 std::vector<std::string> lines,
                                 shekinah::domain::FitMode fit,
                                 std::optional<LyricsTransition> transition) {
+        save_called = true;
         saved_cue = std::move(cue);
         saved_section = std::move(section);
         saved_lines = std::move(lines);
@@ -109,9 +111,17 @@ TEST_CASE("Inspector saves a slide draft and closes the popup") {
                       {"First line", "Second line"},
                       FitMode::cover);
 
+    auto* preview = dialog.findChild<QWidget*>(QStringLiteral("inspector-slide-preview"));
+    REQUIRE(preview != nullptr);
+    REQUIRE(preview->property("slide-text").toString() ==
+            QStringLiteral("First line\nSecond line"));
+
     dialog.findChild<QLineEdit*>(QStringLiteral("inspector-section"))->setText(QStringLiteral("Bridge"));
     dialog.findChild<QPlainTextEdit*>(QStringLiteral("inspector-lyrics"))->setPlainText(
         QStringLiteral("Bridge line 1\nBridge line 2"));
+    REQUIRE(preview->property("slide-text").toString() ==
+            QStringLiteral("Bridge line 1\nBridge line 2"));
+    REQUIRE_FALSE(save_called);
     auto* fit = dialog.findChild<QComboBox*>(QStringLiteral("inspector-fit-mode"));
     REQUIRE(fit != nullptr);
     fit->setCurrentText(QStringLiteral("Contain"));
@@ -131,6 +141,7 @@ TEST_CASE("Inspector saves a slide draft and closes the popup") {
     REQUIRE(saved_fit == FitMode::contain);
     const LyricsTransition expected_transition{LyricsTransitionType::slide_right, 275};
     REQUIRE(saved_transition == expected_transition);
+    REQUIRE(save_called);
     REQUIRE_FALSE(dialog.isVisible());
 }
 
