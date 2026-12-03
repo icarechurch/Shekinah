@@ -106,3 +106,16 @@ add_executable(shekinah_application_tests
 )
 target_link_libraries(shekinah_application_tests PRIVATE shekinah_application Catch2::Catch2WithMain)
 shekinah_register_test(shekinah_application_tests application)
+
+add_custom_target(shekinah_all_tests
+    DEPENDS
+        shekinah_smoke_tests
+        shekinah_test_support_tests
+        shekinah_domain_tests
+        shekinah_storage_tests
+        shekinah_media_tests
+        shekinah_ui_tests
+        shekinah_e2e_tests
+        shekinah_performance_tests
+        shekinah_application_tests
+)
