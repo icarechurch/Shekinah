@@ -4,8 +4,13 @@
 #include "shekinah/ui/support/theme.hpp"
 
 #include <QComboBox>
+#include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QFrame>
+#include <QFontComboBox>
+#include <QGuiApplication>
+#include <QHBoxLayout>
+#include <QFont>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPainter>
@@ -38,7 +43,10 @@ public:
                           240);
     }
 
-    void set_content(QString text, QString background_path, domain::FitMode background_fit) {
+    void set_content(QString text,
+                     QString background_path,
+                     domain::FitMode background_fit,
+                     domain::SlideTextStyle text_style) {
         text_ = std::move(text);
         background_path_ = std::move(background_path);
         background_fit_ = background_fit;
@@ -50,6 +58,7 @@ public:
             true,
             media::SlideTextMode::preview,
             {},
+            std::move(text_style),
         });
         setProperty("slide-text", text_);
         setProperty("slide-background-path", background_path_);
@@ -140,6 +149,49 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
     lyrics_label->setBuddy(lyrics_);
     layout->addWidget(lyrics_, 1);
 
+    auto* font_label = new QLabel{QStringLiteral("Font"), this};
+    font_label->setObjectName(QStringLiteral("inspector-font-family-label"));
+    layout->addWidget(font_label);
+    font_family_ = new QFontComboBox{this};
+    font_family_->setObjectName(QStringLiteral("inspector-font-family"));
+    font_label->setBuddy(font_family_);
+    layout->addWidget(font_family_);
+
+    auto* font_size_label = new QLabel{QStringLiteral("Font size"), this};
+    font_size_label->setObjectName(QStringLiteral("inspector-font-size-label"));
+    layout->addWidget(font_size_label);
+    font_size_ = new QSpinBox{this};
+    font_size_->setObjectName(QStringLiteral("inspector-font-size"));
+    font_size_->setRange(0, 240);
+    font_size_->setSpecialValueText(QStringLiteral("Auto (fit)"));
+    font_size_->setSuffix(QStringLiteral(" px"));
+    font_size_label->setBuddy(font_size_);
+    layout->addWidget(font_size_);
+
+    auto* style_options = new QWidget{this};
+    style_options->setObjectName(QStringLiteral("inspector-text-style-options"));
+    auto* style_options_layout = new QHBoxLayout{style_options};
+    style_options_layout->setContentsMargins(0, 0, 0, 0);
+    bold_ = new QCheckBox{QStringLiteral("Bold"), style_options};
+    bold_->setObjectName(QStringLiteral("inspector-bold"));
+    italic_ = new QCheckBox{QStringLiteral("Italic"), style_options};
+    italic_->setObjectName(QStringLiteral("inspector-italic"));
+    style_options_layout->addWidget(bold_);
+    style_options_layout->addWidget(italic_);
+    style_options_layout->addStretch(1);
+    layout->addWidget(style_options);
+
+    auto* alignment_label = new QLabel{QStringLiteral("Text alignment"), this};
+    alignment_label->setObjectName(QStringLiteral("inspector-text-alignment-label"));
+    layout->addWidget(alignment_label);
+    alignment_ = new QComboBox{this};
+    alignment_->setObjectName(QStringLiteral("inspector-text-alignment"));
+    alignment_->addItem(QStringLiteral("Left"));
+    alignment_->addItem(QStringLiteral("Center"));
+    alignment_->addItem(QStringLiteral("Right"));
+    alignment_label->setBuddy(alignment_);
+    layout->addWidget(alignment_);
+
     auto* fit_label = new QLabel{QStringLiteral("Background fit"), this};
     fit_label->setObjectName(QStringLiteral("inspector-fit-mode-label"));
     layout->addWidget(fit_label);
@@ -185,6 +237,16 @@ InspectorDialog::InspectorDialog(QWidget* parent) : QDialog(parent) {
                      [this] { refresh_preview(); });
     QObject::connect(fit_mode_, qOverload<int>(&QComboBox::currentIndexChanged), this,
                      [this](int) { refresh_preview(); });
+    QObject::connect(font_family_, &QFontComboBox::currentFontChanged, this,
+                     [this](const QFont&) { refresh_preview(); });
+    QObject::connect(font_size_, qOverload<int>(&QSpinBox::valueChanged), this,
+                     [this](int) { refresh_preview(); });
+    QObject::connect(bold_, &QCheckBox::toggled, this,
+                     [this](bool) { refresh_preview(); });
+    QObject::connect(italic_, &QCheckBox::toggled, this,
+                     [this](bool) { refresh_preview(); });
+    QObject::connect(alignment_, qOverload<int>(&QComboBox::currentIndexChanged), this,
+                     [this](int) { refresh_preview(); });
 
     auto* buttons = new QDialogButtonBox{QDialogButtonBox::Save | QDialogButtonBox::Close, this};
     buttons->setObjectName(QStringLiteral("inspector-buttons"));
@@ -207,7 +269,35 @@ void InspectorDialog::refresh_preview() {
         return;
     }
     static_cast<InspectorSlidePreview*>(preview_)->set_content(
-        lyrics_->toPlainText(), background_path_, fit_from_index(fit_mode_->currentIndex()));
+        lyrics_->toPlainText(),
+        background_path_,
+        fit_from_index(fit_mode_->currentIndex()),
+        text_style());
+}
+
+domain::SlideTextStyle InspectorDialog::text_style() const {
+    return domain::SlideTextStyle{
+        font_family_->currentFont().family().toStdString(),
+        font_size_->value(),
+        bold_->isChecked(),
+        italic_->isChecked(),
+        alignment_->currentIndex() == 0
+            ? domain::SlideTextAlignment::left
+            : alignment_->currentIndex() == 2 ? domain::SlideTextAlignment::right
+                                               : domain::SlideTextAlignment::center,
+    };
+}
+
+void InspectorDialog::set_text_style(domain::SlideTextStyle style) {
+    font_family_->setCurrentFont(style.font_family.empty()
+                                      ? QGuiApplication::font()
+                                      : QFont{QString::fromStdString(style.font_family)});
+    font_size_->setValue(std::clamp(style.font_size_px, 0, 240));
+    bold_->setChecked(style.bold);
+    italic_->setChecked(style.italic);
+    alignment_->setCurrentIndex(style.alignment == domain::SlideTextAlignment::left
+                                    ? 0
+                                    : style.alignment == domain::SlideTextAlignment::right ? 2 : 1);
 }
 
 void InspectorDialog::set_save_handler(SaveHandler handler) {
@@ -233,6 +323,7 @@ void InspectorDialog::show_inspector(domain::ContentRef content, domain::CueId c
     background_path_.clear();
     section_->clear();
     lyrics_->clear();
+    set_text_style({});
     fit_mode_->setCurrentIndex(1);
     lyrics_transition_->setCurrentIndex(0);
     lyrics_transition_duration_->setValue(0);
@@ -250,7 +341,8 @@ void InspectorDialog::show_slide(domain::ContentRef content,
                                  std::vector<std::string> lines,
                                  domain::FitMode fit,
                                  std::optional<domain::LyricsTransition> transition,
-                                 std::filesystem::path background_path) {
+                                 std::filesystem::path background_path,
+                                 domain::SlideTextStyle text_style) {
     content_ = std::move(content);
     cue_ = std::move(cue);
     background_path_ = QString::fromStdString(background_path.string());
@@ -263,6 +355,7 @@ void InspectorDialog::show_slide(domain::ContentRef content,
         lyrics += QString::fromStdString(lines[index]);
     }
     lyrics_->setPlainText(lyrics);
+    set_text_style(std::move(text_style));
     fit_mode_->setCurrentIndex(fit == domain::FitMode::contain ? 0 : fit == domain::FitMode::cover ? 1 : 2);
     if (transition.has_value()) {
         lyrics_transition_->setCurrentIndex(static_cast<int>(transition->type) + 1);

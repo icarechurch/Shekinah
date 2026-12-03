@@ -2,6 +2,7 @@
 
 #include <QApplication>
 #include <QComboBox>
+#include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QLabel>
 #include <QLineEdit>
@@ -93,17 +94,20 @@ TEST_CASE("Inspector saves a slide draft and closes the popup") {
     std::vector<std::string> saved_lines;
     shekinah::domain::FitMode saved_fit = shekinah::domain::FitMode::contain;
     std::optional<LyricsTransition> saved_transition;
+    SlideTextStyle saved_style;
     dialog.set_save_handler([&](shekinah::domain::CueId cue,
                                 std::string section,
                                 std::vector<std::string> lines,
                                 shekinah::domain::FitMode fit,
-                                std::optional<LyricsTransition> transition) {
+                                std::optional<LyricsTransition> transition,
+                                SlideTextStyle style) {
         save_called = true;
         saved_cue = std::move(cue);
         saved_section = std::move(section);
         saved_lines = std::move(lines);
         saved_fit = fit;
         saved_transition = std::move(transition);
+        saved_style = std::move(style);
     });
     dialog.show_slide(ContentRef::song("song-a"),
                       CueId{"slide-1"},
@@ -131,6 +135,11 @@ TEST_CASE("Inspector saves a slide draft and closes the popup") {
     transition->setCurrentText(QStringLiteral("Slide right"));
     dialog.findChild<QSpinBox*>(QStringLiteral("inspector-lyrics-transition-duration"))
         ->setValue(275);
+    dialog.findChild<QSpinBox*>(QStringLiteral("inspector-font-size"))->setValue(72);
+    dialog.findChild<QCheckBox*>(QStringLiteral("inspector-bold"))->setChecked(false);
+    dialog.findChild<QCheckBox*>(QStringLiteral("inspector-italic"))->setChecked(true);
+    dialog.findChild<QComboBox*>(QStringLiteral("inspector-text-alignment"))
+        ->setCurrentText(QStringLiteral("Right"));
     auto* buttons = dialog.findChild<QDialogButtonBox*>(QStringLiteral("inspector-buttons"));
     REQUIRE(buttons != nullptr);
     buttons->button(QDialogButtonBox::Save)->click();
@@ -141,6 +150,11 @@ TEST_CASE("Inspector saves a slide draft and closes the popup") {
     REQUIRE(saved_fit == FitMode::contain);
     const LyricsTransition expected_transition{LyricsTransitionType::slide_right, 275};
     REQUIRE(saved_transition == expected_transition);
+    REQUIRE(saved_style.font_size_px == 72);
+    REQUIRE_FALSE(saved_style.bold);
+    REQUIRE(saved_style.italic);
+    REQUIRE(saved_style.alignment == SlideTextAlignment::right);
+    REQUIRE_FALSE(saved_style.font_family.empty());
     REQUIRE(save_called);
     REQUIRE_FALSE(dialog.isVisible());
 }
@@ -153,7 +167,8 @@ TEST_CASE("Inspector validates Sermon slides as read-only") {
                                 std::string,
                                 std::vector<std::string>,
                                 FitMode,
-                                std::optional<LyricsTransition>) { saved = true; });
+                                std::optional<LyricsTransition>,
+                                SlideTextStyle) { saved = true; });
     dialog.show_slide(ContentRef::sermon("sermon-a"),
                       CueId{"slide-1"},
                       "Sermon slide",

@@ -11,6 +11,8 @@
 #include <vector>
 
 class QComboBox;
+class QCheckBox;
+class QFontComboBox;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
@@ -25,7 +27,8 @@ public:
                                            std::string,
                                            std::vector<std::string>,
                                            domain::FitMode,
-                                           std::optional<domain::LyricsTransition>)>;
+                                           std::optional<domain::LyricsTransition>,
+                                           domain::SlideTextStyle)>;
 
     explicit InspectorDialog(QWidget* parent = nullptr);
 
@@ -36,7 +39,8 @@ public:
                     std::vector<std::string> lines,
                     domain::FitMode fit,
                     std::optional<domain::LyricsTransition> transition = {},
-                    std::filesystem::path background_path = {});
+                    std::filesystem::path background_path = {},
+                    domain::SlideTextStyle text_style = {});
     void set_save_handler(SaveHandler handler);
     [[nodiscard]] const domain::ContentRef& requested_content() const noexcept { return content_; }
     [[nodiscard]] const domain::CueId& requested_cue() const noexcept { return cue_; }
@@ -46,6 +50,8 @@ private:
     void emit_save();
     void refresh_preview();
     void refresh_save_validation();
+    void set_text_style(domain::SlideTextStyle style);
+    [[nodiscard]] domain::SlideTextStyle text_style() const;
 
     domain::ContentRef content_{domain::ContentRef::song("selected")};
     domain::CueId cue_;
@@ -54,6 +60,11 @@ private:
     QWidget* preview_{nullptr};
     QLineEdit* section_{nullptr};
     QPlainTextEdit* lyrics_{nullptr};
+    QFontComboBox* font_family_{nullptr};
+    QSpinBox* font_size_{nullptr};
+    QCheckBox* bold_{nullptr};
+    QCheckBox* italic_{nullptr};
+    QComboBox* alignment_{nullptr};
     QComboBox* fit_mode_{nullptr};
     QComboBox* lyrics_transition_{nullptr};
     QSpinBox* lyrics_transition_duration_{nullptr};

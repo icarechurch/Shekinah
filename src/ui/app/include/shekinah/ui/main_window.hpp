@@ -113,7 +113,8 @@ private:
                               std::string section,
                               std::vector<std::string> lines,
                               domain::FitMode fit,
-                              std::optional<domain::LyricsTransition> transition);
+                              std::optional<domain::LyricsTransition> transition,
+                              domain::SlideTextStyle text_style);
     void duplicate_slide(const domain::CueId& cue);
     void delete_slide(const domain::CueId& cue);
 };

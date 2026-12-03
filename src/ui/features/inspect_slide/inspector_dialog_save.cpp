@@ -31,8 +31,12 @@ void InspectorDialog::emit_save() {
             std::max(0, lyrics_transition_duration_->value()),
         };
     }
-    save_handler_(cue_, section_->text().trimmed().toStdString(), std::move(lines), fit,
-                  transition);
+    save_handler_(cue_,
+                  section_->text().trimmed().toStdString(),
+                  std::move(lines),
+                  fit,
+                  transition,
+                  text_style());
     hide();
 }
 

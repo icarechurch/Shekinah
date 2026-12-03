@@ -51,6 +51,7 @@ std::optional<SlideInspection> SlideInspectionCoordinator::inspect(
                                slide->lines,
                                background.has_value() ? background->fit : domain::FitMode::cover,
                                slide->lyrics_transition,
+                               slide->text_style,
                                std::move(background_path)};
     }
 
@@ -74,6 +75,7 @@ std::optional<SlideInspection> SlideInspectionCoordinator::inspect(
         {slide->image.value},
         domain::FitMode::cover,
         std::nullopt,
+        {},
         std::move(background_path)};
 }
 
@@ -83,7 +85,8 @@ domain::Status SlideInspectionCoordinator::save_song_slide(
     std::string section,
     std::vector<std::string> lines,
     domain::FitMode fit,
-    std::optional<domain::LyricsTransition> transition) const {
+    std::optional<domain::LyricsTransition> transition,
+    domain::SlideTextStyle text_style) const {
     if (!session_.is_open() || content.kind != domain::ContentKind::song) {
         return inspection_unavailable();
     }
@@ -103,6 +106,7 @@ domain::Status SlideInspectionCoordinator::save_song_slide(
         slide->background->fit = fit;
     }
     slide->lyrics_transition = std::move(transition);
+    slide->text_style = std::move(text_style);
     const auto saved = persistence_.save_song(*song);
     return saved ? domain::success() : domain::Status::fail(saved.error());
 }

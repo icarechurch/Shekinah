@@ -21,6 +21,7 @@ struct SlideInspection final {
     std::vector<std::string> lines;
     domain::FitMode fit{domain::FitMode::cover};
     std::optional<domain::LyricsTransition> lyrics_transition;
+    domain::SlideTextStyle text_style;
     std::filesystem::path background_path;
 };
 
@@ -36,7 +37,8 @@ public:
                                                  std::string section,
                                                  std::vector<std::string> lines,
                                                  domain::FitMode fit,
-                                                 std::optional<domain::LyricsTransition> transition) const;
+                                                 std::optional<domain::LyricsTransition> transition,
+                                                 domain::SlideTextStyle text_style) const;
 
 private:
     storage::ProjectSession& session_;

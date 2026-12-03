@@ -66,9 +66,10 @@ void ShekinahWindow::configure_operator_feature_handlers() {
                std::string section,
                std::vector<std::string> lines,
                domain::FitMode fit,
-               std::optional<domain::LyricsTransition> transition) {
+               std::optional<domain::LyricsTransition> transition,
+               domain::SlideTextStyle text_style) {
             save_inspected_slide(std::move(cue), std::move(section), std::move(lines), fit,
-                                 std::move(transition));
+                                 std::move(transition), std::move(text_style));
         });
 }
 
