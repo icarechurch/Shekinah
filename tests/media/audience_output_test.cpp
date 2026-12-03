@@ -457,6 +457,19 @@ TEST_CASE("configured lyric transitions animate the first displayed lyric") {
     REQUIRE_FALSE(output.lyrics_transition_active());
 }
 
+TEST_CASE("configured lyric transitions re-enter when the slide text is unchanged") {
+    ensure_qapplication();
+    AudienceOutput output;
+    output.set_lyrics_transition(
+        TransitionSpec{TransitionType::fade, std::chrono::milliseconds{400}});
+
+    output.set_live_text(QStringLiteral("First slide"));
+    REQUIRE(output.lyrics_transition_active());
+
+    output.set_live_text(QStringLiteral("First slide"));
+    REQUIRE(output.lyrics_transition_active());
+}
+
 TEST_CASE("per-slide lyric transition overrides fall back to the global setting") {
     ensure_qapplication();
     AudienceOutput output;

@@ -27,7 +27,9 @@ AudienceLyricsOverlay::AudienceLyricsOverlay(QWidget* parent) : QWidget(parent) 
 AudienceLyricsOverlay::~AudienceLyricsOverlay() = default;
 
 void AudienceLyricsOverlay::set_text(QString text) {
-    if (text == current_text_) {
+    // A cue change can reuse the same lyric text. Keep the empty-state update
+    // idempotent, but let non-empty cue content enter with its selected effect.
+    if (text == current_text_ && text.isEmpty()) {
         return;
     }
 
