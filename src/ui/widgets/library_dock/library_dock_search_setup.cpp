@@ -15,9 +15,9 @@ void LibraryDockWidget::setup_search_setup(QWidget* toolbar, FlowLayout* toolbar
     search_->setObjectName(QStringLiteral("library-search"));
     search_->setPlaceholderText(QStringLiteral("Search Assets, Songs, or Sermons..."));
     search_->setClearButtonEnabled(true);
-    search_->setFixedHeight(26);
-    search_->setMinimumWidth(140);
-    search_->setMaximumWidth(230);
+    search_->setFixedHeight(28);
+    search_->setMinimumWidth(160);
+    search_->setMaximumWidth(240);
     search_action_ = search_->addAction(
         make_library_icon(LibraryGlyph::search, ThemeManager::instance().palette().icon_muted, 12),
         QLineEdit::LeadingPosition);

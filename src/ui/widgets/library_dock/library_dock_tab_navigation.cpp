@@ -14,10 +14,10 @@ using namespace library_internal;
 void LibraryDockWidget::setup_tab_navigation(QWidget* toolbar, FlowLayout* toolbar_layout) {
     auto* tab_bar = new QWidget{toolbar};
     tab_bar->setObjectName(QStringLiteral("library-tabs"));
-    tab_bar->setFixedHeight(26);
+    tab_bar->setFixedHeight(30);
     auto* tab_layout = new QHBoxLayout(tab_bar);
-    tab_layout->setContentsMargins(2, 2, 2, 2);
-    tab_layout->setSpacing(2);
+    tab_layout->setContentsMargins(3, 2, 3, 2);
+    tab_layout->setSpacing(3);
 
     tab_group_ = new QButtonGroup{this};
     tab_group_->setExclusive(true);
@@ -28,7 +28,7 @@ void LibraryDockWidget::setup_tab_navigation(QWidget* toolbar, FlowLayout* toolb
         auto* button = new QPushButton{label, tab_bar};
         button->setObjectName(object_name);
         button->setCheckable(true);
-        button->setFixedHeight(22);
+        button->setFixedHeight(26);
         button->setCursor(Qt::PointingHandCursor);
         button->setIcon(make_library_icon(glyph, QColor{QStringLiteral("#cfd3dc")}, 12));
         button->setIconSize(QSize{12, 12});

@@ -13,7 +13,7 @@ void LibraryDockWidget::setup_toolbar(QWidget* container) {
     toolbar_policy.setHeightForWidth(true);
     toolbar->setSizePolicy(toolbar_policy);
     auto* toolbar_layout = new FlowLayout{toolbar, 0, 6, 4};
-    toolbar_layout->setContentsMargins(8, 4, 8, 4);
+    toolbar_layout->setContentsMargins(10, 6, 10, 6);
 
     setup_toolbar_navigation(toolbar, toolbar_layout);
     setup_toolbar_actions(toolbar, toolbar_layout);

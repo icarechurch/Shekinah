@@ -23,7 +23,7 @@ void LibraryDockWidget::setup_asset_list() {
     assets_->setDragDropMode(QAbstractItemView::DragOnly);
     assets_->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     assets_->setMouseTracking(true);
-    assets_->setSpacing(4);
+    assets_->setSpacing(6);
     assets_->setIconSize(QSize{kThumbnailWidth, kThumbnailHeight});
     assets_->setGridSize(QSize{kAssetGridWidth, kAssetGridHeight});
     assets_->setUniformItemSizes(true);

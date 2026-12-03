@@ -29,7 +29,7 @@ void LibraryDockWidget::setup_content_lists() {
         list->setDragDropMode(QAbstractItemView::DragOnly);
         list->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
         list->setMouseTracking(true);
-        list->setSpacing(4);
+        list->setSpacing(6);
         list->setGridSize(QSize{kContentGridWidth, kContentGridHeight});
         list->setUniformItemSizes(true);
         list->setItemDelegate(make_content_card_delegate(list));
