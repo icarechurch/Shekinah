@@ -33,6 +33,7 @@ void InspectorDialog::emit_save() {
     }
     save_handler_(cue_, section_->text().trimmed().toStdString(), std::move(lines), fit,
                   transition);
+    hide();
 }
 
 }  // namespace shekinah::ui

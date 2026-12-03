@@ -84,7 +84,7 @@ TEST_CASE("Inspector is a non-live floating popup") {
     REQUIRE_FALSE(dialog.isVisible());
 }
 
-TEST_CASE("Inspector edits a slide draft without closing the non-live popup") {
+TEST_CASE("Inspector saves a slide draft and closes the popup") {
     ensure_qapplication();
     InspectorDialog dialog;
     shekinah::domain::CueId saved_cue;
@@ -131,7 +131,7 @@ TEST_CASE("Inspector edits a slide draft without closing the non-live popup") {
     REQUIRE(saved_fit == FitMode::contain);
     const LyricsTransition expected_transition{LyricsTransitionType::slide_right, 275};
     REQUIRE(saved_transition == expected_transition);
-    REQUIRE(dialog.isVisible());
+    REQUIRE_FALSE(dialog.isVisible());
 }
 
 TEST_CASE("Inspector validates Sermon slides as read-only") {
