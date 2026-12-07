@@ -130,3 +130,14 @@ TEST_CASE("reset clears the presentation session boundary") {
     REQUIRE_FALSE(service.selected_item().has_value());
     REQUIRE_FALSE(service.take_live(item->id, CueId{"verse-1"}));
 }
+
+TEST_CASE("presentation service registers reusable media cues") {
+    PresentationService service;
+    service.register_media(MediaCue{MediaId{"media-a"}, "Welcome", AssetId{"asset-a"}});
+    ServiceOrderService order{ServiceOrderId{"sunday"}};
+    const auto item = order.append(ContentRef::media("media-a"));
+
+    REQUIRE(item);
+    REQUIRE(service.set_service_order(order.items()));
+    REQUIRE(service.select_service_item(item->id));
+}

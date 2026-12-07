@@ -8,6 +8,7 @@ namespace shekinah::application {
 void PresentationService::reset() noexcept {
     songs_.clear();
     sermons_.clear();
+    media_.clear();
     service_order_.clear();
     selected_item_.reset();
     program_ = domain::ProgramState{};
