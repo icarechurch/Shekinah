@@ -2,6 +2,8 @@
 
 #include <QApplication>
 #include <QLabel>
+#include <QPushButton>
+#include <QSpinBox>
 
 #include "shekinah/ui/stage_output_widget.hpp"
 
@@ -39,4 +41,26 @@ TEST_CASE("stage output widget renders current, next, and notes projections") {
     REQUIRE(widget.findChild<QLabel*>(QStringLiteral("stage-counter"))->text() == "Slide 1 / 2");
     REQUIRE(widget.findChild<QLabel*>(QStringLiteral("stage-notes"))->text().contains(
         "Repeat chorus"));
+}
+
+TEST_CASE("stage output widget exposes a controllable countdown timer") {
+    ensure_qapplication();
+    shekinah::ui::StageOutputWidget widget;
+    widget.set_timer(shekinah::domain::StageTimer{300, 60, false});
+
+    REQUIRE(widget.findChild<QLabel*>(QStringLiteral("stage-timer-display"))->text() == "04:00");
+    REQUIRE(widget.findChild<QSpinBox*>(QStringLiteral("stage-timer-duration"))->value() == 5);
+    auto* start_pause = widget.findChild<QPushButton*>(QStringLiteral("stage-timer-start-pause"));
+    auto* reset = widget.findChild<QPushButton*>(QStringLiteral("stage-timer-reset"));
+    REQUIRE(start_pause != nullptr);
+    REQUIRE(reset != nullptr);
+
+    shekinah::domain::StageTimer changed;
+    widget.set_timer_change_handler([&](shekinah::domain::StageTimer timer) { changed = timer; });
+    start_pause->click();
+    REQUIRE(changed.running);
+    REQUIRE(start_pause->text() == "Pause");
+    reset->click();
+    REQUIRE(changed.elapsed_seconds == 0);
+    REQUIRE_FALSE(changed.running);
 }

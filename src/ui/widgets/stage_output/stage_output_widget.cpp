@@ -17,6 +17,8 @@ StageOutputWidget::StageOutputWidget(QWidget* parent) : QWidget(parent) {
         "QLabel#stage-counter { color: #9ca3af; font-size: 13px; }"
         "QFrame#stage-next-panel { background: #1b2029; border: 1px solid #374151; border-radius: 6px; }"
         "QLabel#stage-next { color: #d1d5db; font-size: 15px; }"
+        "QWidget#stage-timer { color: #e5e7eb; }"
+        "QLabel#stage-timer-display { color: #fbbf24; font-size: 20px; font-weight: 800; min-width: 64px; }"
         "QLabel#stage-notes { color: #fbbf24; font-size: 14px; }"));
     auto* layout = new QVBoxLayout{this};
     layout->setContentsMargins(32, 24, 32, 24);
@@ -66,6 +68,9 @@ StageOutputWidget::StageOutputWidget(QWidget* parent) : QWidget(parent) {
     notes_label_->setWordWrap(true);
     layout->addWidget(notes_label_);
 
+    timer_ = new StageTimerWidget{this};
+    layout->addWidget(timer_);
+
     refresh_labels();
 }
 
@@ -77,6 +82,15 @@ void StageOutputWidget::set_snapshot(application::StageOutputSnapshot snapshot) 
 void StageOutputWidget::set_notes(QString notes) {
     notes_ = std::move(notes);
     refresh_labels();
+}
+
+void StageOutputWidget::set_timer(domain::StageTimer timer) {
+    timer_->set_timer(timer);
+}
+
+void StageOutputWidget::set_timer_change_handler(
+    std::function<void(domain::StageTimer)> handler) {
+    timer_->set_change_handler(std::move(handler));
 }
 
 void StageOutputWidget::refresh_labels() {
