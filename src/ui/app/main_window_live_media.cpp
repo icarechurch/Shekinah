@@ -24,10 +24,15 @@ std::optional<LiveMediaSnapshot> LiveMediaCoordinator::resolve(
         if (song) {
             snapshot.presentation = application::build_live_song_presentation(*song, cue.cue);
         }
-    } else {
+    } else if (cue.content.kind == domain::ContentKind::sermon) {
         const auto deck = session_.load_sermon(std::get<domain::SermonId>(cue.content.id));
         if (deck) {
             snapshot.presentation = application::build_live_sermon_presentation(*deck, cue.cue);
+        }
+    } else {
+        const auto media = session_.load_media(std::get<domain::MediaId>(cue.content.id));
+        if (media) {
+            snapshot.presentation = application::build_live_media_presentation(*media, cue.cue);
         }
     }
 
