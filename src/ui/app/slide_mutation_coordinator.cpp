@@ -67,6 +67,9 @@ domain::Status SlideMutationCoordinator::erase(
                                [&](const auto& value) { return persistence_.save_song(value); });
     }
 
+    if (content.kind != domain::ContentKind::sermon) {
+        return mutation_unavailable();
+    }
     auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
     if (!sermon) {
         return mutation_unavailable();
@@ -89,6 +92,9 @@ domain::Status SlideMutationCoordinator::duplicate(
             *song, cue, [&](const auto& value) { return persistence_.save_song(value); });
     }
 
+    if (content.kind != domain::ContentKind::sermon) {
+        return mutation_unavailable();
+    }
     auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
     if (!sermon) {
         return mutation_unavailable();

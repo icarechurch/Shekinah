@@ -8,11 +8,7 @@ namespace shekinah::application {
 ServiceOrderService::ServiceOrderService(domain::ServiceOrderId id) : id_(std::move(id)) {}
 
 domain::Result<domain::ServiceOrderItem> ServiceOrderService::append(domain::ContentRef content) {
-    if (content.id.index() == 0 && std::get<domain::SongId>(content.id).empty()) {
-        return domain::Result<domain::ServiceOrderItem>::fail(
-            {domain::ErrorCode::invalid_input, "A service-order content reference needs an id"});
-    }
-    if (content.id.index() == 1 && std::get<domain::SermonId>(content.id).empty()) {
+    if (std::visit([](const auto& id) { return id.empty(); }, content.id)) {
         return domain::Result<domain::ServiceOrderItem>::fail(
             {domain::ErrorCode::invalid_input, "A service-order content reference needs an id"});
     }

@@ -312,7 +312,9 @@ void InspectorDialog::refresh_save_validation() {
     validation_->setVisible(!available);
     if (!available) {
         validation_->setText(
-            !supported ? QStringLiteral("Sermon slides are read-only in Inspector.")
+            !supported ? (content_.kind == domain::ContentKind::media
+                              ? QStringLiteral("Media cues are read-only in Inspector.")
+                              : QStringLiteral("Sermon slides are read-only in Inspector."))
                        : QStringLiteral("Saving is unavailable for this Inspector."));
     }
 }

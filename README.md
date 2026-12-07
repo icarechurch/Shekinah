@@ -38,6 +38,7 @@ The project is intentionally focused on the needs of I Care Balaybay Mountain Ch
 - **Songs and service order:** Create or import Songs, reuse content, and arrange service items for a presentation.
 - **Sermon decks:** Import ordered image or video media as Sermon decks and edit their slide content.
 - **Media assets:** Import image and video assets, use them as Song or slide backgrounds, and keep project media file-backed.
+- **Reusable media cues:** Turn an imported image or video into a titled Media Cue, keep it in the Media library, and add it to the service order as a one-cue presentation item.
 - **Live cue control:** Select cues from the operator workspace, navigate presentation state, and manage clear or black output states.
 - **Audience output:** Show the live presentation in a separate audience-output window.
 - **Slide editing:** Inspect, edit, duplicate, reorder, and delete Song or Sermon slides where supported by the current UI.
@@ -137,8 +138,8 @@ The current operator flow is:
 
 1. Create or open a project folder.
 2. Create or import Songs and Sermon decks from the library.
-3. Import image or video assets as needed.
-4. Arrange Songs and Sermons in the service order.
+3. Import image or video assets as needed; select an asset and choose **Create Media Cue** when it should be reusable as a service item.
+4. Arrange Songs, Sermons, and Media cues in the service order.
 5. Select a cue in the presentation workspace to send it live.
 6. Use **Show Audience Output** to open the separate output window.
 

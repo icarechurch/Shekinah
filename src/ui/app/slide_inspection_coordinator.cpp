@@ -55,6 +55,10 @@ std::optional<SlideInspection> SlideInspectionCoordinator::inspect(
                                std::move(background_path)};
     }
 
+    if (content.kind != domain::ContentKind::sermon) {
+        return std::nullopt;
+    }
+
     const auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
     if (!sermon) {
         return std::nullopt;

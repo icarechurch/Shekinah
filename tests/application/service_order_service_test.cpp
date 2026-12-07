@@ -26,6 +26,16 @@ TEST_CASE("service order removal leaves the reusable content reference intact") 
     REQUIRE(service.items().empty());
 }
 
+TEST_CASE("service order accepts reusable media references and rejects empty ids") {
+    ServiceOrderService service{ServiceOrderId{"sunday"}};
+    const auto appended = service.append(ContentRef::media("media-a"));
+    REQUIRE(appended);
+    REQUIRE(appended->content == ContentRef::media("media-a"));
+
+    const auto rejected = service.append(ContentRef::media(""));
+    REQUIRE_FALSE(rejected);
+}
+
 TEST_CASE("service order move keeps repeated content references and repairs ordinals") {
     ServiceOrderService service{ServiceOrderId{"sunday"}};
     REQUIRE(service.append(ContentRef::song("song-a")));

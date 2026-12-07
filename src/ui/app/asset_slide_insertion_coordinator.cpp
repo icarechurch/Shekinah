@@ -39,6 +39,9 @@ std::optional<int> AssetSlideInsertionCoordinator::insert(
         return static_cast<int>(saved->slides.size());
     }
 
+    if (content.kind != domain::ContentKind::sermon) {
+        return std::nullopt;
+    }
     auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
     if (!sermon) {
         return std::nullopt;
