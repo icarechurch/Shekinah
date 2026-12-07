@@ -27,6 +27,10 @@ SermonDeck make_sermon() {
     };
 }
 
+MediaCue make_media() {
+    return MediaCue{MediaId{"media-a"}, "Welcome", AssetId{"announcement"}};
+}
+
 }  // namespace
 
 TEST_CASE("service-order presenter describes a loaded Song") {
@@ -82,4 +86,17 @@ TEST_CASE("service-order presenter does not mark different content live") {
     const auto presented = present_service_order_item(item, &song, nullptr, program);
 
     REQUIRE_FALSE(presented.is_live);
+}
+
+TEST_CASE("service-order presenter describes a loaded Media cue") {
+    const auto media = make_media();
+    const auto item = ServiceOrderItem{
+        ServiceOrderItemId{"item-1"}, ContentRef::media("media-a"), 0};
+
+    const auto presented = present_service_order_item(
+        item, nullptr, nullptr, ProgramState{}, &media);
+
+    REQUIRE(presented.label == "Welcome");
+    REQUIRE(presented.slide_count == 1);
+    REQUIRE(presented.has_background);
 }

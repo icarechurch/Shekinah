@@ -34,13 +34,24 @@ std::vector<ServiceOrderView> ServiceOrderViewCoordinator::make_views(
                 presented = application::present_service_order_item(
                     item, nullptr, nullptr, program);
             }
-        } else {
+        } else if (item.content.kind == domain::ContentKind::sermon) {
             const auto content_id = std::get<domain::SermonId>(item.content.id);
             const auto sermon = session_.load_sermon(content_id);
             if (sermon) {
                 presentation_.register_sermon(*sermon);
                 presented = application::present_service_order_item(
                     item, nullptr, &*sermon, program);
+            } else {
+                presented = application::present_service_order_item(
+                    item, nullptr, nullptr, program);
+            }
+        } else {
+            const auto content_id = std::get<domain::MediaId>(item.content.id);
+            const auto media = session_.load_media(content_id);
+            if (media) {
+                presentation_.register_media(*media);
+                presented = application::present_service_order_item(
+                    item, nullptr, nullptr, program, &*media);
             } else {
                 presented = application::present_service_order_item(
                     item, nullptr, nullptr, program);

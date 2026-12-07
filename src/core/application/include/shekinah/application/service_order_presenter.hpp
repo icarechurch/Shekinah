@@ -17,6 +17,7 @@ struct ServiceOrderItemPresentation {
     const domain::ServiceOrderItem& item,
     const domain::Song* song,
     const domain::SermonDeck* sermon,
-    const domain::ProgramState& program);
+    const domain::ProgramState& program,
+    const domain::MediaCue* media = nullptr);
 
 }  // namespace shekinah::application
