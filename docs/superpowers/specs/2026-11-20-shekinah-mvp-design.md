@@ -40,6 +40,11 @@ Build a lightweight C++ desktop MVP for Shekinah, a ProPresenter alternative for
 - Complex transition timelines, compositing graphs, or shader authoring.
 - Network synchronization between computers.
 
+These exclusions describe the current native desktop MVP. Remote control is
+tracked as the follow-on **#4 Remote Control** initiative, split between the
+Shekinah repository and a separate React application repository; it is not part
+of the current MVP acceptance boundary.
+
 ## User workflows
 
 ### Service preparation
