@@ -30,6 +30,7 @@ private:
     QLabel* mode_label_{nullptr};
     QLabel* title_label_{nullptr};
     QLabel* section_label_{nullptr};
+    QLabel* counter_label_{nullptr};
     QLabel* current_text_label_{nullptr};
     QLabel* next_label_{nullptr};
     QLabel* notes_label_{nullptr};

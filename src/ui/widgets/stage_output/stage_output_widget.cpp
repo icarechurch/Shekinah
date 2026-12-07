@@ -1,6 +1,8 @@
 #include "shekinah/ui/stage_output_widget.hpp"
 
 #include <QFont>
+#include <QFrame>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QVBoxLayout>
 
@@ -8,6 +10,14 @@ namespace shekinah::ui {
 
 StageOutputWidget::StageOutputWidget(QWidget* parent) : QWidget(parent) {
     setObjectName(QStringLiteral("stage-output"));
+    setStyleSheet(QStringLiteral(
+        "QWidget#stage-output { background: #101318; color: #f3f4f6; }"
+        "QLabel#stage-mode { color: #34d399; font-size: 12px; font-weight: 800; letter-spacing: 2px; }"
+        "QLabel#stage-section { color: #a5b4fc; font-size: 16px; font-weight: 700; }"
+        "QLabel#stage-counter { color: #9ca3af; font-size: 13px; }"
+        "QFrame#stage-next-panel { background: #1b2029; border: 1px solid #374151; border-radius: 6px; }"
+        "QLabel#stage-next { color: #d1d5db; font-size: 15px; }"
+        "QLabel#stage-notes { color: #fbbf24; font-size: 14px; }"));
     auto* layout = new QVBoxLayout{this};
     layout->setContentsMargins(32, 24, 32, 24);
     layout->setSpacing(10);
@@ -28,6 +38,10 @@ StageOutputWidget::StageOutputWidget(QWidget* parent) : QWidget(parent) {
     section_label_->setObjectName(QStringLiteral("stage-section"));
     layout->addWidget(section_label_);
 
+    counter_label_ = new QLabel{this};
+    counter_label_->setObjectName(QStringLiteral("stage-counter"));
+    layout->addWidget(counter_label_);
+
     current_text_label_ = new QLabel{this};
     current_text_label_->setObjectName(QStringLiteral("stage-current-text"));
     current_text_label_->setWordWrap(true);
@@ -37,10 +51,15 @@ StageOutputWidget::StageOutputWidget(QWidget* parent) : QWidget(parent) {
     current_text_label_->setFont(current_font);
     layout->addWidget(current_text_label_, 1);
 
-    next_label_ = new QLabel{this};
+    auto* next_panel = new QFrame{this};
+    next_panel->setObjectName(QStringLiteral("stage-next-panel"));
+    auto* next_layout = new QVBoxLayout{next_panel};
+    next_layout->setContentsMargins(12, 8, 12, 8);
+    next_label_ = new QLabel{next_panel};
     next_label_->setObjectName(QStringLiteral("stage-next"));
     next_label_->setWordWrap(true);
-    layout->addWidget(next_label_);
+    next_layout->addWidget(next_label_);
+    layout->addWidget(next_panel);
 
     notes_label_ = new QLabel{this};
     notes_label_->setObjectName(QStringLiteral("stage-notes"));
@@ -68,6 +87,11 @@ void StageOutputWidget::refresh_labels() {
     mode_label_->setText(mode);
     title_label_->setText(QString::fromStdString(snapshot_.item_title));
     section_label_->setText(QString::fromStdString(snapshot_.section));
+    counter_label_->setText(snapshot_.total_slides > 0
+                                ? QStringLiteral("Slide %1 / %2")
+                                      .arg(snapshot_.slide_index)
+                                      .arg(snapshot_.total_slides)
+                                : QStringLiteral("No active slide"));
     current_text_label_->setText(QString::fromStdString(snapshot_.current_text));
 
     const QString next = snapshot_.next_summary.empty() && snapshot_.next_section.empty()

@@ -27,6 +27,8 @@ TEST_CASE("stage output widget renders current, next, and notes projections") {
     snapshot.current_text = "You are good";
     snapshot.next_section = "Chorus";
     snapshot.next_summary = "All the time";
+    snapshot.slide_index = 1;
+    snapshot.total_slides = 2;
     widget.set_snapshot(snapshot);
     widget.set_notes(QStringLiteral("Repeat chorus"));
 
@@ -34,6 +36,7 @@ TEST_CASE("stage output widget renders current, next, and notes projections") {
     REQUIRE(widget.findChild<QLabel*>(QStringLiteral("stage-current-text"))->text() ==
             "You are good");
     REQUIRE(widget.findChild<QLabel*>(QStringLiteral("stage-next"))->text().contains("Chorus"));
+    REQUIRE(widget.findChild<QLabel*>(QStringLiteral("stage-counter"))->text() == "Slide 1 / 2");
     REQUIRE(widget.findChild<QLabel*>(QStringLiteral("stage-notes"))->text().contains(
         "Repeat chorus"));
 }
