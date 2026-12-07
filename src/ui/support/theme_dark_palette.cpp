@@ -113,6 +113,9 @@ ThemePalette make_dark_palette() {
     p.sermon_badge_fg = QColor{QStringLiteral("#fbbf24")};
     p.sermon_badge_bg = QColor{245, 158, 11, 34};
     p.sermon_badge_border = QColor{251, 191, 36, 75};
+    p.media_badge_fg = QColor{QStringLiteral("#c4b5fd")};
+    p.media_badge_bg = QColor{124, 58, 237, 34};
+    p.media_badge_border = QColor{196, 181, 253, 75};
     p.video_badge_fg = QColor{QStringLiteral("#c4b5fd")};
     p.video_badge_bg = QColor{28, 20, 44, 210};
     p.video_badge_border = QColor{167, 139, 250, 110};

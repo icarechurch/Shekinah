@@ -82,11 +82,13 @@ void ServiceOrderWidget::open_context_menu(const QPoint& viewport_pos) {
 
     if (edit_handler_) {
         menu.addSeparator();
-        const bool is_song =
-            items_[static_cast<std::size_t>(row)].item.content.kind == domain::ContentKind::song;
-        auto* edit_action = menu.addAction(is_song ? QStringLiteral("Edit Song...")
-                                                   : QStringLiteral("Edit Sermon..."));
-        QObject::connect(edit_action, &QAction::triggered, this, [this] { edit_selected(); });
+        const auto kind = items_[static_cast<std::size_t>(row)].item.content.kind;
+        if (kind != domain::ContentKind::media) {
+            const bool is_song = kind == domain::ContentKind::song;
+            auto* edit_action = menu.addAction(is_song ? QStringLiteral("Edit Song...")
+                                                       : QStringLiteral("Edit Sermon..."));
+            QObject::connect(edit_action, &QAction::triggered, this, [this] { edit_selected(); });
+        }
     }
 
     menu.addSeparator();

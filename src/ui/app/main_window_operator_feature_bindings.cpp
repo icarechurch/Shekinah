@@ -26,7 +26,7 @@ void ShekinahWindow::configure_operator_feature_handlers() {
     operator_page_->set_service_order_edit_handler([this](domain::ContentRef content) {
         if (content.kind == domain::ContentKind::song) {
             edit_song(std::get<domain::SongId>(content.id));
-        } else {
+        } else if (content.kind == domain::ContentKind::sermon) {
             edit_sermon(std::get<domain::SermonId>(content.id));
         }
     });

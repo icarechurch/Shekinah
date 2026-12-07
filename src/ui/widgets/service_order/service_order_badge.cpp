@@ -25,6 +25,14 @@ void draw_badge_glyph(QPainter& p,
         p.drawLine(QPointF{x + w * 0.42, y + h * 0.70}, QPointF{x + w * 0.42, y + h * 0.26});
         p.drawLine(QPointF{x + w * 0.77, y + h * 0.62}, QPointF{x + w * 0.77, y + h * 0.20});
         p.drawLine(QPointF{x + w * 0.42, y + h * 0.26}, QPointF{x + w * 0.77, y + h * 0.20});
+    } else if (kind == domain::ContentKind::media) {
+        p.drawRoundedRect(QRectF{x + w * 0.18, y + h * 0.22, w * 0.64, h * 0.56}, 2.0, 2.0);
+        QPolygonF triangle;
+        triangle << QPointF{x + w * 0.43, y + h * 0.34}
+                 << QPointF{x + w * 0.43, y + h * 0.66}
+                 << QPointF{x + w * 0.68, y + h * 0.50};
+        p.setBrush(color);
+        p.drawPolygon(triangle);
     } else {
         p.drawRoundedRect(QRectF{x + w * 0.20, y + h * 0.22, w * 0.60, h * 0.42}, 1.5, 1.5);
         p.drawLine(QPointF{x + w * 0.33, y + h * 0.37}, QPointF{x + w * 0.67, y + h * 0.37});

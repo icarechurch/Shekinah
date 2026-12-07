@@ -139,6 +139,9 @@ struct ThemePalette {
     QColor sermon_badge_fg;
     QColor sermon_badge_bg;
     QColor sermon_badge_border;
+    QColor media_badge_fg;
+    QColor media_badge_bg;
+    QColor media_badge_border;
     QColor video_badge_fg;
     QColor video_badge_bg;
     QColor video_badge_border;

@@ -35,7 +35,9 @@ void ServiceOrderWidget::update_controls_state() {
     const bool filtering = !filter_input_->text().trimmed().isEmpty();
     move_up_button_->setEnabled(valid && !filtering && row > 0);
     move_down_button_->setEnabled(valid && !filtering && row + 1 < static_cast<int>(items_.size()));
-    edit_button_->setEnabled(valid && static_cast<bool>(edit_handler_));
+    edit_button_->setEnabled(valid && static_cast<bool>(edit_handler_) &&
+                             items_[static_cast<std::size_t>(row)].item.content.kind !=
+                                 domain::ContentKind::media);
     remove_button_->setEnabled(valid);
 }
 

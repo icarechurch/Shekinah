@@ -27,7 +27,9 @@ void ServiceOrderWidget::set_items(std::vector<ServiceOrderView> items) {
         item->setData(kDropTargetRole, false);
         const QString kind_name = view.item.content.kind == domain::ContentKind::song
                                       ? QStringLiteral("Song")
-                                      : QStringLiteral("Sermon");
+                                      : view.item.content.kind == domain::ContentKind::media
+                                            ? QStringLiteral("Media")
+                                            : QStringLiteral("Sermon");
         QString tip = QStringLiteral("%1 (%2)").arg(view.label, kind_name);
         if (view.slide_count > 0) {
             tip += QStringLiteral("\n%1 slide%2")
@@ -56,7 +58,9 @@ void ServiceOrderWidget::update_item_slide_count(const domain::ContentRef& conte
         item->setData(kSlideCountRole, slide_count);
         const QString kind_name = view.item.content.kind == domain::ContentKind::song
                                       ? QStringLiteral("Song")
-                                      : QStringLiteral("Sermon");
+                                      : view.item.content.kind == domain::ContentKind::media
+                                            ? QStringLiteral("Media")
+                                            : QStringLiteral("Sermon");
         QString tip = QStringLiteral("%1 (%2)").arg(view.label, kind_name);
         if (view.slide_count > 0) {
             tip += QStringLiteral("\n%1 slide%2")

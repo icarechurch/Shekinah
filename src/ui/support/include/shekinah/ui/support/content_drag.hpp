@@ -15,10 +15,17 @@ inline QString content_mime_type() {
 
 inline QMimeData* make_content_mime_data(const domain::ContentRef& content) {
     auto* data = new QMimeData;
-    const auto prefix = content.kind == domain::ContentKind::song ? "song:" : "sermon:";
-    const auto& id = content.kind == domain::ContentKind::song
-                         ? std::get<domain::SongId>(content.id).value
-                         : std::get<domain::SermonId>(content.id).value;
+    const char* prefix = "sermon:";
+    std::string id;
+    if (content.kind == domain::ContentKind::song) {
+        prefix = "song:";
+        id = std::get<domain::SongId>(content.id).value;
+    } else if (content.kind == domain::ContentKind::sermon) {
+        id = std::get<domain::SermonId>(content.id).value;
+    } else {
+        prefix = "media:";
+        id = std::get<domain::MediaId>(content.id).value;
+    }
     data->setData(content_mime_type(), QByteArray{prefix} + QByteArray::fromStdString(id));
     return data;
 }
@@ -37,6 +44,11 @@ inline std::optional<domain::ContentRef> content_ref_from_mime_data(const QMimeD
         const auto id = value.sliced(7);
         return id.isEmpty() ? std::nullopt
                             : std::optional<domain::ContentRef>{domain::ContentRef::sermon(id.toStdString())};
+    }
+    if (value.startsWith("media:")) {
+        const auto id = value.sliced(6);
+        return id.isEmpty() ? std::nullopt
+                            : std::optional<domain::ContentRef>{domain::ContentRef::media(id.toStdString())};
     }
     return std::nullopt;
 }

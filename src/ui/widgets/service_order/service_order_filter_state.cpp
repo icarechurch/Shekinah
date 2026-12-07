@@ -10,10 +10,11 @@ void ServiceOrderWidget::apply_filter() {
     const QString query = filter_input_->text().trimmed();
     for (int i = 0; i < list_->count() && i < static_cast<int>(items_.size()); ++i) {
         auto* item = list_->item(i);
-        const auto kind_label = items_[static_cast<std::size_t>(i)].item.content.kind ==
-                                        domain::ContentKind::song
+        const auto kind = items_[static_cast<std::size_t>(i)].item.content.kind;
+        const auto kind_label = kind == domain::ContentKind::song
                                     ? QStringLiteral("song")
-                                    : QStringLiteral("sermon");
+                                    : kind == domain::ContentKind::media ? QStringLiteral("media")
+                                                                         : QStringLiteral("sermon");
         const bool matches = query.isEmpty() ||
                              item->text().contains(query, Qt::CaseInsensitive) ||
                              kind_label.contains(query, Qt::CaseInsensitive);
@@ -31,7 +32,7 @@ void ServiceOrderWidget::update_empty_state() {
     if (items_.empty()) {
         empty_title_label_->setText(QStringLiteral("Service Order Empty"));
         empty_hint_label_->setText(QStringLiteral(
-            "Drag a Song or Sermon here, or double-click an item in the Library below."));
+            "Drag a Song, Sermon, or Media cue here, or double-click an item in the Library below."));
         empty_overlay_->setVisible(true);
         return;
     }
