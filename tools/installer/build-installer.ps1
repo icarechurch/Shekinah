@@ -4,7 +4,7 @@ param(
     [string]$Configuration = "Release",
 
     [ValidatePattern("^\d+\.\d+\.\d+$")]
-    [string]$Version = "0.1.0",
+    [string]$Version = "0.1.1",
 
     [string]$QtBin = "C:\msys64\ucrt64\bin",
 

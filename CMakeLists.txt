@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 
-project(Shekinah VERSION 0.1.0 LANGUAGES CXX)
+project(Shekinah VERSION 0.1.1 LANGUAGES CXX)
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/CompilerWarnings.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/ArchitecturePolicy.cmake)

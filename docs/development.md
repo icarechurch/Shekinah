@@ -27,7 +27,7 @@ The default tool locations are `C:\msys64\ucrt64\bin\windeployqt.exe` and `C:\ms
   -NsisPath "D:\msys64\ucrt64\bin\makensis.exe"
 ```
 
-The generated per-user installer is written to `out/installer/Shekinah-0.1.0-Setup.exe`. It installs binaries under `%LOCALAPPDATA%\Programs\Shekinah`, creates a Start Menu shortcut, registers an uninstall entry for the current user, and does not require elevation. The application keeps its default project database and imported media under `%LOCALAPPDATA%\Shekinah`, outside the install directory. Reinstalling, updating, or uninstalling the application therefore leaves project contents in place.
+The generated per-user installer is written to `out/installer/Shekinah-0.1.1-Setup.exe`. It installs binaries under `%LOCALAPPDATA%\Programs\Shekinah`, creates a Start Menu shortcut, registers an uninstall entry for the current user, and does not require elevation. The application keeps its default project database and imported media under `%LOCALAPPDATA%\Shekinah`, outside the install directory. Reinstalling, updating, or uninstalling the application therefore leaves project contents in place.
 
 ## Build and test
 
