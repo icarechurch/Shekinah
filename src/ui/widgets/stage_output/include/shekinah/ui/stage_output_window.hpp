@@ -4,6 +4,8 @@
 
 #include <QMainWindow>
 
+#include <functional>
+
 class QScreen;
 
 namespace shekinah::ui {
@@ -15,6 +17,8 @@ public:
 
     void set_snapshot(application::StageOutputSnapshot snapshot);
     void set_notes(QString notes);
+    void set_timer(domain::StageTimer timer);
+    void set_timer_change_handler(std::function<void(domain::StageTimer)> handler);
     void show_fullscreen(QScreen* screen);
     void show_movable();
 

@@ -19,6 +19,9 @@ domain::Status ShekinahWindow::open_project(const std::filesystem::path& root) {
     if (const auto notes = project_services_->session().load_stage_notes(); notes) {
         stage_output_services_->present_notes(QString::fromStdString(notes->text));
     }
+    if (const auto timer = project_services_->session().load_stage_timer(); timer) {
+        stage_output_services_->present_timer(*timer);
+    }
     refresh_playlist(PlaylistRefreshMode::project_open);
     return domain::success();
 }
@@ -26,6 +29,7 @@ domain::Status ShekinahWindow::open_project(const std::filesystem::path& root) {
 void ShekinahWindow::close_project() {
     project_services_->operations().lifecycle().close();
     stage_output_services_->present_notes({});
+    stage_output_services_->present_timer({});
     refresh_library();
     refresh_service_order();
 }

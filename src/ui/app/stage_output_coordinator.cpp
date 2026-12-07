@@ -17,6 +17,10 @@ StageOutputWindow* StageOutputCoordinator::ensure() {
             window_->set_snapshot(*snapshot_);
         }
         window_->set_notes(notes_);
+        if (timer_.has_value()) {
+            window_->set_timer(*timer_);
+        }
+        window_->set_timer_change_handler(timer_change_handler_);
     }
     return window_.get();
 }
@@ -46,6 +50,26 @@ void StageOutputCoordinator::present_notes(QString notes) {
     notes_ = notes;
     if (window_) {
         window_->set_notes(std::move(notes));
+    }
+}
+
+void StageOutputCoordinator::set_timer(domain::StageTimer timer) {
+    timer_ = timer;
+    ensure()->set_timer(timer);
+}
+
+void StageOutputCoordinator::present_timer(domain::StageTimer timer) {
+    timer_ = timer;
+    if (window_) {
+        window_->set_timer(timer);
+    }
+}
+
+void StageOutputCoordinator::set_timer_change_handler(
+    std::function<void(domain::StageTimer)> handler) {
+    timer_change_handler_ = std::move(handler);
+    if (window_) {
+        window_->set_timer_change_handler(timer_change_handler_);
     }
 }
 

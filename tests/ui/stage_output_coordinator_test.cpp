@@ -54,3 +54,20 @@ TEST_CASE("stage output coordinator retains notes before the window opens") {
     REQUIRE(coordinator.current()->stage_widget()->notes() ==
             QStringLiteral("Pastor cue: invite the response"));
 }
+
+TEST_CASE("stage output coordinator retains a timer before the window opens") {
+    ensure_qapplication();
+    shekinah::ui::StageOutputCoordinator coordinator;
+    coordinator.present_timer(shekinah::domain::StageTimer{600, 120, false});
+
+    REQUIRE(coordinator.current() == nullptr);
+    coordinator.show_movable();
+    REQUIRE(coordinator.current()->stage_widget()->timer() ==
+            shekinah::domain::StageTimer{600, 120, false});
+
+    shekinah::domain::StageTimer changed;
+    coordinator.set_timer_change_handler(
+        [&](shekinah::domain::StageTimer timer) { changed = timer; });
+    coordinator.current()->stage_widget()->timer_widget()->start_pause();
+    REQUIRE(changed.running);
+}

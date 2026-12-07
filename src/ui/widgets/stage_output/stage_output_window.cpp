@@ -25,6 +25,15 @@ void StageOutputWindow::set_notes(QString notes) {
     stage_widget_->set_notes(std::move(notes));
 }
 
+void StageOutputWindow::set_timer(domain::StageTimer timer) {
+    stage_widget_->set_timer(timer);
+}
+
+void StageOutputWindow::set_timer_change_handler(
+    std::function<void(domain::StageTimer)> handler) {
+    stage_widget_->set_timer_change_handler(std::move(handler));
+}
+
 void StageOutputWindow::show_fullscreen(QScreen* screen) {
     if (screen == nullptr) {
         screen = QGuiApplication::primaryScreen();

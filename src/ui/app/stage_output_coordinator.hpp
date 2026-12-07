@@ -4,6 +4,7 @@
 
 #include <QString>
 
+#include <functional>
 #include <memory>
 #include <optional>
 
@@ -27,6 +28,9 @@ public:
     void present(application::StageOutputSnapshot snapshot);
     void set_notes(QString notes);
     void present_notes(QString notes);
+    void set_timer(domain::StageTimer timer);
+    void present_timer(domain::StageTimer timer);
+    void set_timer_change_handler(std::function<void(domain::StageTimer)> handler);
     void show_fullscreen(QScreen* screen);
     void show_movable();
     void hide() const;
@@ -34,6 +38,8 @@ public:
 private:
     std::optional<application::StageOutputSnapshot> snapshot_;
     QString notes_;
+    std::optional<domain::StageTimer> timer_;
+    std::function<void(domain::StageTimer)> timer_change_handler_;
     std::unique_ptr<StageOutputWindow> window_;
 };
 

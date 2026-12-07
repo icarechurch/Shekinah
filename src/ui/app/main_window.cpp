@@ -11,6 +11,7 @@
 #include "project_feature_services.hpp"
 #include "project_operations_services.hpp"
 #include "window_resource_services.hpp"
+#include "shekinah/storage/project_session.hpp"
 
 #include <QTimer>
 
@@ -30,6 +31,11 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
     audience_output_services_ = std::make_unique<AudienceOutputCoordinator>(
         operator_services_->live_output(), presentation_);
     stage_output_services_ = std::make_unique<StageOutputCoordinator>();
+    stage_output_services_->set_timer_change_handler([this](domain::StageTimer timer) {
+        if (project_open()) {
+            project_services_->session().save_stage_timer(timer);
+        }
+    });
     audience_output_services_->set_present_live_media_callback(
         [this] { present_live_media(); });
     resource_services_ = std::make_unique<WindowResourceServices>(*operator_page_);
