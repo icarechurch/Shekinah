@@ -32,6 +32,7 @@
 #include "shekinah/ui/support/asset_drag.hpp"
 #include "shekinah/ui/support/content_drag.hpp"
 #include "shekinah/storage/content_repository.hpp"
+#include "shekinah/storage/project_session.hpp"
 #include "shekinah/storage/project_store.hpp"
 
 namespace {
@@ -228,6 +229,44 @@ TEST_CASE("a live sermon cue loads its imported PNG into Audience Output") {
     QTest::mouseClick(cue, Qt::LeftButton, Qt::NoModifier, cue->rect().center());
 
     REQUIRE(output->slide_image_loaded());
+}
+
+TEST_CASE("a reusable media cue can be taken live from the project playlist") {
+    ensure_qapplication();
+    auto project = TestProject::create();
+    const auto source = project.root() / "announcement.png";
+    QImage image{1600, 900, QImage::Format_RGB32};
+    image.fill(Qt::darkMagenta);
+    REQUIRE(image.save(QString::fromStdString(source.string()), "PNG"));
+
+    {
+        shekinah::storage::ProjectSession session;
+        REQUIRE(session.open(project.root() / "Sunday"));
+        const auto asset = session.import_asset_file(source);
+        REQUIRE(asset);
+        REQUIRE(session.save_media(shekinah::domain::MediaCue{
+            shekinah::domain::MediaId{"media-welcome"}, "Welcome", asset->id}));
+        REQUIRE(session.ensure_playlist(
+            shekinah::domain::PlaylistId{"default-service"}, "Service Order"));
+        REQUIRE(session.append_to_playlist(
+            shekinah::domain::PlaylistId{"default-service"},
+            shekinah::domain::ContentRef::media("media-welcome")));
+    }
+
+    shekinah::ui::ShekinahWindow window;
+    REQUIRE(window.open_project(project.root() / "Sunday"));
+    window.show();
+    QTest::qWait(20);
+
+    auto* cue = window.operator_page()->cue_grid()->findChild<QWidget*>(
+        QStringLiteral("cue-media"));
+    REQUIRE(cue != nullptr);
+    QTest::mouseClick(cue, Qt::LeftButton, Qt::NoModifier, cue->rect().center());
+
+    REQUIRE(window.audience_output()->program().mode == shekinah::domain::ProgramMode::cue);
+    REQUIRE(window.audience_output()->program().live_cue->content ==
+            shekinah::domain::ContentRef::media("media-welcome"));
+    REQUIRE(window.audience_output()->slide_image_loaded());
 }
 
 TEST_CASE("New Song saves a Reflow draft into the reusable Songs library") {
