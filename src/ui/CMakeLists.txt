@@ -285,6 +285,7 @@ add_library(shekinah_ui STATIC
     widgets/cue_grid/include/shekinah/ui/cue_view.hpp
     widgets/stage_output/include/shekinah/ui/stage_output_widget.hpp
     widgets/stage_output/stage_output_widget.cpp
+    widgets/stage_output/stage_output_window.cpp
 )
 
 target_include_directories(shekinah_ui

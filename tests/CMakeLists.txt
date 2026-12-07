@@ -71,6 +71,7 @@ add_executable(shekinah_ui_tests
     ui/sermon_editor_dialog_test.cpp
     ui/service_order_widget_test.cpp
     ui/stage_output_widget_test.cpp
+    ui/stage_output_window_test.cpp
     ui/theme_test.cpp
 )
 target_include_directories(shekinah_ui_tests PRIVATE ${CMAKE_SOURCE_DIR}/tests/support)
