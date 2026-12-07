@@ -197,6 +197,12 @@ struct MediaCue {
     friend bool operator==(const MediaCue&, const MediaCue&) = default;
 };
 
+struct StageNotes {
+    std::string text;
+
+    friend bool operator==(const StageNotes&, const StageNotes&) = default;
+};
+
 using ServiceOrderItem = PlaylistItem;
 
 struct CueRef {

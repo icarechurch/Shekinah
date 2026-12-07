@@ -37,6 +37,15 @@ TEST_CASE("project session opens a project and exposes typed feature boundaries"
     REQUIRE(media_list);
     REQUIRE(media_list->front() == media);
 
+    const shekinah::domain::StageNotes notes{"Welcome the congregation"};
+    REQUIRE(session.save_stage_notes(notes));
+    REQUIRE(session.load_stage_notes()->text == notes.text);
+    session.close();
+    REQUIRE(session.open(project.root() / "Sunday"));
+    const auto restored_notes = session.load_stage_notes();
+    REQUIRE(restored_notes);
+    REQUIRE(*restored_notes == notes);
+
     const shekinah::domain::Song song{
         shekinah::domain::SongId{"session-song"},
         "Session Song",

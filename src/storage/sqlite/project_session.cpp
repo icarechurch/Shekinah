@@ -7,6 +7,7 @@
 #include "internal/sqlite_media_repository.hpp"
 #include "internal/sqlite_service_order_repository.hpp"
 #include "internal/sqlite_song_repository.hpp"
+#include "internal/sqlite_stage_notes_repository.hpp"
 
 #include "shekinah/storage/project_store.hpp"
 #include "shekinah/storage/asset_importer.hpp"
@@ -31,6 +32,7 @@ domain::Status ProjectSession::open(const std::filesystem::path& root) {
     songs_ = std::make_unique<SqliteSongRepository>(*store_);
     sermons_ = std::make_unique<SqliteSermonRepository>(*store_);
     media_ = std::make_unique<SqliteMediaRepository>(*store_);
+    stage_notes_ = std::make_unique<SqliteStageNotesRepository>(*store_);
     assets_ = std::make_unique<SqliteAssetRepository>(*store_);
     playlists_ = std::make_unique<SqlitePlaylistRepository>(*store_);
     service_orders_ = std::make_unique<SqliteServiceOrderRepository>(*store_);
@@ -171,6 +173,23 @@ domain::Result<std::vector<domain::MediaCue>> ProjectSession::list_media() const
     return media_->list_media();
 }
 
+domain::Result<domain::StageNotes> ProjectSession::load_stage_notes() const {
+    if (stage_notes_ == nullptr) {
+        return domain::Result<domain::StageNotes>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before loading stage notes"});
+    }
+    return stage_notes_->load_stage_notes();
+}
+
+domain::Result<domain::StageNotes> ProjectSession::save_stage_notes(
+    const domain::StageNotes& notes) {
+    if (stage_notes_ == nullptr) {
+        return domain::Result<domain::StageNotes>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before saving stage notes"});
+    }
+    return stage_notes_->save_stage_notes(notes);
+}
+
 domain::Result<std::vector<domain::Playlist>> ProjectSession::list_playlists() const {
     if (playlists_ == nullptr) {
         return domain::Result<std::vector<domain::Playlist>>::fail(
@@ -282,6 +301,7 @@ void ProjectSession::close() noexcept {
     service_orders_.reset();
     assets_.reset();
     media_.reset();
+    stage_notes_.reset();
     sermons_.reset();
     songs_.reset();
     store_.reset();

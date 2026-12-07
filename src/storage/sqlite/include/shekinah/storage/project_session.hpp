@@ -21,6 +21,7 @@ class SermonDeckImporter;
 class PlaylistRepository;
 class ServiceOrderRepository;
 class SongRepository;
+class StageNotesRepository;
 
 class ProjectSession final {
 public:
@@ -55,6 +56,8 @@ public:
     domain::Result<domain::MediaCue> save_media(const domain::MediaCue& media);
     domain::Result<domain::MediaCue> load_media(const domain::MediaId& id) const;
     domain::Result<std::vector<domain::MediaCue>> list_media() const;
+    domain::Result<domain::StageNotes> load_stage_notes() const;
+    domain::Result<domain::StageNotes> save_stage_notes(const domain::StageNotes& notes);
     domain::Result<std::vector<domain::Playlist>> list_playlists() const;
     domain::Status ensure_playlist(const domain::PlaylistId& id, std::string title);
     domain::Result<domain::Playlist> create_playlist(
@@ -92,6 +95,7 @@ private:
     std::unique_ptr<ContentArchiveRepository> content_archive_;
     std::unique_ptr<AssetImporter> asset_importer_;
     std::unique_ptr<SermonDeckImporter> sermon_importer_;
+    std::unique_ptr<StageNotesRepository> stage_notes_;
 };
 
 }  // namespace shekinah::storage
