@@ -79,6 +79,8 @@ TEST_CASE("main window exposes project and presentation actions") {
             QKeySequence{Qt::Key_F2});
     REQUIRE(require_action(QStringLiteral("blackout"))->shortcuts().contains(
         QKeySequence{Qt::Key_F1}));
+    REQUIRE(require_action(QStringLiteral("edit-stage-notes"))->text() ==
+            QStringLiteral("Edit Stage Notes..."));
 }
 
 TEST_CASE("main window creates an active blank playlist from the toolbar") {

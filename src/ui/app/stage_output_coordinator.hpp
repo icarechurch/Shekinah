@@ -26,6 +26,7 @@ public:
     void set_snapshot(application::StageOutputSnapshot snapshot);
     void present(application::StageOutputSnapshot snapshot);
     void set_notes(QString notes);
+    void present_notes(QString notes);
     void show_fullscreen(QScreen* screen);
     void show_movable();
     void hide() const;

@@ -5,6 +5,7 @@
 #include "project_operations_services.hpp"
 #include "project_lifecycle_coordinator.hpp"
 #include "playlist_refresh_coordinator.hpp"
+#include "stage_output_coordinator.hpp"
 
 namespace shekinah::ui {
 
@@ -15,12 +16,16 @@ domain::Status ShekinahWindow::open_project(const std::filesystem::path& root) {
     }
 
     refresh_library();
+    if (const auto notes = project_services_->session().load_stage_notes(); notes) {
+        stage_output_services_->present_notes(QString::fromStdString(notes->text));
+    }
     refresh_playlist(PlaylistRefreshMode::project_open);
     return domain::success();
 }
 
 void ShekinahWindow::close_project() {
     project_services_->operations().lifecycle().close();
+    stage_output_services_->present_notes({});
     refresh_library();
     refresh_service_order();
 }

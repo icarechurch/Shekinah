@@ -9,6 +9,8 @@
 #include "operator_feature_services.hpp"
 #include "presentation_control_coordinator.hpp"
 
+#include "stage_output_coordinator.hpp"
+
 namespace shekinah::ui {
 
 void ShekinahWindow::configure_presentation_menu() {
@@ -62,6 +64,9 @@ void ShekinahWindow::configure_presentation_menu() {
                                 operator_services_->presentation_control().black();
                                 update_program_status();
                             });
+    presentation_menu->addSeparator();
+    add_presentation_action(QStringLiteral("Edit Stage Notes..."), QStringLiteral("edit-stage-notes"),
+                            {}, [this] { edit_stage_notes(); });
 }
 
 }  // namespace shekinah::ui

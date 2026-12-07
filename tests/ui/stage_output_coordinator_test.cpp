@@ -43,3 +43,14 @@ TEST_CASE("stage output coordinator retains a projection before the window opens
     coordinator.show_movable();
     REQUIRE(coordinator.current()->stage_widget()->snapshot().item_title == "Faithfulness");
 }
+
+TEST_CASE("stage output coordinator retains notes before the window opens") {
+    ensure_qapplication();
+    shekinah::ui::StageOutputCoordinator coordinator;
+    coordinator.present_notes(QStringLiteral("Pastor cue: invite the response"));
+
+    REQUIRE(coordinator.current() == nullptr);
+    coordinator.show_movable();
+    REQUIRE(coordinator.current()->stage_widget()->notes() ==
+            QStringLiteral("Pastor cue: invite the response"));
+}

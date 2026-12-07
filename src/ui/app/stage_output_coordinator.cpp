@@ -42,6 +42,13 @@ void StageOutputCoordinator::set_notes(QString notes) {
     ensure()->set_notes(std::move(notes));
 }
 
+void StageOutputCoordinator::present_notes(QString notes) {
+    notes_ = notes;
+    if (window_) {
+        window_->set_notes(std::move(notes));
+    }
+}
+
 void StageOutputCoordinator::show_fullscreen(QScreen* screen) {
     ensure()->show_fullscreen(screen);
 }
