@@ -31,3 +31,15 @@ TEST_CASE("stage output coordinator owns one synchronized window") {
     REQUIRE(coordinator.current()->stage_widget()->snapshot().item_title == "Goodness");
     REQUIRE(coordinator.current()->stage_widget()->notes() == QStringLiteral("Watch the bridge"));
 }
+
+TEST_CASE("stage output coordinator retains a projection before the window opens") {
+    ensure_qapplication();
+    shekinah::ui::StageOutputCoordinator coordinator;
+    shekinah::application::StageOutputSnapshot snapshot;
+    snapshot.item_title = "Faithfulness";
+    coordinator.present(snapshot);
+    REQUIRE(coordinator.current() == nullptr);
+
+    coordinator.show_movable();
+    REQUIRE(coordinator.current()->stage_widget()->snapshot().item_title == "Faithfulness");
+}

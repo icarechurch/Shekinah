@@ -5,6 +5,7 @@
 #include <QString>
 
 #include <memory>
+#include <optional>
 
 class QScreen;
 
@@ -14,7 +15,7 @@ class StageOutputWindow;
 
 class StageOutputCoordinator final {
 public:
-    StageOutputCoordinator() = default;
+    StageOutputCoordinator();
     ~StageOutputCoordinator();
 
     StageOutputCoordinator(const StageOutputCoordinator&) = delete;
@@ -23,12 +24,15 @@ public:
     StageOutputWindow* ensure();
     StageOutputWindow* current() const noexcept;
     void set_snapshot(application::StageOutputSnapshot snapshot);
+    void present(application::StageOutputSnapshot snapshot);
     void set_notes(QString notes);
     void show_fullscreen(QScreen* screen);
     void show_movable();
     void hide() const;
 
 private:
+    std::optional<application::StageOutputSnapshot> snapshot_;
+    QString notes_;
     std::unique_ptr<StageOutputWindow> window_;
 };
 

@@ -6,6 +6,7 @@
 #include "shekinah/ui/operator_page.hpp"
 #include "shekinah/ui/support/app_icon.hpp"
 #include "audience_output_coordinator.hpp"
+#include "stage_output_coordinator.hpp"
 #include "operator_feature_services.hpp"
 #include "project_feature_services.hpp"
 #include "project_operations_services.hpp"
@@ -28,6 +29,7 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
         presentation_, *operator_page_);
     audience_output_services_ = std::make_unique<AudienceOutputCoordinator>(
         operator_services_->live_output(), presentation_);
+    stage_output_services_ = std::make_unique<StageOutputCoordinator>();
     audience_output_services_->set_present_live_media_callback(
         [this] { present_live_media(); });
     resource_services_ = std::make_unique<WindowResourceServices>(*operator_page_);

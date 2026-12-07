@@ -6,11 +6,17 @@
 
 namespace shekinah::ui {
 
+StageOutputCoordinator::StageOutputCoordinator() = default;
+
 StageOutputCoordinator::~StageOutputCoordinator() = default;
 
 StageOutputWindow* StageOutputCoordinator::ensure() {
     if (!window_) {
         window_ = std::make_unique<StageOutputWindow>();
+        if (snapshot_.has_value()) {
+            window_->set_snapshot(*snapshot_);
+        }
+        window_->set_notes(notes_);
     }
     return window_.get();
 }
@@ -20,10 +26,19 @@ StageOutputWindow* StageOutputCoordinator::current() const noexcept {
 }
 
 void StageOutputCoordinator::set_snapshot(application::StageOutputSnapshot snapshot) {
+    snapshot_ = snapshot;
     ensure()->set_snapshot(std::move(snapshot));
 }
 
+void StageOutputCoordinator::present(application::StageOutputSnapshot snapshot) {
+    snapshot_ = snapshot;
+    if (window_) {
+        window_->set_snapshot(std::move(snapshot));
+    }
+}
+
 void StageOutputCoordinator::set_notes(QString notes) {
+    notes_ = notes;
     ensure()->set_notes(std::move(notes));
 }
 
