@@ -130,6 +130,9 @@ The helper builds the debug application with one job, adds the MSYS2 runtime to
 the process path, and launches the executable. Add `-Tests` to run the full
 single-job CTest suite before launching.
 
+For the presentation keyboard and output-layer verification steps, see the
+[manual presentation keybind test](docs/manual-keybind-test.md).
+
 The current operator flow is:
 
 1. Create or open a project folder.
