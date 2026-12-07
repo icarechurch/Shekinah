@@ -98,6 +98,29 @@ TEST_CASE("SQLite content repository lists active reusable content and assets") 
     REQUIRE(active_songs->front().id == SongId{"song-z"});
 }
 
+TEST_CASE("SQLite content repository persists reusable media cues") {
+    auto project = TestProject::create();
+    auto store = ProjectStore::create_or_open(project.root() / "Sunday");
+    REQUIRE(store);
+    const auto source = project.root() / "announcement.mp4";
+    std::ofstream{source, std::ios::binary} << "video fixture";
+    const auto imported = AssetImporter{*store}.import_file(source);
+    REQUIRE(imported);
+
+    SqliteContentRepository repository{*store};
+    const MediaCue media{MediaId{"media-a"}, "Welcome announcement", imported->id};
+    REQUIRE(repository.save_media(media));
+
+    const auto loaded = repository.load_media(media.id);
+    REQUIRE(loaded);
+    REQUIRE(*loaded == media);
+
+    const auto listed = repository.list_media();
+    REQUIRE(listed);
+    REQUIRE(listed->size() == 1);
+    REQUIRE(listed->front().title == "Welcome announcement");
+}
+
 TEST_CASE("SQLite content repository loads stored asset metadata by id") {
     auto project = TestProject::create();
     auto store = ProjectStore::create_or_open(project.root() / "Sunday");

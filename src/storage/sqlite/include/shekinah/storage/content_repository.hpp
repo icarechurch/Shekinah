@@ -2,6 +2,7 @@
 
 #include "shekinah/storage/asset_repository.hpp"
 #include "shekinah/storage/content_archive_repository.hpp"
+#include "shekinah/storage/media_repository.hpp"
 #include "shekinah/storage/sermon_repository.hpp"
 #include "shekinah/storage/service_order_repository.hpp"
 #include "shekinah/storage/song_repository.hpp"
@@ -13,12 +14,14 @@ namespace shekinah::storage {
 class ProjectStore;
 class SqliteSongRepository;
 class SqliteSermonRepository;
+class SqliteMediaRepository;
 class SqliteAssetRepository;
 class SqliteServiceOrderRepository;
 class SqliteContentArchiveRepository;
 
 class SqliteContentRepository final : public SongRepository,
                                       public SermonRepository,
+                                      public MediaRepository,
                                       public AssetRepository,
                                       public ServiceOrderRepository,
                                       public ContentArchiveRepository {
@@ -35,6 +38,9 @@ public:
     domain::Result<domain::SermonDeck> save_deck(const domain::SermonDeck& deck) override;
     domain::Result<domain::SermonDeck> load_deck(const domain::SermonId& id) const override;
     domain::Result<std::vector<domain::SermonDeck>> list_decks() const override;
+    domain::Result<domain::MediaCue> save_media(const domain::MediaCue& media) override;
+    domain::Result<domain::MediaCue> load_media(const domain::MediaId& id) const override;
+    domain::Result<std::vector<domain::MediaCue>> list_media() const override;
     domain::Result<std::vector<domain::AssetRecord>> list_assets() const override;
     domain::Result<domain::AssetRecord> load_asset(const domain::AssetId& id) const override;
     domain::Result<std::filesystem::path> resolve_asset_path(
@@ -55,6 +61,7 @@ private:
     ProjectStore& store_;
     std::unique_ptr<SqliteSongRepository> songs_;
     std::unique_ptr<SqliteSermonRepository> sermons_;
+    std::unique_ptr<SqliteMediaRepository> media_;
     std::unique_ptr<SqliteAssetRepository> assets_;
     std::unique_ptr<SqliteServiceOrderRepository> service_orders_;
     std::unique_ptr<SqliteContentArchiveRepository> archive_;

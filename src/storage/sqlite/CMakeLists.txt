@@ -9,6 +9,7 @@ add_library(shekinah_storage STATIC
     content_repository_archive_delegate.cpp
     content_repository_song.cpp
     content_repository_sermon.cpp
+    content_repository_media.cpp
     content_repository_service_order.cpp
     media_repository.cpp
     project_store.cpp
