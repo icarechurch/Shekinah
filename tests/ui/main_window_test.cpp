@@ -68,7 +68,17 @@ TEST_CASE("main window exposes project and presentation actions") {
     REQUIRE(require_action(QStringLiteral("previous-cue"))->shortcut() == QKeySequence{Qt::Key_PageUp});
     REQUIRE(require_action(QStringLiteral("next-cue"))->shortcut() == QKeySequence{Qt::Key_PageDown});
     REQUIRE(require_action(QStringLiteral("clear-program"))->shortcut() == QKeySequence{Qt::Key_Escape});
-    REQUIRE(require_action(QStringLiteral("blackout"))->shortcut() == QKeySequence{Qt::Key_B});
+    REQUIRE(require_action(QStringLiteral("blackout"))->shortcut() == QKeySequence{Qt::Key_F1});
+    REQUIRE(require_action(QStringLiteral("previous-cue"))->shortcuts().contains(
+        QKeySequence{Qt::Key_Left}));
+    REQUIRE(require_action(QStringLiteral("next-cue"))->shortcuts().contains(
+        QKeySequence{Qt::Key_Right}));
+    REQUIRE(require_action(QStringLiteral("next-cue"))->shortcuts().contains(
+        QKeySequence{Qt::Key_Space}));
+    REQUIRE(require_action(QStringLiteral("clear-text-layer"))->shortcut() ==
+            QKeySequence{Qt::Key_F2});
+    REQUIRE(require_action(QStringLiteral("blackout"))->shortcuts().contains(
+        QKeySequence{Qt::Key_F1}));
 }
 
 TEST_CASE("main window creates an active blank playlist from the toolbar") {

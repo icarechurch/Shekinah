@@ -86,6 +86,34 @@ TEST_CASE("clear and black update Program without introducing a preview state") 
     REQUIRE(service.program().mode == ProgramMode::black);
 }
 
+TEST_CASE("layer controls preserve the live cue while hiding only their target layer") {
+    PresentationService service;
+    service.register_song(make_song("song-a"));
+    ServiceOrderService order{ServiceOrderId{"sunday"}};
+    const auto item = order.append(ContentRef::song("song-a"));
+    REQUIRE(item);
+    REQUIRE(service.set_service_order(order.items()));
+    REQUIRE(service.take_live(item->id, CueId{"verse-1"}));
+
+    service.clear_screen();
+    REQUIRE(service.program().mode == ProgramMode::clear);
+    REQUIRE(service.program().live_cue->cue == CueId{"verse-1"});
+    REQUIRE_FALSE(service.program().show_background);
+    REQUIRE(service.program().show_text);
+
+    REQUIRE(service.take_live(item->id, CueId{"verse-1"}));
+    service.clear_text_layer();
+    REQUIRE(service.program().mode == ProgramMode::cue);
+    REQUIRE(service.program().live_cue->cue == CueId{"verse-1"});
+    REQUIRE(service.program().show_background);
+    REQUIRE_FALSE(service.program().show_text);
+
+    service.clear_screen();
+    REQUIRE(service.program().mode == ProgramMode::clear);
+    REQUIRE_FALSE(service.program().show_background);
+    REQUIRE_FALSE(service.program().show_text);
+}
+
 TEST_CASE("reset clears the presentation session boundary") {
     PresentationService service;
     service.register_song(make_song("song-a"));

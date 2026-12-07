@@ -95,6 +95,37 @@ TEST_CASE("audience output stores and clears live lyric text") {
     REQUIRE(output.live_text().isEmpty());
 }
 
+TEST_CASE("audience output clears each presentation layer independently") {
+    ensure_qapplication();
+    AudienceOutput output;
+    const ProgramState cue{
+        ProgramMode::cue,
+        CueRef{ContentRef::song("song-a"), CueId{"slide-1"}},
+    };
+    output.present(cue);
+    output.set_live_text(QStringLiteral("Live lyrics"));
+
+    output.present(ProgramState{
+        ProgramMode::clear,
+        cue.live_cue,
+        false,
+        true,
+    });
+    REQUIRE(output.program().live_cue == cue.live_cue);
+    REQUIRE_FALSE(output.program().show_background);
+    REQUIRE(output.live_text() == QStringLiteral("Live lyrics"));
+
+    output.present(ProgramState{
+        ProgramMode::cue,
+        cue.live_cue,
+        true,
+        false,
+    });
+    REQUIRE(output.program().show_background);
+    REQUIRE_FALSE(output.program().show_text);
+    REQUIRE(output.live_text().isEmpty());
+}
+
 TEST_CASE("audience output paints centered slide content without the grid checkerboard") {
     ensure_qapplication();
     AudienceOutput output;

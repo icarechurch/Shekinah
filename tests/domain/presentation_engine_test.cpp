@@ -28,3 +28,27 @@ TEST_CASE("clear and black are explicit program modes") {
     engine.black();
     REQUIRE(engine.program().mode == ProgramMode::black);
 }
+
+TEST_CASE("layer controls preserve the active cue") {
+    PresentationEngine engine;
+    const CueRef cue{ContentRef::song("song-a"), CueId{"slide-1"}};
+    engine.take_live(cue);
+
+    engine.clear_screen();
+    REQUIRE(engine.program().mode == ProgramMode::clear);
+    REQUIRE(engine.program().live_cue == cue);
+    REQUIRE_FALSE(engine.program().show_background);
+    REQUIRE(engine.program().show_text);
+
+    engine.take_live(cue);
+    engine.clear_text_layer();
+    REQUIRE(engine.program().mode == ProgramMode::cue);
+    REQUIRE(engine.program().live_cue == cue);
+    REQUIRE(engine.program().show_background);
+    REQUIRE_FALSE(engine.program().show_text);
+
+    engine.clear_screen();
+    REQUIRE(engine.program().mode == ProgramMode::clear);
+    REQUIRE_FALSE(engine.program().show_background);
+    REQUIRE_FALSE(engine.program().show_text);
+}
