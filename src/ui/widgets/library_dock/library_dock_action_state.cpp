@@ -30,13 +30,16 @@ void LibraryDockWidget::update_tab_and_header_state() {
 void LibraryDockWidget::update_action_states() {
     const bool has_song_selected = songs_->currentRow() >= 0;
     const bool has_sermon_selected = sermons_->currentRow() >= 0;
+    const bool has_asset_selected = assets_->currentRow() >= 0;
     edit_song_button_->setEnabled(has_song_selected);
     edit_sermon_button_->setEnabled(has_sermon_selected);
+    create_media_button_->setEnabled(has_asset_selected && static_cast<bool>(create_media_handler_));
 
     import_asset_button_->setProperty("primaryAction", current_tab_ == LibraryTab::assets);
     new_song_button_->setProperty("primaryAction", current_tab_ == LibraryTab::songs);
     new_sermon_button_->setProperty("primaryAction", current_tab_ == LibraryTab::sermons);
     refresh_widget_polish(import_asset_button_);
+    refresh_widget_polish(create_media_button_);
     refresh_widget_polish(new_song_button_);
     refresh_widget_polish(new_sermon_button_);
 

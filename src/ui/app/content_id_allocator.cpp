@@ -27,6 +27,15 @@ domain::SermonId ContentIdAllocator::allocate_sermon_id() {
     }
 }
 
+domain::MediaId ContentIdAllocator::allocate_media_id() {
+    for (;;) {
+        const auto candidate = "media-" + std::to_string(next_content_id_++);
+        if (!session_.is_open() || !session_.load_media(domain::MediaId{candidate})) {
+            return domain::MediaId{candidate};
+        }
+    }
+}
+
 void ContentIdAllocator::reset() noexcept {
     next_content_id_ = 1;
 }

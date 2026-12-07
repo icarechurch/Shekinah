@@ -110,6 +110,26 @@ TEST_CASE("Media library cards are draggable and add reusable Media references")
     REQUIRE(added == ContentRef::media("media-1"));
 }
 
+TEST_CASE("selected assets expose the Create Media Cue action") {
+    ensure_qapplication();
+    LibraryDockWidget dock;
+    dock.add_asset(AssetRecord{AssetId{"asset-1"}, AssetKind::image, "hash", "welcome.png", 100});
+    std::optional<AssetId> created_from;
+    dock.set_create_media_handler([&](AssetId asset) { created_from = std::move(asset); });
+    dock.show_assets();
+
+    auto* assets = dock.findChild<QListWidget*>(QStringLiteral("assets-list"));
+    auto* create = dock.findChild<QPushButton*>(QStringLiteral("create-media-cue"));
+    REQUIRE(assets != nullptr);
+    REQUIRE(create != nullptr);
+    REQUIRE_FALSE(create->isEnabled());
+    assets->setCurrentRow(0);
+    REQUIRE(create->isEnabled());
+    create->click();
+    REQUIRE(created_from.has_value());
+    REQUIRE(created_from->value == "asset-1");
+}
+
 TEST_CASE("library presents assets as a wrapping tile grid") {
     ensure_qapplication();
     LibraryDockWidget dock;

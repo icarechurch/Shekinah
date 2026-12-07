@@ -50,6 +50,7 @@ add_library(shekinah_ui STATIC
     app/main_window_asset_import_dialog.cpp
     app/main_window_background_dialog.cpp
     app/main_window_asset_imports.cpp
+    app/main_window_media_creation.cpp
     app/main_window_asset_slide_insertion.cpp
     app/asset_slide_insertion_coordinator.cpp
     app/asset_slide_insertion_coordinator.hpp
@@ -193,6 +194,7 @@ add_library(shekinah_ui STATIC
     widgets/library_dock/library_dock_interactions.cpp
     widgets/library_dock/library_dock_song_interactions.cpp
     widgets/library_dock/library_dock_sermon_interactions.cpp
+    widgets/library_dock/library_dock_media_interactions.cpp
     widgets/library_dock/library_dock_search_interactions.cpp
     widgets/library_dock/library_lists.hpp
     widgets/library_dock/library_dock_theme.cpp

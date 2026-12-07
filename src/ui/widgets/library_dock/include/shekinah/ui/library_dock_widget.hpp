@@ -54,6 +54,9 @@ public:
     void set_new_sermon_handler(std::function<void()> handler) { new_sermon_handler_ = std::move(handler); }
     void set_import_sermon_handler(std::function<void()> handler) { import_sermon_handler_ = std::move(handler); }
     void set_import_asset_handler(std::function<void()> handler) { import_asset_handler_ = std::move(handler); }
+    void set_create_media_handler(std::function<void(domain::AssetId)> handler) {
+        create_media_handler_ = std::move(handler);
+    }
     void set_add_content_handler(std::function<void(domain::ContentRef)> handler) {
         add_content_handler_ = std::move(handler);
     }
@@ -76,6 +79,7 @@ public:
     [[nodiscard]] int visible_asset_count() const noexcept;
     [[nodiscard]] int visible_content_count() const noexcept;
     [[nodiscard]] int cached_thumbnail_count() const noexcept { return thumbnail_cache_.count(); }
+    [[nodiscard]] std::optional<domain::AssetId> selected_asset_id() const;
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
@@ -108,6 +112,7 @@ private:
     void setup_interactions();
     void setup_song_interactions();
     void setup_sermon_interactions();
+    void setup_media_interactions();
     void setup_search_interactions();
     void apply_theme();
     void set_tab(LibraryTab tab, int index);
@@ -142,6 +147,7 @@ private:
     QPushButton* filter_videos_button_{nullptr};
 
     QPushButton* import_asset_button_{nullptr};
+    QPushButton* create_media_button_{nullptr};
     QPushButton* new_song_button_{nullptr};
     QPushButton* import_song_button_{nullptr};
     QPushButton* edit_song_button_{nullptr};
@@ -168,6 +174,7 @@ private:
     std::function<void()> new_sermon_handler_;
     std::function<void()> import_sermon_handler_;
     std::function<void()> import_asset_handler_;
+    std::function<void(domain::AssetId)> create_media_handler_;
     std::function<void(domain::ContentRef)> add_content_handler_;
     std::function<void(domain::SongId)> edit_song_handler_;
     std::function<void(domain::SermonId)> edit_sermon_handler_;

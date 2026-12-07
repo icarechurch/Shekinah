@@ -11,6 +11,8 @@ namespace shekinah::ui {
 
 void ShekinahWindow::configure_library_handlers() {
     library_dock_->set_import_asset_handler([this] { import_asset(); });
+    library_dock_->set_create_media_handler(
+        [this](domain::AssetId asset) { create_media_cue(std::move(asset)); });
     library_dock_->set_import_song_handler([this] { import_song_text(); });
     library_dock_->set_new_song_handler([this] { create_song(); });
     library_dock_->set_import_sermon_handler([this] { import_sermon_deck(); });

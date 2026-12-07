@@ -98,6 +98,7 @@ private:
     void insert_asset_at_slide_position(std::size_t index, domain::AssetId asset);
     void choose_background(const domain::CueId& cue);
     void import_asset();
+    void create_media_cue(domain::AssetId asset);
     void import_song_text();
     void import_sermon_deck();
     void create_playlist();

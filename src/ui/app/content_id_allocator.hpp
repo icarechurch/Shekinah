@@ -16,6 +16,7 @@ public:
 
     [[nodiscard]] domain::SongId allocate_song_id();
     [[nodiscard]] domain::SermonId allocate_sermon_id();
+    [[nodiscard]] domain::MediaId allocate_media_id();
     void reset() noexcept;
 
 private:

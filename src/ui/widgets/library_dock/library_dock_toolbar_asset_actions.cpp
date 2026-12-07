@@ -23,6 +23,22 @@ void LibraryDockWidget::setup_asset_toolbar_actions(QWidget* toolbar, FlowLayout
                 import_asset_handler_();
             }
         });
+    create_media_button_ = add_toolbar_action(
+        group,
+        layout,
+        QStringLiteral("Create Media Cue"),
+        QStringLiteral("create-media-cue"),
+        QStringLiteral("Create a reusable cue from the selected image or video"),
+        LibraryGlyph::plus,
+        neutral_icon,
+        [this] {
+            if (create_media_handler_) {
+                const auto asset = selected_asset_id();
+                if (asset) {
+                    create_media_handler_(*asset);
+                }
+            }
+        });
 }
 
 }  // namespace shekinah::ui

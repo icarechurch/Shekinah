@@ -45,4 +45,13 @@ void LibraryDockWidget::add_asset(domain::AssetRecord asset) {
     update_empty_state();
 }
 
+std::optional<domain::AssetId> LibraryDockWidget::selected_asset_id() const {
+    if (assets_ == nullptr || assets_->currentItem() == nullptr) {
+        return std::nullopt;
+    }
+    const auto id = assets_->currentItem()->data(kContentIdRole).toString();
+    return id.isEmpty() ? std::nullopt
+                        : std::optional<domain::AssetId>{domain::AssetId{id.toStdString()}};
+}
+
 }  // namespace shekinah::ui
