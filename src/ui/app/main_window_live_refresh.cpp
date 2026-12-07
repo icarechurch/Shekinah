@@ -23,6 +23,8 @@ void ShekinahWindow::present_live_media() {
         *snapshot,
         QString::fromStdString(presented.slide_text),
         make_live_details(presented, snapshot->asset),
+        presentation_.program().show_background,
+        presentation_.program().show_text,
         live_media_admitted());
 }
 

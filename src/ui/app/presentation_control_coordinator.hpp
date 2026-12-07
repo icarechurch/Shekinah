@@ -18,6 +18,8 @@ public:
     [[nodiscard]] domain::Status previous();
     [[nodiscard]] domain::Status next();
     void clear() noexcept;
+    void clear_screen() noexcept;
+    void clear_text_layer() noexcept;
     void black() noexcept;
 
 private:

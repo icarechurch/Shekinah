@@ -1,6 +1,7 @@
 #include "shekinah/ui/main_window.hpp"
 
 #include <QAction>
+#include <QList>
 #include <QKeySequence>
 #include <QMenu>
 #include <QMenuBar>
@@ -14,33 +15,50 @@ void ShekinahWindow::configure_presentation_menu() {
     auto* presentation_menu = menuBar()->addMenu(QStringLiteral("Presentation"));
     const auto add_presentation_action = [&](const QString& label,
                                              const QString& object_name,
-                                             const QKeySequence& shortcut,
+                                             const QList<QKeySequence>& shortcuts,
                                              auto handler) {
         auto* action = presentation_menu->addAction(label);
         action->setObjectName(object_name);
-        action->setShortcut(shortcut);
+        action->setShortcuts(shortcuts);
         action->setShortcutContext(Qt::WindowShortcut);
         QObject::connect(action, &QAction::triggered, this, handler);
     };
     add_presentation_action(QStringLiteral("Previous Cue"), QStringLiteral("previous-cue"),
-                            QKeySequence{Qt::Key_PageUp}, [this] {
+                            QList<QKeySequence>{
+                                QKeySequence{Qt::Key_PageUp},
+                                QKeySequence{Qt::Key_Left},
+                                QKeySequence{Qt::Key_Up},
+                            }, [this] {
                                 if (operator_services_->presentation_control().previous()) {
                                     update_program_status();
                                 }
                             });
     add_presentation_action(QStringLiteral("Next Cue"), QStringLiteral("next-cue"),
-                            QKeySequence{Qt::Key_PageDown}, [this] {
+                            QList<QKeySequence>{
+                                QKeySequence{Qt::Key_PageDown},
+                                QKeySequence{Qt::Key_Right},
+                                QKeySequence{Qt::Key_Down},
+                                QKeySequence{Qt::Key_Space},
+                            }, [this] {
                                 if (operator_services_->presentation_control().next()) {
                                     update_program_status();
                                 }
                             });
-    add_presentation_action(QStringLiteral("Clear Program"), QStringLiteral("clear-program"),
-                            QKeySequence{Qt::Key_Escape}, [this] {
-                                operator_services_->presentation_control().clear();
+    add_presentation_action(QStringLiteral("Clear Screen"), QStringLiteral("clear-program"),
+                            QList<QKeySequence>{QKeySequence{Qt::Key_Escape}}, [this] {
+                                operator_services_->presentation_control().clear_screen();
+                                update_program_status();
+                            });
+    add_presentation_action(QStringLiteral("Clear Text Layer"), QStringLiteral("clear-text-layer"),
+                            QList<QKeySequence>{QKeySequence{Qt::Key_F2}}, [this] {
+                                operator_services_->presentation_control().clear_text_layer();
                                 update_program_status();
                             });
     add_presentation_action(QStringLiteral("Blackout"), QStringLiteral("blackout"),
-                            QKeySequence{Qt::Key_B}, [this] {
+                            QList<QKeySequence>{
+                                QKeySequence{Qt::Key_F1},
+                                QKeySequence{Qt::Key_B},
+                            }, [this] {
                                 operator_services_->presentation_control().black();
                                 update_program_status();
                             });

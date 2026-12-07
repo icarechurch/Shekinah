@@ -19,8 +19,7 @@ void ProgramStatusWidget::set_live_details(LiveSlideDetails details) {
     live_details_ = std::move(details);
     const auto& p = ThemeManager::instance().palette();
 
-    const bool has_live =
-        current_program_.mode == domain::ProgramMode::cue && current_program_.live_cue.has_value();
+    const bool has_live = current_program_.live_cue.has_value();
 
     if (!has_live && live_details_.slide_text.isEmpty() && live_details_.item_title.isEmpty()) {
         live_section_badge_->setText(

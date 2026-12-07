@@ -24,7 +24,7 @@ void ProgramStatusWidget::build_monitor_preview(QWidget* monitor_row, QHBoxLayou
     quick_clear_button_->setObjectName(QStringLiteral("quick-clear-all"));
     quick_clear_button_->setFixedSize(20, 20);
     quick_clear_button_->setCursor(Qt::PointingHandCursor);
-    quick_clear_button_->setToolTip(QStringLiteral("Clear All Output (Esc)"));
+    quick_clear_button_->setToolTip(QStringLiteral("Clear Screen Only (Esc)"));
     quick_clear_button_->setIconSize(QSize{12, 12});
     QObject::connect(quick_clear_button_, &QPushButton::clicked, this, [this] {
         if (clear_handler_) {

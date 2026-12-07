@@ -71,7 +71,9 @@ domain::Status AudienceOutput::load_loop_video(const std::filesystem::path& path
     if (!std::filesystem::is_regular_file(path)) {
         return domain::Status::fail({domain::ErrorCode::io_failure, "loop-video path is not a file"});
     }
-    const auto result = video_output_->load(path, program_.mode == domain::ProgramMode::cue);
+    const auto result = video_output_->load(
+        path,
+        program_.mode == domain::ProgramMode::cue && program_.show_background);
     if (result) {
         lyrics_overlay_->raise();
     }

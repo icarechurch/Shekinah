@@ -11,15 +11,25 @@ namespace shekinah::media {
 void AudienceOutput::paintEvent(QPaintEvent* event) {
     Q_UNUSED(event);
     QPainter painter{this};
+    const bool show_background = program_.mode == domain::ProgramMode::cue &&
+                                 program_.live_cue.has_value() && program_.show_background;
     switch (program_.mode) {
     case domain::ProgramMode::black:
         painter.fillRect(rect(), Qt::black);
         return;
     case domain::ProgramMode::cue:
-        slide_renderer_.paint_background(painter, rect());
+        if (show_background) {
+            slide_renderer_.paint_background(painter, rect());
+        } else {
+            painter.fillRect(rect(), QColor{QStringLiteral("#101318")});
+        }
         return;
     case domain::ProgramMode::clear:
-        painter.fillRect(rect(), QColor{QStringLiteral("#101318")});
+        if (show_background) {
+            slide_renderer_.paint_background(painter, rect());
+        } else {
+            painter.fillRect(rect(), QColor{QStringLiteral("#101318")});
+        }
         return;
     }
 

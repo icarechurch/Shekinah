@@ -32,7 +32,7 @@ void ProgramStatusWidget::build_monitor_actions(QWidget* monitor_row, QHBoxLayou
     };
 
     rail_clear_button_ = add_rail_button(
-        QStringLiteral("rail-clear-cue"), QStringLiteral("Clear Live Slide (Esc)"), false, [this] {
+        QStringLiteral("rail-clear-cue"), QStringLiteral("Clear Screen Only (Esc)"), false, [this] {
             if (clear_handler_) {
                 clear_handler_();
             }
@@ -44,7 +44,7 @@ void ProgramStatusWidget::build_monitor_actions(QWidget* monitor_row, QHBoxLayou
             }
         });
     rail_black_button_ = add_rail_button(
-        QStringLiteral("rail-blackout"), QStringLiteral("Blackout Audience Output (B)"), true, [this] {
+        QStringLiteral("rail-blackout"), QStringLiteral("Blackout Audience Output (F1)"), true, [this] {
             if (black_handler_) {
                 black_handler_();
             }

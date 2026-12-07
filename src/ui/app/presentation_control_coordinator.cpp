@@ -34,6 +34,14 @@ void PresentationControlCoordinator::clear() noexcept {
     presentation_.clear();
 }
 
+void PresentationControlCoordinator::clear_screen() noexcept {
+    presentation_.clear_screen();
+}
+
+void PresentationControlCoordinator::clear_text_layer() noexcept {
+    presentation_.clear_text_layer();
+}
+
 void PresentationControlCoordinator::black() noexcept {
     presentation_.black();
 }

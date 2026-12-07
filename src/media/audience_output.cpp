@@ -67,7 +67,7 @@ void AudienceOutput::show_movable() {
 
 void AudienceOutput::present(const domain::ProgramState& program) {
     program_ = program;
-    if (program_.mode != domain::ProgramMode::cue) {
+    if (program_.mode == domain::ProgramMode::black || !program_.live_cue.has_value()) {
         video_output_->set_visible(false);
         live_text_.clear();
         lyrics_overlay_->clear();
@@ -76,11 +76,23 @@ void AudienceOutput::present(const domain::ProgramState& program) {
         slide_background_image_ = {};
         update_slide_renderer();
     } else {
-        lyrics_overlay_->setVisible(true);
-        if (video_output_->loaded()) {
-            video_output_->set_visible(true);
+        if (program_.mode == domain::ProgramMode::cue && program_.show_background) {
+            if (video_output_->loaded()) {
+                video_output_->set_visible(true);
+            }
+        } else {
+            video_output_->clear();
+            clear_slide_image();
         }
-        lyrics_overlay_->raise();
+
+        if (program_.show_text) {
+            lyrics_overlay_->setVisible(true);
+            lyrics_overlay_->raise();
+        } else {
+            live_text_.clear();
+            lyrics_overlay_->clear();
+            lyrics_overlay_->setVisible(false);
+        }
     }
     update();
 }

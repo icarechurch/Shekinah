@@ -46,7 +46,7 @@ void ProgramStatusWidget::update_status_chrome() {
         break;
     }
 
-    const bool is_live = current_program_.mode == domain::ProgramMode::cue;
+    const bool is_live = current_program_.live_cue.has_value();
     const bool is_black = current_program_.mode == domain::ProgramMode::black;
     rail_black_button_->setChecked(is_black);
     rail_audience_button_->setChecked(output_visible_);

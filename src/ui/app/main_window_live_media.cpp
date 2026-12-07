@@ -13,7 +13,7 @@ bool LiveMediaCoordinator::ready() const noexcept {
 
 std::optional<LiveMediaSnapshot> LiveMediaCoordinator::resolve(
     const domain::ProgramState& program) const {
-    if (program.mode != domain::ProgramMode::cue || !program.live_cue.has_value()) {
+    if (!program.live_cue.has_value()) {
         return std::nullopt;
     }
 

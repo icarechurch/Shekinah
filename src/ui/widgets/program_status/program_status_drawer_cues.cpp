@@ -57,7 +57,7 @@ void ProgramStatusWidget::build_cues_drawer_page() {
     });
     filter_layout->addWidget(cues_filter_input_, 1);
 
-    auto* shortcut_hint = new ElidedLabel{QStringLiteral("PgUp/Dn | Esc | B"), filter_bar};
+    auto* shortcut_hint = new ElidedLabel{QStringLiteral("F1 | Esc | F2"), filter_bar};
     shortcut_hint->setObjectName(QStringLiteral("quick-cues-shortcut-hint"));
     filter_layout->addWidget(shortcut_hint);
     cues_layout->addWidget(filter_bar);

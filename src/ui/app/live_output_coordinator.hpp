@@ -24,6 +24,8 @@ public:
     void present(const LiveMediaSnapshot& snapshot,
                  QString preview_text,
                  LiveSlideDetails details,
+                 bool show_background,
+                 bool show_text,
                  bool media_admitted) const;
 
 private:

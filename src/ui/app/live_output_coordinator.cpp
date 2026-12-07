@@ -70,20 +70,34 @@ void LiveOutputCoordinator::clear_output() const {
 void LiveOutputCoordinator::present(const LiveMediaSnapshot& snapshot,
                                     QString preview_text,
                                     LiveSlideDetails details,
+                                    bool show_background,
+                                    bool show_text,
                                     bool media_admitted) const {
     const auto& presented = snapshot.presentation;
+    const auto visible_text = show_text ? preview_text : QString{};
     if (audience_output_ != nullptr) {
         audience_output_->set_lyrics_transition_override(
             presented.lyrics_transition.has_value()
                 ? std::optional<media::TransitionSpec>{
                       to_media_transition(*presented.lyrics_transition)}
                 : std::nullopt);
-        audience_output_->set_live_text(preview_text, presented.text_style);
+        audience_output_->set_live_text(visible_text, presented.text_style);
+    }
+
+    if (!show_background) {
+        operator_page_.program_status()->set_slide_preview(
+            visible_text, {}, domain::FitMode::cover, presented.text_style);
+        operator_page_.program_status()->set_live_details(std::move(details));
+        if (audience_output_ != nullptr) {
+            audience_output_->clear_slide_image();
+            audience_output_->clear_loop_video();
+        }
+        return;
     }
 
     if (!presented.background_asset.has_value()) {
         operator_page_.program_status()->set_slide_preview(
-            std::move(preview_text), {}, domain::FitMode::cover, presented.text_style);
+            visible_text, {}, domain::FitMode::cover, presented.text_style);
         operator_page_.program_status()->set_live_details(std::move(details));
         if (audience_output_ != nullptr) {
             audience_output_->clear_slide_image();
@@ -100,9 +114,22 @@ void LiveOutputCoordinator::present(const LiveMediaSnapshot& snapshot,
 
     const auto& asset = *snapshot.asset;
     const auto& path = snapshot.asset_path;
+    if (!show_text && audience_output_ != nullptr &&
+        ((asset.kind == domain::AssetKind::image && audience_output_->slide_image_loaded()) ||
+         (asset.kind == domain::AssetKind::video && audience_output_->loop_video_loaded()))) {
+        operator_page_.program_status()->set_slide_preview(
+            visible_text,
+            asset.kind == domain::AssetKind::image
+                ? QString::fromStdString(path.string())
+                : QString{},
+            presented.background_fit,
+            presented.text_style);
+        operator_page_.program_status()->set_live_details(std::move(details));
+        return;
+    }
     if (asset.kind == domain::AssetKind::image) {
         operator_page_.program_status()->set_slide_preview(
-            std::move(preview_text),
+            visible_text,
             QString::fromStdString(path.string()),
             presented.background_fit,
             presented.text_style);
@@ -113,7 +140,7 @@ void LiveOutputCoordinator::present(const LiveMediaSnapshot& snapshot,
         }
     } else {
         operator_page_.program_status()->set_slide_preview(
-            std::move(preview_text), {}, domain::FitMode::cover, presented.text_style);
+            visible_text, {}, domain::FitMode::cover, presented.text_style);
         operator_page_.program_status()->set_live_details(std::move(details));
         if (audience_output_ == nullptr || !media_admitted) {
             return;

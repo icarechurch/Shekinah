@@ -194,6 +194,8 @@ enum class ProgramMode { cue, clear, black };
 struct ProgramState {
     ProgramMode mode{ProgramMode::clear};
     std::optional<CueRef> live_cue;
+    bool show_background{true};
+    bool show_text{true};
     friend bool operator==(const ProgramState&, const ProgramState&) = default;
 };
 

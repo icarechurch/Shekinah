@@ -9,6 +9,8 @@ public:
     void select_content(ContentRef content);
     void take_live(CueRef cue);
     void clear() noexcept;
+    void clear_screen() noexcept;
+    void clear_text_layer() noexcept;
     void black() noexcept;
 
     [[nodiscard]] const ProgramState& program() const noexcept { return program_; }

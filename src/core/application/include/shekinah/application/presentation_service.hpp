@@ -20,6 +20,8 @@ public:
     domain::Status previous();
     domain::Status next();
     void clear() noexcept;
+    void clear_screen() noexcept;
+    void clear_text_layer() noexcept;
     void black() noexcept;
 
     [[nodiscard]] const domain::ProgramState& program() const noexcept { return program_; }
