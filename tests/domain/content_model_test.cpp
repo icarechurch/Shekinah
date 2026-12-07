@@ -19,6 +19,16 @@ TEST_CASE("service order entries reference reusable content") {
     REQUIRE(item.ordinal == 7);
 }
 
+TEST_CASE("media cues reference one reusable image or video asset") {
+    const MediaCue cue{MediaId{"media-a"}, "Welcome", AssetId{"asset-a"}};
+    const auto reference = ContentRef::media(cue.id.value);
+
+    REQUIRE(cue.title == "Welcome");
+    REQUIRE(cue.asset == AssetId{"asset-a"});
+    REQUIRE(reference.kind == ContentKind::media);
+    REQUIRE(std::get<MediaId>(reference.id) == cue.id);
+}
+
 TEST_CASE("slide transition overrides the song default and falls back when absent") {
     const LyricsTransition song_transition{LyricsTransitionType::fade, 400};
     const LyricsTransition slide_transition{LyricsTransitionType::slide_left, 250};

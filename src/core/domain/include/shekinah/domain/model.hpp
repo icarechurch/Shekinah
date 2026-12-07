@@ -27,6 +27,7 @@ struct AssetTag;
 struct PlaylistTag;
 struct PlaylistItemTag;
 struct CueTag;
+struct MediaTag;
 
 using SongId = StrongId<SongTag>;
 using SermonId = StrongId<SermonTag>;
@@ -36,6 +37,7 @@ using PlaylistItemId = StrongId<PlaylistItemTag>;
 using ServiceOrderId = PlaylistId;
 using ServiceOrderItemId = PlaylistItemId;
 using CueId = StrongId<CueTag>;
+using MediaId = StrongId<MediaTag>;
 
 enum class AssetKind { image, video };
 
@@ -47,11 +49,11 @@ struct AssetRecord {
     std::uint64_t size_bytes{0};
 };
 
-enum class ContentKind { song, sermon };
+enum class ContentKind { song, sermon, media };
 
 struct ContentRef {
     ContentKind kind;
-    std::variant<SongId, SermonId> id;
+    std::variant<SongId, SermonId, MediaId> id;
 
     static ContentRef song(std::string value) {
         return {ContentKind::song, SongId{std::move(value)}};
@@ -59,6 +61,10 @@ struct ContentRef {
 
     static ContentRef sermon(std::string value) {
         return {ContentKind::sermon, SermonId{std::move(value)}};
+    }
+
+    static ContentRef media(std::string value) {
+        return {ContentKind::media, MediaId{std::move(value)}};
     }
 
     friend bool operator==(const ContentRef&, const ContentRef&) = default;
@@ -179,6 +185,14 @@ struct SermonDeck {
     SermonId id;
     std::string title;
     std::vector<SermonSlide> slides;
+};
+
+struct MediaCue {
+    MediaId id;
+    std::string title;
+    AssetId asset;
+
+    friend bool operator==(const MediaCue&, const MediaCue&) = default;
 };
 
 using ServiceOrderItem = PlaylistItem;
