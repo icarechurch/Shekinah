@@ -192,6 +192,8 @@ struct MediaCue {
     std::string title;
     AssetId asset;
 
+    [[nodiscard]] static CueId cue_id() { return CueId{"media"}; }
+
     friend bool operator==(const MediaCue&, const MediaCue&) = default;
 };
 

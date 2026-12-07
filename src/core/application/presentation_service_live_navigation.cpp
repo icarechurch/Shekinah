@@ -39,13 +39,15 @@ domain::Status PresentationService::move_live(int direction) {
                 cues.push_back(slide.id);
             }
         }
-    } else {
+    } else if (live.content.kind == domain::ContentKind::sermon) {
         const auto* sermon = find_sermon(std::get<domain::SermonId>(live.content.id));
         if (sermon != nullptr) {
             for (const auto& slide : sermon->slides) {
                 cues.push_back(slide.id);
             }
         }
+    } else if (find_media(std::get<domain::MediaId>(live.content.id)) != nullptr) {
+        cues.push_back(domain::MediaCue::cue_id());
     }
 
     const auto current = std::find(cues.begin(), cues.end(), live.cue);

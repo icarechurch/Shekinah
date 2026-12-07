@@ -8,7 +8,17 @@ namespace shekinah::application {
 
 domain::Result<std::optional<domain::BackgroundRef>> PresentationService::resolve_background(
     const domain::ContentRef& content, const domain::CueId& cue) const {
-    if (content.kind != domain::ContentKind::song) {
+    if (content.kind == domain::ContentKind::media) {
+        const auto* media = find_media(std::get<domain::MediaId>(content.id));
+        if (media == nullptr || cue != domain::MediaCue::cue_id()) {
+            return domain::Result<std::optional<domain::BackgroundRef>>::fail(
+                {domain::ErrorCode::not_found, "Media cue was not found"});
+        }
+        return domain::Result<std::optional<domain::BackgroundRef>>::ok(
+            domain::BackgroundRef{media->asset, domain::FitMode::cover});
+    }
+
+    if (content.kind == domain::ContentKind::sermon) {
         const auto* sermon = find_sermon(std::get<domain::SermonId>(content.id));
         if (sermon == nullptr) {
             return domain::Result<std::optional<domain::BackgroundRef>>::fail(

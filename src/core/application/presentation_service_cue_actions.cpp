@@ -40,10 +40,15 @@ domain::Status PresentationService::take_live(
         if (song == nullptr || !contains_cue(song->slides, cue)) {
             return not_found("Song cue was not found");
         }
-    } else {
+    } else if (item->content.kind == domain::ContentKind::sermon) {
         const auto* sermon = find_sermon(std::get<domain::SermonId>(item->content.id));
         if (sermon == nullptr || !contains_cue(sermon->slides, cue)) {
             return not_found("Sermon cue was not found");
+        }
+    } else {
+        const auto* media = find_media(std::get<domain::MediaId>(item->content.id));
+        if (media == nullptr || cue != domain::MediaCue::cue_id()) {
+            return not_found("Media cue was not found");
         }
     }
 

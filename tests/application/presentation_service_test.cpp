@@ -57,6 +57,26 @@ TEST_CASE("direct cue jumps and global navigation operate on the selected item")
     REQUIRE(service.program().live_cue->cue.value == "verse-1");
 }
 
+TEST_CASE("media cues can be taken live and have one navigable cue") {
+    PresentationService service;
+    service.register_media(MediaCue{MediaId{"media-a"}, "Welcome", AssetId{"asset-a"}});
+    ServiceOrderService order{ServiceOrderId{"sunday"}};
+    const auto item = order.append(ContentRef::media("media-a"));
+    REQUIRE(item);
+    REQUIRE(service.set_service_order(order.items()));
+
+    REQUIRE(service.take_live(item->id, MediaCue::cue_id()));
+    REQUIRE(service.program().live_cue->content == ContentRef::media("media-a"));
+    REQUIRE_FALSE(service.next());
+    REQUIRE_FALSE(service.previous());
+
+    const auto background = service.resolve_background(
+        ContentRef::media("media-a"), MediaCue::cue_id());
+    REQUIRE(background);
+    REQUIRE(background->has_value());
+    REQUIRE(background->value().asset == AssetId{"asset-a"});
+}
+
 TEST_CASE("background resolution prefers slide override then Song default") {
     PresentationService service;
     service.register_song(make_song("song-a"));
