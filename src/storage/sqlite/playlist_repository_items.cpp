@@ -15,7 +15,9 @@ namespace {
 domain::Result<bool> content_exists(sqlite3* database, const domain::ContentRef& content) {
     const char* query = content.kind == domain::ContentKind::song
                              ? "SELECT 1 FROM songs WHERE id=?1 AND archived=0 LIMIT 1;"
-                             : "SELECT 1 FROM sermon_decks WHERE id=?1 AND archived=0 LIMIT 1;";
+                             : content.kind == domain::ContentKind::sermon
+                                 ? "SELECT 1 FROM sermon_decks WHERE id=?1 AND archived=0 LIMIT 1;"
+                                 : "SELECT 1 FROM media_cues WHERE id=?1 AND archived=0 LIMIT 1;";
     sqlite_internal::Statement statement{database, query};
     if (!statement.ready()) {
         return domain::Result<bool>::fail(
@@ -23,7 +25,9 @@ domain::Result<bool> content_exists(sqlite3* database, const domain::ContentRef&
     }
     const auto id = content.kind == domain::ContentKind::song
                         ? std::get<domain::SongId>(content.id).value
-                        : std::get<domain::SermonId>(content.id).value;
+                        : content.kind == domain::ContentKind::sermon
+                            ? std::get<domain::SermonId>(content.id).value
+                            : std::get<domain::MediaId>(content.id).value;
     if (const auto bound = sqlite_internal::bind_text(statement, 1, id); !bound) {
         return domain::Result<bool>::fail(bound.error());
     }
@@ -83,10 +87,14 @@ domain::Result<domain::PlaylistItem> SqlitePlaylistRepository::append_to_playlis
         const auto ordinal = sqlite3_column_int64(ordinal_lookup.get(), 0);
         const auto item_id = domain::PlaylistItemId{
             playlist_id.value + "-item-" + std::to_string(ordinal)};
-        const auto kind = content.kind == domain::ContentKind::song ? "song" : "sermon";
+        const auto kind = content.kind == domain::ContentKind::song
+                              ? "song"
+                              : content.kind == domain::ContentKind::sermon ? "sermon" : "media";
         const auto content_id = content.kind == domain::ContentKind::song
                                     ? std::get<domain::SongId>(content.id).value
-                                    : std::get<domain::SermonId>(content.id).value;
+                                    : content.kind == domain::ContentKind::sermon
+                                        ? std::get<domain::SermonId>(content.id).value
+                                        : std::get<domain::MediaId>(content.id).value;
 
         sqlite_internal::Statement insert{
             database,
@@ -287,13 +295,14 @@ domain::Result<std::vector<domain::PlaylistItem>> SqlitePlaylistRepository::load
         }
         const std::string kind{reinterpret_cast<const char*>(raw_kind)};
         const std::string content_id{reinterpret_cast<const char*>(raw_content_id)};
-        if (kind != "song" && kind != "sermon") {
+        if (kind != "song" && kind != "sermon" && kind != "media") {
             return domain::Result<std::vector<domain::PlaylistItem>>::fail(
                 {domain::ErrorCode::storage_failure, "Playlist row has an unknown content kind"});
         }
         const auto content = kind == "song"
                                  ? domain::ContentRef::song(content_id)
-                                 : domain::ContentRef::sermon(content_id);
+                                 : kind == "sermon" ? domain::ContentRef::sermon(content_id)
+                                                     : domain::ContentRef::media(content_id);
         items.push_back(domain::PlaylistItem{
             domain::PlaylistItemId{reinterpret_cast<const char*>(raw_item_id)},
             content,

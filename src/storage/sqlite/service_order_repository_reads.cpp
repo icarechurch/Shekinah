@@ -37,8 +37,9 @@ domain::Result<std::vector<domain::ServiceOrderItem>> SqliteServiceOrderReposito
         const std::string content_id{reinterpret_cast<const char*>(raw_content_id)};
         domain::ContentRef content = kind == "song"
                                           ? domain::ContentRef::song(content_id)
-                                          : domain::ContentRef::sermon(content_id);
-        if (kind != "song" && kind != "sermon") {
+                                          : kind == "sermon" ? domain::ContentRef::sermon(content_id)
+                                                             : domain::ContentRef::media(content_id);
+        if (kind != "song" && kind != "sermon" && kind != "media") {
             return domain::Result<std::vector<domain::ServiceOrderItem>>::fail(
                 {domain::ErrorCode::storage_failure, "Service-order row has an unknown content kind"});
         }

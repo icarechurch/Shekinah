@@ -1,7 +1,10 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <fstream>
+
 #include "internal/sqlite_playlist_repository.hpp"
 #include "test_project.hpp"
+#include "shekinah/storage/asset_importer.hpp"
 #include "shekinah/storage/content_repository.hpp"
 #include "shekinah/storage/project_store.hpp"
 
@@ -127,4 +130,28 @@ TEST_CASE("SQLite playlist item operations preserve order and reject unknown pla
     const auto unknown = repository.load_playlist(PlaylistId{"missing"});
     REQUIRE_FALSE(unknown);
     REQUIRE(unknown.error().code == ErrorCode::not_found);
+}
+
+TEST_CASE("SQLite playlist repository stores reusable media cues") {
+    auto project = TestProject::create();
+    auto store = ProjectStore::create_or_open(project.root() / "Sunday");
+    REQUIRE(store);
+
+    SqliteContentRepository content{*store};
+    SqlitePlaylistRepository repository{*store};
+    const auto source = project.root() / "announcement.png";
+    std::ofstream{source, std::ios::binary} << "image fixture";
+    const auto asset = AssetImporter{*store}.import_file(source);
+    REQUIRE(asset);
+    REQUIRE(content.save_media(MediaCue{MediaId{"media-a"}, "Welcome", asset->id}));
+    REQUIRE(repository.create_playlist(PlaylistId{"sunday"}, "Sunday"));
+
+    const auto item = repository.append_to_playlist(
+        PlaylistId{"sunday"}, ContentRef::media("media-a"));
+    REQUIRE(item);
+
+    const auto loaded = repository.load_playlist(PlaylistId{"sunday"});
+    REQUIRE(loaded);
+    REQUIRE(loaded->size() == 1);
+    REQUIRE(loaded->front().content == ContentRef::media("media-a"));
 }

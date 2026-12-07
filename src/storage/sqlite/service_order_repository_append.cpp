@@ -18,7 +18,9 @@ using sqlite_internal::step_done;
 domain::Result<bool> content_exists(sqlite3* database, const domain::ContentRef& content) {
     const char* query = content.kind == domain::ContentKind::song
                              ? "SELECT 1 FROM songs WHERE id=?1 AND archived=0 LIMIT 1;"
-                             : "SELECT 1 FROM sermon_decks WHERE id=?1 AND archived=0 LIMIT 1;";
+                             : content.kind == domain::ContentKind::sermon
+                                 ? "SELECT 1 FROM sermon_decks WHERE id=?1 AND archived=0 LIMIT 1;"
+                                 : "SELECT 1 FROM media_cues WHERE id=?1 AND archived=0 LIMIT 1;";
     Statement statement{database, query};
     if (!statement.ready()) {
         return domain::Result<bool>::fail(
@@ -26,7 +28,9 @@ domain::Result<bool> content_exists(sqlite3* database, const domain::ContentRef&
     }
     const auto id = content.kind == domain::ContentKind::song
                         ? std::get<domain::SongId>(content.id).value
-                        : std::get<domain::SermonId>(content.id).value;
+                        : content.kind == domain::ContentKind::sermon
+                            ? std::get<domain::SermonId>(content.id).value
+                            : std::get<domain::MediaId>(content.id).value;
     if (const auto bound = bind_text(statement, 1, id); !bound) {
         return domain::Result<bool>::fail(bound.error());
     }
@@ -78,10 +82,14 @@ domain::Result<domain::ServiceOrderItem> SqliteServiceOrderRepository::append_to
         const auto ordinal = sqlite3_column_int64(ordinal_lookup.get(), 0);
         const auto item_id = domain::ServiceOrderItemId{
             order_id.value + "-item-" + std::to_string(ordinal)};
-        const auto kind = content.kind == domain::ContentKind::song ? "song" : "sermon";
+        const auto kind = content.kind == domain::ContentKind::song
+                              ? "song"
+                              : content.kind == domain::ContentKind::sermon ? "sermon" : "media";
         const auto content_id = content.kind == domain::ContentKind::song
                                     ? std::get<domain::SongId>(content.id).value
-                                    : std::get<domain::SermonId>(content.id).value;
+                                    : content.kind == domain::ContentKind::sermon
+                                        ? std::get<domain::SermonId>(content.id).value
+                                        : std::get<domain::MediaId>(content.id).value;
 
         Statement insert{database,
                          "INSERT INTO service_order_items(id,service_order_id,content_kind,content_id,ordinal) "
