@@ -16,11 +16,13 @@ void LibraryDockWidget::update_tab_and_header_state() {
     const int asset_count = assets_->count();
     const int song_count = songs_->count();
     const int sermon_count = sermons_->count();
-    const int total = asset_count + song_count + sermon_count;
+    const int media_count = media_->count();
+    const int total = asset_count + song_count + sermon_count + media_count;
 
     assets_tab_button_->setText(QStringLiteral("Assets (%1)").arg(asset_count));
     songs_tab_button_->setText(QStringLiteral("Songs (%1)").arg(song_count));
     sermons_tab_button_->setText(QStringLiteral("Sermons (%1)").arg(sermon_count));
+    media_tab_button_->setText(QStringLiteral("Media (%1)").arg(media_count));
     header_count_badge_->setText(
         total == 1 ? QStringLiteral("1 ITEM") : QStringLiteral("%1 ITEMS").arg(total));
 }
@@ -50,6 +52,10 @@ void LibraryDockWidget::update_action_states() {
     sermons_tab_button_->setIcon(make_library_icon(
         LibraryGlyph::sermons_tab,
         current_tab_ == LibraryTab::sermons ? p.tab_active_fg : p.icon_neutral,
+        12));
+    media_tab_button_->setIcon(make_library_icon(
+        LibraryGlyph::media_tab,
+        current_tab_ == LibraryTab::media ? p.tab_active_fg : p.icon_neutral,
         12));
 
     import_asset_button_->setIcon(make_library_icon(

@@ -20,9 +20,12 @@ void LibraryDockWidget::set_tab(LibraryTab tab, int index) {
     } else if (tab == LibraryTab::songs) {
         songs_tab_button_->setChecked(true);
         search_->setPlaceholderText(QStringLiteral("Filter songs by title..."));
-    } else {
+    } else if (tab == LibraryTab::sermons) {
         sermons_tab_button_->setChecked(true);
         search_->setPlaceholderText(QStringLiteral("Filter sermons by title..."));
+    } else {
+        media_tab_button_->setChecked(true);
+        search_->setPlaceholderText(QStringLiteral("Filter media cues by title..."));
     }
     asset_filter_bar_->setVisible(tab == LibraryTab::assets);
     if (auto* toolbar = findChild<QWidget*>(QStringLiteral("library-toolbar")); toolbar != nullptr) {
@@ -43,6 +46,9 @@ void LibraryDockWidget::apply_filter() {
     }
     for (int index = 0; index != sermons_->count(); ++index) {
         apply_filter_to_content(sermons_->item(index), query);
+    }
+    for (int index = 0; index != media_->count(); ++index) {
+        apply_filter_to_content(media_->item(index), query);
     }
     update_empty_state();
 }

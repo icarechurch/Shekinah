@@ -66,6 +66,17 @@ TEST_CASE("reusable content drag payload round-trips a Song reference") {
     delete payload;
 }
 
+TEST_CASE("reusable media drag payload round-trips a Media reference") {
+    ensure_qapplication();
+    const auto payload = shekinah::ui::make_content_mime_data(ContentRef::media("media-42"));
+
+    const auto parsed = shekinah::ui::content_ref_from_mime_data(payload);
+
+    REQUIRE(parsed.has_value());
+    REQUIRE(parsed.value() == ContentRef::media("media-42"));
+    delete payload;
+}
+
 TEST_CASE("Songs and Sermons library lists are draggable") {
     ensure_qapplication();
     LibraryDockWidget dock;
@@ -80,6 +91,23 @@ TEST_CASE("Songs and Sermons library lists are draggable") {
     REQUIRE(sermons->dragEnabled());
     REQUIRE(songs->dragDropMode() == QAbstractItemView::DragOnly);
     REQUIRE(sermons->dragDropMode() == QAbstractItemView::DragOnly);
+}
+
+TEST_CASE("Media library cards are draggable and add reusable Media references") {
+    ensure_qapplication();
+    LibraryDockWidget dock;
+    dock.add_media(MediaCue{MediaId{"media-1"}, "Welcome", AssetId{"asset-1"}});
+    ContentRef added;
+    dock.set_add_content_handler([&](ContentRef content) { added = std::move(content); });
+    dock.show_media();
+
+    auto* media = dock.findChild<QListWidget*>(QStringLiteral("media-list"));
+    REQUIRE(media != nullptr);
+    REQUIRE(media->count() == 1);
+    REQUIRE(media->dragEnabled());
+    REQUIRE(dock.visible_content_count() == 1);
+    dock.activate_media_row(0);
+    REQUIRE(added == ContentRef::media("media-1"));
 }
 
 TEST_CASE("library presents assets as a wrapping tile grid") {
@@ -191,11 +219,13 @@ TEST_CASE("library segmented tabs, counts, and empty state track active content"
     auto* assets_tab = dock.findChild<QPushButton*>(QStringLiteral("library-tab-assets"));
     auto* songs_tab = dock.findChild<QPushButton*>(QStringLiteral("library-tab-songs"));
     auto* sermons_tab = dock.findChild<QPushButton*>(QStringLiteral("library-tab-sermons"));
+    auto* media_tab = dock.findChild<QPushButton*>(QStringLiteral("library-tab-media"));
     auto* empty_overlay = dock.findChild<QWidget*>(QStringLiteral("library-empty-state"));
     REQUIRE(total_badge != nullptr);
     REQUIRE(assets_tab != nullptr);
     REQUIRE(songs_tab != nullptr);
     REQUIRE(sermons_tab != nullptr);
+    REQUIRE(media_tab != nullptr);
     REQUIRE(empty_overlay != nullptr);
 
     REQUIRE(total_badge->text() == QStringLiteral("0 ITEMS"));
@@ -205,12 +235,18 @@ TEST_CASE("library segmented tabs, counts, and empty state track active content"
     dock.add_asset(AssetRecord{AssetId{"a-1"}, AssetKind::video, "h1", "media/loop.mp4", 2048});
     dock.add_song(Song{SongId{"s-1"}, "Goodness", std::nullopt, {Slide{CueId{"c1"}, "Verse", {"Line"}, std::nullopt}}});
     dock.add_sermon(SermonDeck{SermonId{"d-1"}, "Sunday", {}});
+    dock.add_media(MediaCue{MediaId{"m-1"}, "Welcome", AssetId{"a-1"}});
     QTest::qWait(20);
 
-    REQUIRE(total_badge->text() == QStringLiteral("3 ITEMS"));
+    REQUIRE(total_badge->text() == QStringLiteral("4 ITEMS"));
     REQUIRE(assets_tab->text() == QStringLiteral("Assets (1)"));
     REQUIRE(songs_tab->text() == QStringLiteral("Songs (1)"));
     REQUIRE(sermons_tab->text() == QStringLiteral("Sermons (1)"));
+    REQUIRE(media_tab->text() == QStringLiteral("Media (1)"));
+    REQUIRE_FALSE(empty_overlay->isVisible());
+
+    media_tab->click();
+    REQUIRE(dock.current_tab() == LibraryTab::media);
     REQUIRE_FALSE(empty_overlay->isVisible());
 
     songs_tab->click();

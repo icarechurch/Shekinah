@@ -47,6 +47,18 @@ QIcon make_library_icon(LibraryGlyph glyph, const QColor& color, int size) {
         p.drawLine(QPointF{s * 0.50, s * 0.66}, QPointF{s * 0.50, s * 0.82});
         p.drawLine(QPointF{s * 0.34, s * 0.82}, QPointF{s * 0.66, s * 0.82});
         break;
+    case LibraryGlyph::media_tab:
+        p.drawRoundedRect(QRectF{s * 0.14, s * 0.22, s * 0.72, s * 0.56}, 2.0, 2.0);
+        {
+            QPainterPath play;
+            play.moveTo(s * 0.42, s * 0.36);
+            play.lineTo(s * 0.65, s * 0.50);
+            play.lineTo(s * 0.42, s * 0.64);
+            play.closeSubpath();
+            p.setBrush(color);
+            p.drawPath(play);
+        }
+        break;
     case LibraryGlyph::plus:
         p.drawLine(QPointF{s * 0.50, s * 0.22}, QPointF{s * 0.50, s * 0.78});
         p.drawLine(QPointF{s * 0.22, s * 0.50}, QPointF{s * 0.78, s * 0.50});

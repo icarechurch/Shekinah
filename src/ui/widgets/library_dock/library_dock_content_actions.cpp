@@ -46,4 +46,14 @@ void LibraryDockWidget::edit_sermon_row(int row) {
     }
 }
 
+void LibraryDockWidget::activate_media_row(int row) {
+    if (row >= 0 && row < media_->count()) {
+        const auto* item = media_->item(row);
+        if (add_content_handler_ && item != nullptr) {
+            add_content_handler_(
+                domain::ContentRef::media(item->data(kContentIdRole).toString().toStdString()));
+        }
+    }
+}
+
 }  // namespace shekinah::ui

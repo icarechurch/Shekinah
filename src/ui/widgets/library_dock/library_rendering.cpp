@@ -24,6 +24,15 @@ void draw_content_badge_glyph(QPainter& p,
         p.drawLine(QPointF{x + w * 0.42, y + h * 0.70}, QPointF{x + w * 0.42, y + h * 0.26});
         p.drawLine(QPointF{x + w * 0.77, y + h * 0.62}, QPointF{x + w * 0.77, y + h * 0.20});
         p.drawLine(QPointF{x + w * 0.42, y + h * 0.26}, QPointF{x + w * 0.77, y + h * 0.20});
+    } else if (kind == domain::ContentKind::media) {
+        p.drawRoundedRect(QRectF{x + w * 0.16, y + h * 0.22, w * 0.68, h * 0.56}, 2.0, 2.0);
+        QPainterPath play;
+        play.moveTo(x + w * 0.42, y + h * 0.36);
+        play.lineTo(x + w * 0.65, y + h * 0.50);
+        play.lineTo(x + w * 0.42, y + h * 0.64);
+        play.closeSubpath();
+        p.setBrush(color);
+        p.drawPath(play);
     } else {
         p.drawRoundedRect(QRectF{x + w * 0.20, y + h * 0.22, w * 0.60, h * 0.42}, 1.5, 1.5);
         p.drawLine(QPointF{x + w * 0.33, y + h * 0.37}, QPointF{x + w * 0.67, y + h * 0.37});

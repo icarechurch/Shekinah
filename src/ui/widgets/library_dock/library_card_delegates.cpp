@@ -32,15 +32,17 @@ public:
         const int right_reserved = paint_content_card_surface(*painter, option, card, selected, hovered);
 
         const bool is_song = (kind == domain::ContentKind::song);
+        const bool is_media = (kind == domain::ContentKind::media);
         const QRectF badge_rect{
             static_cast<qreal>(card.left() + 9),
             static_cast<qreal>(card.top() + (card.height() - 28) / 2),
             28.0,
             28.0,
         };
-        const QColor badge_fill = is_song ? p.song_badge_bg : p.sermon_badge_bg;
-        const QColor badge_stroke = is_song ? p.song_badge_border : p.sermon_badge_border;
-        const QColor badge_fg = is_song ? p.song_badge_fg : p.sermon_badge_fg;
+        const QColor badge_fill = is_song ? p.song_badge_bg : is_media ? p.media_badge_bg : p.sermon_badge_bg;
+        const QColor badge_stroke =
+            is_song ? p.song_badge_border : is_media ? p.media_badge_border : p.sermon_badge_border;
+        const QColor badge_fg = is_song ? p.song_badge_fg : is_media ? p.media_badge_fg : p.sermon_badge_fg;
         painter->setPen(QPen{badge_stroke, 1.0});
         painter->setBrush(badge_fill);
         painter->drawRoundedRect(badge_rect, 5.0, 5.0);
@@ -59,11 +61,12 @@ public:
                           Qt::AlignVCenter | Qt::AlignLeft,
                           title_fm.elidedText(title, Qt::ElideRight, text_width));
 
-        QString subtitle = is_song ? QStringLiteral("Song") : QStringLiteral("Sermon");
+        QString subtitle = is_song ? QStringLiteral("Song")
+                                   : is_media ? QStringLiteral("Media") : QStringLiteral("Sermon");
         subtitle += QStringLiteral(" | %1 slide%2")
                         .arg(slide_count)
                         .arg(slide_count == 1 ? QString() : QStringLiteral("s"));
-        if (is_song && has_bg) {
+        if ((is_song || is_media) && has_bg) {
             subtitle += QStringLiteral(" | Bg");
         }
         QFont sub_font = option.font;

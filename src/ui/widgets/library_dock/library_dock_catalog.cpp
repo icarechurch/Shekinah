@@ -8,6 +8,7 @@ void LibraryDockWidget::clear_contents() {
     assets_->clear();
     songs_->clear();
     sermons_->clear();
+    media_->clear();
     update_tab_and_header_state();
     update_action_states();
     update_empty_state();

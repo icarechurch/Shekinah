@@ -42,6 +42,7 @@ enum class LibraryGlyph {
     assets_tab,
     songs_tab,
     sermons_tab,
+    media_tab,
     plus,
     import_doc,
     edit,

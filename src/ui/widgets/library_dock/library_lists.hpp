@@ -42,9 +42,13 @@ protected:
         if (id.isEmpty()) {
             return nullptr;
         }
-        return make_content_mime_data(kind_ == domain::ContentKind::song
-                                          ? domain::ContentRef::song(id.toStdString())
-                                          : domain::ContentRef::sermon(id.toStdString()));
+        if (kind_ == domain::ContentKind::song) {
+            return make_content_mime_data(domain::ContentRef::song(id.toStdString()));
+        }
+        if (kind_ == domain::ContentKind::sermon) {
+            return make_content_mime_data(domain::ContentRef::sermon(id.toStdString()));
+        }
+        return make_content_mime_data(domain::ContentRef::media(id.toStdString()));
     }
 
     void mouseReleaseEvent(QMouseEvent* event) override {

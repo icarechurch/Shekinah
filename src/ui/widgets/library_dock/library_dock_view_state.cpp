@@ -31,6 +31,13 @@ int LibraryDockWidget::visible_content_count() const noexcept {
         }
         return visible;
     }
+    if (current_tab_ == LibraryTab::media) {
+        int visible = 0;
+        for (int index = 0; index != media_->count(); ++index) {
+            visible += media_->item(index)->isHidden() ? 0 : 1;
+        }
+        return visible;
+    }
     return 0;
 }
 

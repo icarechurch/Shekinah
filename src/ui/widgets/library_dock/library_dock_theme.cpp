@@ -43,6 +43,7 @@ void LibraryDockWidget::apply_theme() {
     assets_->viewport()->update();
     songs_->viewport()->update();
     sermons_->viewport()->update();
+    media_->viewport()->update();
 }
 
 void LibraryDockWidget::layout_empty_overlay() {
@@ -69,6 +70,7 @@ void LibraryDockWidget::update_responsive_grid_sizes() {
     adapt_grid(assets_, kAssetGridWidth, 128, kAssetGridHeight);
     adapt_grid(songs_, kContentGridWidth, 148, kContentGridHeight);
     adapt_grid(sermons_, kContentGridWidth, 148, kContentGridHeight);
+    adapt_grid(media_, kContentGridWidth, 148, kContentGridHeight);
 }
 
 }  // namespace shekinah::ui

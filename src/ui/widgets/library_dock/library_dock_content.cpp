@@ -16,6 +16,7 @@ void LibraryDockWidget::setup_content(QWidget* container) {
     stack_->addWidget(assets_);
     stack_->addWidget(songs_);
     stack_->addWidget(sermons_);
+    stack_->addWidget(media_);
     static_cast<QVBoxLayout*>(container->layout())->addWidget(stack_, 1);
     setup_content_empty_overlay();
 }

@@ -37,7 +37,7 @@ void LibraryDockWidget::update_empty_state() {
         hint = QStringLiteral(
             "Click \"New Song\" or \"Import Text\" to build reusable songs. Double-click or drag "
             "any song to the Service Order.");
-    } else {
+    } else if (current_tab_ == LibraryTab::sermons) {
         total_in_tab = sermons_->count();
         visible_in_tab = visible_content_count();
         glyph = LibraryGlyph::sermons_tab;
@@ -45,6 +45,14 @@ void LibraryDockWidget::update_empty_state() {
         hint = QStringLiteral(
             "Click \"New Sermon\" or \"Import Deck\" to organize slide media for reuse across "
             "services.");
+    } else {
+        total_in_tab = media_->count();
+        visible_in_tab = visible_content_count();
+        glyph = LibraryGlyph::media_tab;
+        title = QStringLiteral("Media Cue Library Empty");
+        hint = QStringLiteral(
+            "Create reusable cues from imported images or videos, then double-click or drag them "
+            "to the Service Order.");
     }
 
     if (visible_in_tab > 0) {

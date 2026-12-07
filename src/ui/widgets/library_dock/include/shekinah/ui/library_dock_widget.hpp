@@ -30,7 +30,7 @@ namespace library_internal {
 enum class LibraryGlyph;
 }
 
-enum class LibraryTab { assets, songs, sermons };
+enum class LibraryTab { assets, songs, sermons, media };
 
 class LibraryDockWidget final : public QDockWidget {
 public:
@@ -39,10 +39,12 @@ public:
     void show_assets();
     void show_songs();
     void show_sermons();
+    void show_media();
     void set_asset_root(std::filesystem::path root);
     void add_asset(domain::AssetRecord asset);
     void add_song(domain::Song song);
     void add_sermon(domain::SermonDeck deck);
+    void add_media(domain::MediaCue media);
     void clear_contents();
     void purge_non_live_caches();
     void set_search_text(const QString& text);
@@ -65,6 +67,7 @@ public:
     void edit_song_row(int row);
     void activate_sermon_row(int row);
     void edit_sermon_row(int row);
+    void activate_media_row(int row);
 
     [[nodiscard]] LibraryTab current_tab() const noexcept { return current_tab_; }
     [[nodiscard]] std::optional<domain::AssetKind> asset_kind_filter() const noexcept {
@@ -128,6 +131,7 @@ private:
     QPushButton* assets_tab_button_{nullptr};
     QPushButton* songs_tab_button_{nullptr};
     QPushButton* sermons_tab_button_{nullptr};
+    QPushButton* media_tab_button_{nullptr};
 
     QLineEdit* search_{nullptr};
     QAction* search_action_{nullptr};
@@ -149,6 +153,7 @@ private:
     QListWidget* assets_{nullptr};
     QListWidget* songs_{nullptr};
     QListWidget* sermons_{nullptr};
+    QListWidget* media_{nullptr};
 
     QWidget* empty_overlay_{nullptr};
     QLabel* empty_icon_label_{nullptr};

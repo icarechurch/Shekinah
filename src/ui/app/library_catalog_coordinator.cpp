@@ -38,6 +38,14 @@ void LibraryCatalogCoordinator::refresh(LibraryDockWidget& library) {
             library.add_sermon(sermon);
         }
     }
+
+    const auto media_records = session_.list_media();
+    if (media_records) {
+        for (const auto& media : *media_records) {
+            library.add_media(media);
+        }
+    }
+
 }
 
 }  // namespace shekinah::ui

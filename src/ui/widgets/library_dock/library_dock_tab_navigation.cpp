@@ -42,6 +42,8 @@ void LibraryDockWidget::setup_tab_navigation(QWidget* toolbar, FlowLayout* toolb
         QStringLiteral("Songs (0)"), QStringLiteral("library-tab-songs"), LibraryGlyph::songs_tab, 1);
     sermons_tab_button_ = make_tab_btn(
         QStringLiteral("Sermons (0)"), QStringLiteral("library-tab-sermons"), LibraryGlyph::sermons_tab, 2);
+    media_tab_button_ = make_tab_btn(
+        QStringLiteral("Media (0)"), QStringLiteral("library-tab-media"), LibraryGlyph::media_tab, 3);
     assets_tab_button_->setChecked(true);
     QObject::connect(tab_group_, &QButtonGroup::idClicked, this, [this](int id) {
         if (id == 0) {
@@ -50,6 +52,8 @@ void LibraryDockWidget::setup_tab_navigation(QWidget* toolbar, FlowLayout* toolb
             show_songs();
         } else if (id == 2) {
             show_sermons();
+        } else if (id == 3) {
+            show_media();
         }
     });
     toolbar_layout->addWidget(tab_bar);
