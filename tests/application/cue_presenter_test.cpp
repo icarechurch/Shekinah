@@ -69,3 +69,17 @@ TEST_CASE("sermon cue presentation creates numbered image slides") {
     REQUIRE(presented.quick_cues[1].label == "Slide 2");
     REQUIRE(presented.quick_cues[1].summary.empty());
 }
+
+TEST_CASE("media cue presentation creates one direct media cue") {
+    const MediaCue media{MediaId{"media"}, "Welcome announcement", AssetId{"video"}};
+    const auto presented = build_media_cue_presentation(media, [](const AssetId& asset) {
+        return std::filesystem::path{"media"} / asset.value;
+    });
+
+    REQUIRE(presented.title == "Welcome announcement");
+    REQUIRE(presented.cues.size() == 1);
+    REQUIRE(presented.cues.front().id == MediaCue::cue_id());
+    REQUIRE(presented.cues.front().background_path == std::filesystem::path{"media/video"});
+    REQUIRE_FALSE(presented.cues.front().show_text);
+    REQUIRE(presented.quick_cues.front().label == "Welcome announcement");
+}

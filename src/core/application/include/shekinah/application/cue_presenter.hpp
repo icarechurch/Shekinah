@@ -43,5 +43,7 @@ using AssetPathResolver =
     const domain::Song& song, const AssetPathResolver& resolve_asset_path = {});
 [[nodiscard]] CuePresentationSet build_sermon_cue_presentation(
     const domain::SermonDeck& sermon, const AssetPathResolver& resolve_asset_path = {});
+[[nodiscard]] CuePresentationSet build_media_cue_presentation(
+    const domain::MediaCue& media, const AssetPathResolver& resolve_asset_path = {});
 
 }  // namespace shekinah::application

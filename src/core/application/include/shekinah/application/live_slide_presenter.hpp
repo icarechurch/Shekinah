@@ -25,5 +25,7 @@ struct LiveSlidePresentation {
     const domain::Song& song, const domain::CueId& cue);
 [[nodiscard]] LiveSlidePresentation build_live_sermon_presentation(
     const domain::SermonDeck& sermon, const domain::CueId& cue);
+[[nodiscard]] LiveSlidePresentation build_live_media_presentation(
+    const domain::MediaCue& media, const domain::CueId& cue);
 
 }  // namespace shekinah::application

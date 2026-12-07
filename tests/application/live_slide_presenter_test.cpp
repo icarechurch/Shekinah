@@ -76,3 +76,15 @@ TEST_CASE("live Sermon presentation exposes numbered navigation and image media"
     REQUIRE(presented.next_section == "Slide 2");
     REQUIRE(presented.next_summary == "Next sermon slide");
 }
+
+TEST_CASE("live Media presentation exposes its direct asset") {
+    const MediaCue media{MediaId{"media"}, "Welcome announcement", AssetId{"video"}};
+    const auto presented = build_live_media_presentation(media, MediaCue::cue_id());
+
+    REQUIRE(presented.item_title == "Welcome announcement");
+    REQUIRE(presented.slide_index == 1);
+    REQUIRE(presented.total_slides == 1);
+    REQUIRE(presented.section == "Media");
+    REQUIRE(presented.background_asset == AssetId{"video"});
+    REQUIRE(presented.slide_text.empty());
+}
