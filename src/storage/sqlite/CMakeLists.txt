@@ -34,6 +34,7 @@ add_library(shekinah_storage STATIC
     song_repository_writes.cpp
     internal/sqlite_song_repository.hpp
     internal/sqlite_sermon_repository.hpp
+    include/shekinah/storage/media_repository.hpp
     internal/sqlite_asset_repository.hpp
     internal/sqlite_content_archive_repository.hpp
     internal/sqlite_service_order_repository.hpp

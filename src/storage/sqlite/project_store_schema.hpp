@@ -69,6 +69,12 @@ CREATE TABLE IF NOT EXISTS sermon_slides(
     image_asset_id TEXT NOT NULL REFERENCES assets(id),
     UNIQUE(sermon_id, ordinal)
 );
+CREATE TABLE IF NOT EXISTS media_cues(
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    asset_id TEXT NOT NULL REFERENCES assets(id),
+    archived INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS service_orders(
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
