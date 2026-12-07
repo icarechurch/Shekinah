@@ -4,6 +4,7 @@
 #include "internal/sqlite_content_archive_repository.hpp"
 #include "internal/sqlite_playlist_repository.hpp"
 #include "internal/sqlite_sermon_repository.hpp"
+#include "internal/sqlite_media_repository.hpp"
 #include "internal/sqlite_service_order_repository.hpp"
 #include "internal/sqlite_song_repository.hpp"
 
@@ -29,6 +30,7 @@ domain::Status ProjectSession::open(const std::filesystem::path& root) {
     store_ = std::make_unique<ProjectStore>(std::move(opened.value()));
     songs_ = std::make_unique<SqliteSongRepository>(*store_);
     sermons_ = std::make_unique<SqliteSermonRepository>(*store_);
+    media_ = std::make_unique<SqliteMediaRepository>(*store_);
     assets_ = std::make_unique<SqliteAssetRepository>(*store_);
     playlists_ = std::make_unique<SqlitePlaylistRepository>(*store_);
     service_orders_ = std::make_unique<SqliteServiceOrderRepository>(*store_);
@@ -145,6 +147,30 @@ domain::Result<std::vector<domain::SermonDeck>> ProjectSession::list_sermons() c
     return sermons_->list_decks();
 }
 
+domain::Result<domain::MediaCue> ProjectSession::save_media(const domain::MediaCue& media) {
+    if (media_ == nullptr) {
+        return domain::Result<domain::MediaCue>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before saving media cues"});
+    }
+    return media_->save_media(media);
+}
+
+domain::Result<domain::MediaCue> ProjectSession::load_media(const domain::MediaId& id) const {
+    if (media_ == nullptr) {
+        return domain::Result<domain::MediaCue>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before loading media cues"});
+    }
+    return media_->load_media(id);
+}
+
+domain::Result<std::vector<domain::MediaCue>> ProjectSession::list_media() const {
+    if (media_ == nullptr) {
+        return domain::Result<std::vector<domain::MediaCue>>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before listing media cues"});
+    }
+    return media_->list_media();
+}
+
 domain::Result<std::vector<domain::Playlist>> ProjectSession::list_playlists() const {
     if (playlists_ == nullptr) {
         return domain::Result<std::vector<domain::Playlist>>::fail(
@@ -255,6 +281,7 @@ void ProjectSession::close() noexcept {
     playlists_.reset();
     service_orders_.reset();
     assets_.reset();
+    media_.reset();
     sermons_.reset();
     songs_.reset();
     store_.reset();

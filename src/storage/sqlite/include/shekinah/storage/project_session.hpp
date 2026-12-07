@@ -15,6 +15,7 @@ class ProjectStore;
 class AssetImporter;
 class AssetRepository;
 class ContentArchiveRepository;
+class MediaRepository;
 class SermonRepository;
 class SermonDeckImporter;
 class PlaylistRepository;
@@ -51,6 +52,9 @@ public:
     domain::Result<domain::SermonDeck> save_sermon(const domain::SermonDeck& sermon);
     domain::Result<domain::SermonDeck> load_sermon(const domain::SermonId& id) const;
     domain::Result<std::vector<domain::SermonDeck>> list_sermons() const;
+    domain::Result<domain::MediaCue> save_media(const domain::MediaCue& media);
+    domain::Result<domain::MediaCue> load_media(const domain::MediaId& id) const;
+    domain::Result<std::vector<domain::MediaCue>> list_media() const;
     domain::Result<std::vector<domain::Playlist>> list_playlists() const;
     domain::Status ensure_playlist(const domain::PlaylistId& id, std::string title);
     domain::Result<domain::Playlist> create_playlist(
@@ -81,6 +85,7 @@ private:
     std::unique_ptr<ProjectStore> store_;
     std::unique_ptr<SongRepository> songs_;
     std::unique_ptr<SermonRepository> sermons_;
+    std::unique_ptr<MediaRepository> media_;
     std::unique_ptr<AssetRepository> assets_;
     std::unique_ptr<PlaylistRepository> playlists_;
     std::unique_ptr<ServiceOrderRepository> service_orders_;

@@ -29,6 +29,14 @@ TEST_CASE("project session opens a project and exposes typed feature boundaries"
     REQUIRE(imported_sermon);
     REQUIRE(session.load_sermon(imported_sermon->id));
 
+    const shekinah::domain::MediaCue media{
+        shekinah::domain::MediaId{"session-media"}, "Welcome", imported_asset->id};
+    REQUIRE(session.save_media(media));
+    REQUIRE(session.load_media(media.id));
+    const auto media_list = session.list_media();
+    REQUIRE(media_list);
+    REQUIRE(media_list->front() == media);
+
     const shekinah::domain::Song song{
         shekinah::domain::SongId{"session-song"},
         "Session Song",
@@ -62,6 +70,7 @@ TEST_CASE("project session close releases the project boundary") {
     REQUIRE(session.root().empty());
     REQUIRE_FALSE(session.load_song(shekinah::domain::SongId{"closed-song"}));
     REQUIRE_FALSE(session.load_sermon(shekinah::domain::SermonId{"closed-sermon"}));
+    REQUIRE_FALSE(session.load_media(shekinah::domain::MediaId{"closed-media"}));
     REQUIRE_FALSE(session.list_assets());
     REQUIRE_FALSE(session.load_service_order(shekinah::domain::ServiceOrderId{"closed-order"}));
 }
