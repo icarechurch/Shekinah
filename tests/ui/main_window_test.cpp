@@ -11,6 +11,7 @@
 #include <QMessageBox>
 #include <QMenu>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QTest>
 #include <QTimer>
 
@@ -24,6 +25,8 @@
 #include "shekinah/ui/operator_page.hpp"
 #include "shekinah/ui/playlist_name_dialog.hpp"
 #include "shekinah/ui/service_order_widget.hpp"
+#include "shekinah/ui/stage_output_window.hpp"
+#include "shekinah/storage/project_session.hpp"
 #include "presentation_control_coordinator.hpp"
 #include "test_project.hpp"
 #include "window_resource_coordinator.hpp"
@@ -86,6 +89,46 @@ TEST_CASE("main window exposes project and presentation actions") {
         QKeySequence{Qt::Key_F1}));
     REQUIRE(require_action(QStringLiteral("edit-stage-notes"))->text() ==
             QStringLiteral("Edit Stage Notes..."));
+}
+
+TEST_CASE("main window stage output persists its project timer") {
+    ensure_qapplication();
+    auto project = TestProject::create();
+    {
+        ShekinahWindow window;
+        REQUIRE(window.open_project(project.root() / "Sunday"));
+
+        auto* show_stage = window.findChild<QAction*>(QStringLiteral("show-stage-output-window"));
+        REQUIRE(show_stage != nullptr);
+        show_stage->trigger();
+
+        StageOutputWindow* stage_window = nullptr;
+        for (auto* top_level : QApplication::topLevelWidgets()) {
+            if (top_level != nullptr &&
+                top_level->objectName() == QStringLiteral("stage-output-window")) {
+                stage_window = static_cast<StageOutputWindow*>(top_level);
+                break;
+            }
+        }
+        REQUIRE(stage_window != nullptr);
+        auto* duration = stage_window->findChild<QSpinBox*>(QStringLiteral("stage-timer-duration"));
+        auto* start_pause = stage_window->findChild<QPushButton*>(
+            QStringLiteral("stage-timer-start-pause"));
+        REQUIRE(duration != nullptr);
+        REQUIRE(start_pause != nullptr);
+
+        duration->setValue(3);
+        start_pause->click();
+        REQUIRE(stage_window->stage_widget()->timer().running);
+    }
+
+    shekinah::storage::ProjectSession session;
+    REQUIRE(session.open(project.root() / "Sunday"));
+    const auto timer = session.load_stage_timer();
+    REQUIRE(timer);
+    REQUIRE(timer->total_seconds == 180);
+    REQUIRE(timer->elapsed_seconds == 0);
+    REQUIRE(timer->running);
 }
 
 TEST_CASE("main window creates an active blank playlist from the toolbar") {
