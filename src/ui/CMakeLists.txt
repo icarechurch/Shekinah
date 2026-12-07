@@ -283,6 +283,8 @@ add_library(shekinah_ui STATIC
     widgets/cue_grid/cue_grid_style.cpp
     widgets/cue_grid/cue_grid_overlay.hpp
     widgets/cue_grid/include/shekinah/ui/cue_view.hpp
+    widgets/stage_output/include/shekinah/ui/stage_output_widget.hpp
+    widgets/stage_output/stage_output_widget.cpp
 )
 
 target_include_directories(shekinah_ui
@@ -294,6 +296,7 @@ target_include_directories(shekinah_ui
         ${CMAKE_CURRENT_SOURCE_DIR}/features/manage_playlist/include
         ${CMAKE_CURRENT_SOURCE_DIR}/widgets/library_dock/include
         ${CMAKE_CURRENT_SOURCE_DIR}/widgets/service_order/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/widgets/stage_output/include
         ${CMAKE_CURRENT_SOURCE_DIR}/support/include
         ${CMAKE_CURRENT_SOURCE_DIR}/features/edit_song/include
         ${CMAKE_CURRENT_SOURCE_DIR}/features/edit_sermon/include
