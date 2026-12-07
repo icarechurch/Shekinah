@@ -203,6 +203,18 @@ struct StageNotes {
     friend bool operator==(const StageNotes&, const StageNotes&) = default;
 };
 
+struct StageTimer {
+    std::int64_t total_seconds{0};
+    std::int64_t elapsed_seconds{0};
+    bool running{false};
+
+    [[nodiscard]] std::int64_t remaining_seconds() const noexcept {
+        return total_seconds > elapsed_seconds ? total_seconds - elapsed_seconds : 0;
+    }
+
+    friend bool operator==(const StageTimer&, const StageTimer&) = default;
+};
+
 using ServiceOrderItem = PlaylistItem;
 
 struct CueRef {

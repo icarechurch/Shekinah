@@ -40,11 +40,19 @@ TEST_CASE("project session opens a project and exposes typed feature boundaries"
     const shekinah::domain::StageNotes notes{"Welcome the congregation"};
     REQUIRE(session.save_stage_notes(notes));
     REQUIRE(session.load_stage_notes()->text == notes.text);
+    const shekinah::domain::StageTimer timer{900, 135, true};
+    REQUIRE(session.save_stage_timer(timer));
+    REQUIRE(*session.load_stage_timer() == timer);
+    REQUIRE(timer.remaining_seconds() == 765);
+    REQUIRE_FALSE(session.save_stage_timer(shekinah::domain::StageTimer{60, 61, false}));
     session.close();
     REQUIRE(session.open(project.root() / "Sunday"));
     const auto restored_notes = session.load_stage_notes();
     REQUIRE(restored_notes);
     REQUIRE(*restored_notes == notes);
+    const auto restored_timer = session.load_stage_timer();
+    REQUIRE(restored_timer);
+    REQUIRE(*restored_timer == timer);
 
     const shekinah::domain::Song song{
         shekinah::domain::SongId{"session-song"},
@@ -80,6 +88,7 @@ TEST_CASE("project session close releases the project boundary") {
     REQUIRE_FALSE(session.load_song(shekinah::domain::SongId{"closed-song"}));
     REQUIRE_FALSE(session.load_sermon(shekinah::domain::SermonId{"closed-sermon"}));
     REQUIRE_FALSE(session.load_media(shekinah::domain::MediaId{"closed-media"}));
+    REQUIRE_FALSE(session.load_stage_timer());
     REQUIRE_FALSE(session.list_assets());
     REQUIRE_FALSE(session.load_service_order(shekinah::domain::ServiceOrderId{"closed-order"}));
 }

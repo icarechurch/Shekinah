@@ -22,6 +22,7 @@ class PlaylistRepository;
 class ServiceOrderRepository;
 class SongRepository;
 class StageNotesRepository;
+class StageTimerRepository;
 
 class ProjectSession final {
 public:
@@ -58,6 +59,8 @@ public:
     domain::Result<std::vector<domain::MediaCue>> list_media() const;
     domain::Result<domain::StageNotes> load_stage_notes() const;
     domain::Result<domain::StageNotes> save_stage_notes(const domain::StageNotes& notes);
+    domain::Result<domain::StageTimer> load_stage_timer() const;
+    domain::Result<domain::StageTimer> save_stage_timer(const domain::StageTimer& timer);
     domain::Result<std::vector<domain::Playlist>> list_playlists() const;
     domain::Status ensure_playlist(const domain::PlaylistId& id, std::string title);
     domain::Result<domain::Playlist> create_playlist(
@@ -96,6 +99,7 @@ private:
     std::unique_ptr<AssetImporter> asset_importer_;
     std::unique_ptr<SermonDeckImporter> sermon_importer_;
     std::unique_ptr<StageNotesRepository> stage_notes_;
+    std::unique_ptr<StageTimerRepository> stage_timer_;
 };
 
 }  // namespace shekinah::storage

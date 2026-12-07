@@ -8,6 +8,7 @@
 #include "internal/sqlite_service_order_repository.hpp"
 #include "internal/sqlite_song_repository.hpp"
 #include "internal/sqlite_stage_notes_repository.hpp"
+#include "internal/sqlite_stage_timer_repository.hpp"
 
 #include "shekinah/storage/project_store.hpp"
 #include "shekinah/storage/asset_importer.hpp"
@@ -33,6 +34,7 @@ domain::Status ProjectSession::open(const std::filesystem::path& root) {
     sermons_ = std::make_unique<SqliteSermonRepository>(*store_);
     media_ = std::make_unique<SqliteMediaRepository>(*store_);
     stage_notes_ = std::make_unique<SqliteStageNotesRepository>(*store_);
+    stage_timer_ = std::make_unique<SqliteStageTimerRepository>(*store_);
     assets_ = std::make_unique<SqliteAssetRepository>(*store_);
     playlists_ = std::make_unique<SqlitePlaylistRepository>(*store_);
     service_orders_ = std::make_unique<SqliteServiceOrderRepository>(*store_);
@@ -190,6 +192,23 @@ domain::Result<domain::StageNotes> ProjectSession::save_stage_notes(
     return stage_notes_->save_stage_notes(notes);
 }
 
+domain::Result<domain::StageTimer> ProjectSession::load_stage_timer() const {
+    if (stage_timer_ == nullptr) {
+        return domain::Result<domain::StageTimer>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before loading the stage timer"});
+    }
+    return stage_timer_->load_stage_timer();
+}
+
+domain::Result<domain::StageTimer> ProjectSession::save_stage_timer(
+    const domain::StageTimer& timer) {
+    if (stage_timer_ == nullptr) {
+        return domain::Result<domain::StageTimer>::fail(
+            {domain::ErrorCode::storage_failure, "Open a project before saving the stage timer"});
+    }
+    return stage_timer_->save_stage_timer(timer);
+}
+
 domain::Result<std::vector<domain::Playlist>> ProjectSession::list_playlists() const {
     if (playlists_ == nullptr) {
         return domain::Result<std::vector<domain::Playlist>>::fail(
@@ -301,6 +320,7 @@ void ProjectSession::close() noexcept {
     service_orders_.reset();
     assets_.reset();
     media_.reset();
+    stage_timer_.reset();
     stage_notes_.reset();
     sermons_.reset();
     songs_.reset();

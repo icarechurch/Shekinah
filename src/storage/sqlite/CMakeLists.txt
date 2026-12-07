@@ -13,6 +13,7 @@ add_library(shekinah_storage STATIC
     content_repository_service_order.cpp
     media_repository.cpp
     stage_notes_repository.cpp
+    stage_timer_repository.cpp
     project_store.cpp
     project_store_schema.hpp
     project_store_transactions.cpp
@@ -39,8 +40,10 @@ add_library(shekinah_storage STATIC
     internal/sqlite_sermon_repository.hpp
     internal/sqlite_media_repository.hpp
     internal/sqlite_stage_notes_repository.hpp
+    internal/sqlite_stage_timer_repository.hpp
     include/shekinah/storage/media_repository.hpp
     include/shekinah/storage/stage_notes_repository.hpp
+    include/shekinah/storage/stage_timer_repository.hpp
     internal/sqlite_asset_repository.hpp
     internal/sqlite_content_archive_repository.hpp
     internal/sqlite_service_order_repository.hpp
