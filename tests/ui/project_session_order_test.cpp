@@ -331,6 +331,28 @@ TEST_CASE("cue refresh projection preserves empty-selection title semantics") {
     REQUIRE(loaded.views.cues.size() == 1);
 }
 
+TEST_CASE("cue refresh projection loads reusable media cues") {
+    auto project = TestProject::create();
+    shekinah::storage::ProjectSession session;
+    REQUIRE(session.open(project.root() / "Sunday"));
+    const auto source = project.root() / "announcement.png";
+    std::ofstream{source, std::ios::binary} << "image fixture";
+    const auto asset = session.import_asset_file(source);
+    REQUIRE(asset);
+    REQUIRE(session.save_media(shekinah::domain::MediaCue{
+        shekinah::domain::MediaId{"media-a"}, "Welcome", asset->id}));
+
+    shekinah::ui::CuePresentationCoordinator cue_presentation{session};
+    shekinah::ui::CueRefreshCoordinator refresh_coordinator{cue_presentation};
+    const auto loaded = refresh_coordinator.refresh(
+        shekinah::domain::ContentRef::media("media-a"));
+
+    REQUIRE(loaded.active_presentation_title.has_value());
+    REQUIRE(*loaded.active_presentation_title == QStringLiteral("Welcome"));
+    REQUIRE(loaded.views.cues.size() == 1);
+    REQUIRE_FALSE(loaded.views.cues.front().show_text);
+}
+
 TEST_CASE("program status projection keeps live cue aligned with selected content") {
     shekinah::application::PresentationService presentation;
     const shekinah::domain::Song first{

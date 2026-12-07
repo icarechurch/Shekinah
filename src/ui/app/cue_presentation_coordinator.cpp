@@ -39,6 +39,15 @@ domain::Result<application::CuePresentationSet> CuePresentationCoordinator::load
             application::build_song_cue_presentation(*song, resolve_asset_path));
     }
 
+    if (content.kind == domain::ContentKind::media) {
+        const auto media = session_.load_media(std::get<domain::MediaId>(content.id));
+        if (!media) {
+            return domain::Result<application::CuePresentationSet>::fail(media.error());
+        }
+        return domain::Result<application::CuePresentationSet>::ok(
+            application::build_media_cue_presentation(*media, resolve_asset_path));
+    }
+
     const auto sermon = session_.load_sermon(std::get<domain::SermonId>(content.id));
     if (!sermon) {
         return domain::Result<application::CuePresentationSet>::fail(sermon.error());
