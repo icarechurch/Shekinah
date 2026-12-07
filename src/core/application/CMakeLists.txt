@@ -7,6 +7,7 @@ add_library(shekinah_application STATIC
     live_slide_song_presenter.cpp
     live_slide_sermon_presenter.cpp
     live_slide_media_presenter.cpp
+    stage_output.cpp
     presentation_service.cpp
     presentation_service_content_registry.cpp
     presentation_service_backgrounds.cpp
