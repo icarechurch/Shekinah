@@ -1,0 +1,106 @@
+#pragma once
+
+#include "shekinah/domain/model.hpp"
+#include "shekinah/domain/result.hpp"
+
+#include <QHostAddress>
+#include <QObject>
+#include <QTcpServer>
+#include <QTcpSocket>
+
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace shekinah::remote {
+
+inline constexpr int kRemoteApiVersion = 1;
+
+struct RemoteServiceOrderItem {
+    std::string id;
+    std::string title;
+    std::string content_kind;
+    std::string content_id;
+    int slide_count{0};
+    bool is_live{false};
+};
+
+struct RemoteLiveCue {
+    std::string content_kind;
+    std::string content_id;
+    std::string cue_id;
+};
+
+struct RemoteControlSnapshot {
+    std::uint64_t revision{0};
+    bool project_open{false};
+    std::string project_title;
+    std::optional<std::string> active_playlist_id;
+    std::vector<RemoteServiceOrderItem> service_order;
+    std::optional<std::string> selected_item_id;
+    std::string program_mode{"clear"};
+    std::optional<RemoteLiveCue> live_cue;
+    bool show_background{true};
+    bool show_text{true};
+    bool output_safety_locked{false};
+};
+
+enum class RemoteCommandKind {
+    select_service_item,
+    take_live,
+    previous,
+    next,
+    clear_screen,
+    clear_text_layer,
+    blackout,
+};
+
+struct RemoteCommand {
+    RemoteCommandKind kind{RemoteCommandKind::next};
+    std::string service_order_item_id;
+    std::string cue_id;
+    std::optional<std::uint64_t> expected_revision;
+};
+
+struct RemoteServerOptions {
+    QHostAddress bind_address{QHostAddress::LocalHost};
+    quint16 port{47922};
+    QString token;
+};
+
+class RemoteControlServer final : public QObject {
+    Q_OBJECT
+
+public:
+    using SnapshotProvider = std::function<RemoteControlSnapshot()>;
+    using CommandHandler = std::function<domain::Status(const RemoteCommand&)>;
+
+    explicit RemoteControlServer(QObject* parent = nullptr);
+    ~RemoteControlServer() override;
+
+    [[nodiscard]] domain::Status start(RemoteServerOptions options,
+                                       SnapshotProvider snapshot_provider,
+                                       CommandHandler command_handler);
+    void stop() noexcept;
+
+    [[nodiscard]] bool is_running() const noexcept { return server_.isListening(); }
+    [[nodiscard]] quint16 port() const noexcept { return server_.serverPort(); }
+    [[nodiscard]] const QString& token() const noexcept { return token_; }
+    [[nodiscard]] const QHostAddress& bind_address() const noexcept { return bind_address_; }
+
+private:
+    void accept_connections();
+    void read_socket(QTcpSocket* socket);
+    void disconnect_socket(QTcpSocket* socket);
+
+    QTcpServer server_;
+    QHash<QTcpSocket*, QByteArray> request_buffers_;
+    QHostAddress bind_address_{QHostAddress::LocalHost};
+    QString token_;
+    SnapshotProvider snapshot_provider_;
+    CommandHandler command_handler_;
+};
+
+}  // namespace shekinah::remote

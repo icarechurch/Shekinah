@@ -31,7 +31,7 @@ add_custom_target(shekinah_hotspots
     VERBATIM
 )
 
-find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui Widgets Multimedia MultimediaWidgets Test)
+find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui Widgets Network Multimedia MultimediaWidgets Test)
 find_package(SQLite3 REQUIRED)
 find_package(OpenSSL REQUIRED COMPONENTS Crypto)
 find_package(Catch2 3 CONFIG REQUIRED)
@@ -53,6 +53,7 @@ add_subdirectory(src/core/domain)
 add_subdirectory(src/storage/sqlite)
 add_subdirectory(src/media)
 add_subdirectory(src/core/application)
+add_subdirectory(src/remote)
 add_subdirectory(src/ui)
 add_subdirectory(tests)
 
