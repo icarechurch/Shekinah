@@ -100,6 +100,7 @@ private:
     void insert_asset_at_slide_position(std::size_t index, domain::AssetId asset);
     void choose_background(const domain::CueId& cue);
     void import_asset();
+    void export_project_backup();
     void create_media_cue(domain::AssetId asset);
     void edit_stage_notes();
     void import_song_text();

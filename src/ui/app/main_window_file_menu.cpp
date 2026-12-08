@@ -6,6 +6,8 @@
 #include <QMenu>
 #include <QMenuBar>
 
+#include "shekinah/storage/project_backup.hpp"
+
 namespace shekinah::ui {
 
 void ShekinahWindow::configure_file_menu() {
@@ -32,6 +34,11 @@ void ShekinahWindow::configure_file_menu() {
     close_project_action->setObjectName(QStringLiteral("close-project"));
     QObject::connect(close_project_action, &QAction::triggered, this, [this] {
         close_project();
+    });
+    auto* export_backup_action = file_menu->addAction(QStringLiteral("Export Project Backup..."));
+    export_backup_action->setObjectName(QStringLiteral("export-project-backup"));
+    QObject::connect(export_backup_action, &QAction::triggered, this, [this] {
+        export_project_backup();
     });
 }
 

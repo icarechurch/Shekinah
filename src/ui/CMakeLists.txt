@@ -52,6 +52,7 @@ add_library(shekinah_ui STATIC
     app/main_window_asset_import_dialog.cpp
     app/main_window_background_dialog.cpp
     app/main_window_asset_imports.cpp
+    app/main_window_backup.cpp
     app/main_window_media_creation.cpp
     app/main_window_stage_notes.cpp
     app/main_window_asset_slide_insertion.cpp
