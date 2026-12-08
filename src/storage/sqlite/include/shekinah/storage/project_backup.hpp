@@ -13,6 +13,9 @@ public:
         const std::filesystem::path& project_root) const;
     [[nodiscard]] domain::Result<domain::ProjectBackupManifest> inspect_bundle(
         const std::filesystem::path& bundle_root) const;
+    [[nodiscard]] domain::Status export_project(
+        const std::filesystem::path& project_root,
+        const std::filesystem::path& bundle_root) const;
 };
 
 }  // namespace shekinah::storage

@@ -1,6 +1,7 @@
 #include "shekinah/storage/project_backup.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <fstream>
 #include <nlohmann/json.hpp>
 #include <utility>
@@ -66,6 +67,37 @@ domain::Result<domain::ProjectBackupManifest> decode_manifest(
     } catch (const nlohmann::json::exception&) {
         return failure(domain::ErrorCode::invalid_input, "Backup manifest is malformed");
     }
+}
+
+domain::Status write_manifest(
+    const std::filesystem::path& manifest_path,
+    const domain::ProjectBackupManifest& manifest) {
+    std::ofstream output{manifest_path};
+    if (!output) {
+        return domain::Status::fail(
+            {domain::ErrorCode::io_failure, "Could not create backup manifest"});
+    }
+    nlohmann::json files = nlohmann::json::array();
+    for (const auto& file : manifest.files) {
+        files.push_back({{"path", file.relative_path}, {"size_bytes", file.size_bytes}});
+    }
+    output << nlohmann::json{
+                    {"format", kManifestFormat},
+                    {"format_version", manifest.format_version},
+                    {"project_title", manifest.project_title},
+                    {"files", std::move(files)}}
+                    .dump(2);
+    if (!output) {
+        return domain::Status::fail(
+            {domain::ErrorCode::io_failure, "Could not write backup manifest"});
+    }
+    return domain::success();
+}
+
+std::filesystem::path temporary_bundle_path(const std::filesystem::path& destination) {
+    const auto tick = std::chrono::steady_clock::now().time_since_epoch().count();
+    return destination.parent_path() /
+           (destination.filename().string() + ".tmp-" + std::to_string(tick));
 }
 
 }  // namespace
@@ -134,6 +166,64 @@ domain::Result<domain::ProjectBackupManifest> ProjectBackupService::inspect_bund
         }
     }
     return decoded;
+}
+
+domain::Status ProjectBackupService::export_project(
+    const std::filesystem::path& project_root,
+    const std::filesystem::path& bundle_root) const {
+    const auto inspected = inspect_project(project_root);
+    if (!inspected) {
+        return domain::Status::fail(inspected.error());
+    }
+    std::error_code error;
+    if (std::filesystem::exists(bundle_root, error) || error) {
+        return domain::Status::fail(
+            {domain::ErrorCode::invalid_input, "Backup destination already exists"});
+    }
+    if (bundle_root.empty() || bundle_root.filename().empty()) {
+        return domain::Status::fail(
+            {domain::ErrorCode::invalid_input, "Backup destination is invalid"});
+    }
+    if (!std::filesystem::create_directories(bundle_root.parent_path(), error) && error) {
+        return domain::Status::fail(
+            {domain::ErrorCode::io_failure, "Could not create backup destination parent"});
+    }
+
+    const auto temporary = temporary_bundle_path(bundle_root);
+    std::filesystem::remove_all(temporary, error);
+    error.clear();
+    std::filesystem::create_directories(temporary / "assets", error);
+    if (error) {
+        return domain::Status::fail(
+            {domain::ErrorCode::io_failure, "Could not create temporary backup"});
+    }
+    const auto cleanup = [&] {
+        std::error_code cleanup_error;
+        std::filesystem::remove_all(temporary, cleanup_error);
+    };
+    for (const auto& file : inspected->files) {
+        const auto source = project_root / std::filesystem::path{file.relative_path};
+        const auto target = temporary / std::filesystem::path{file.relative_path};
+        std::filesystem::create_directories(target.parent_path(), error);
+        if (error || !std::filesystem::copy_file(
+                          source, target, std::filesystem::copy_options::overwrite_existing, error) ||
+            error) {
+            cleanup();
+            return domain::Status::fail(
+                {domain::ErrorCode::io_failure, "Could not copy project file to backup"});
+        }
+    }
+    if (const auto written = write_manifest(temporary / kManifestFileName, *inspected); !written) {
+        cleanup();
+        return written;
+    }
+    std::filesystem::rename(temporary, bundle_root, error);
+    if (error) {
+        cleanup();
+        return domain::Status::fail(
+            {domain::ErrorCode::io_failure, "Could not finalize backup destination"});
+    }
+    return domain::success();
 }
 
 }  // namespace shekinah::storage

@@ -49,3 +49,22 @@ TEST_CASE("project backup inspection rejects traversal and missing files") {
     write_manifest(bundle, {{{"path", "shekinah.sqlite"}, {"size_bytes", 99}}});
     REQUIRE_FALSE(service.inspect_bundle(bundle));
 }
+
+TEST_CASE("project backup export creates an atomic portable bundle") {
+    auto project = TestProject::create();
+    const auto source = project.root() / "Sunday";
+    std::filesystem::create_directories(source / "assets");
+    std::ofstream{source / "shekinah.sqlite"} << "database";
+    std::ofstream{source / "assets" / "welcome.png"} << "welcome";
+    const auto bundle = project.root() / "exports" / "Sunday Backup";
+
+    shekinah::storage::ProjectBackupService service;
+    REQUIRE(service.export_project(source, bundle));
+    REQUIRE(std::filesystem::is_regular_file(bundle / "manifest.json"));
+    REQUIRE(std::filesystem::is_regular_file(bundle / "shekinah.sqlite"));
+    REQUIRE(std::filesystem::is_regular_file(bundle / "assets" / "welcome.png"));
+    const auto inspected = service.inspect_bundle(bundle);
+    REQUIRE(inspected);
+    REQUIRE(inspected->files.size() == 2);
+    REQUIRE_FALSE(service.export_project(source, bundle));
+}
