@@ -114,6 +114,12 @@ add_executable(shekinah_application_tests
 target_link_libraries(shekinah_application_tests PRIVATE shekinah_application Catch2::Catch2WithMain)
 shekinah_register_test(shekinah_application_tests application)
 
+add_executable(shekinah_remote_tests
+    remote/remote_control_server_test.cpp
+)
+target_link_libraries(shekinah_remote_tests PRIVATE shekinah_remote Qt6::Test Catch2::Catch2WithMain)
+shekinah_register_test(shekinah_remote_tests remote)
+
 add_custom_target(shekinah_all_tests
     DEPENDS
         shekinah_smoke_tests
@@ -125,4 +131,5 @@ add_custom_target(shekinah_all_tests
         shekinah_e2e_tests
         shekinah_performance_tests
         shekinah_application_tests
+        shekinah_remote_tests
 )

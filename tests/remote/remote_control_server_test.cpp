@@ -1,0 +1,154 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include <QCoreApplication>
+#include <QEventLoop>
+#include <QHostAddress>
+#include <QTcpSocket>
+
+#include <nlohmann/json.hpp>
+
+#include <functional>
+#include <string>
+
+#include "shekinah/remote/remote_control_server.hpp"
+
+namespace {
+
+using Json = nlohmann::json;
+
+QCoreApplication& ensure_qcore_application() {
+    static int argc = 1;
+    static char application_name[] = "shekinah_remote_control_tests";
+    static char* argv[] = {application_name, nullptr};
+    static QCoreApplication application{argc, argv};
+    return application;
+}
+
+Json request(shekinah::remote::RemoteControlServer& server,
+             QByteArray method,
+             QByteArray target,
+             QByteArray body = {},
+             QByteArray token = {}) {
+    QTcpSocket socket;
+    socket.connectToHost(QHostAddress::LocalHost, server.port());
+    REQUIRE(socket.waitForConnected(1000));
+
+    QByteArray message = method + " " + target + " HTTP/1.1\r\nHost: localhost\r\n";
+    if (!token.isEmpty()) {
+        message += "Authorization: Bearer " + token + "\r\n";
+    }
+    if (!body.isEmpty()) {
+        message += "Content-Type: application/json\r\nContent-Length: " +
+                   QByteArray::number(body.size()) + "\r\n";
+    }
+    message += "Connection: close\r\n\r\n" + body;
+    REQUIRE(socket.write(message) == message.size());
+    REQUIRE(socket.waitForBytesWritten(1000));
+
+    QByteArray response;
+    for (int attempt = 0; attempt < 50 && socket.state() != QAbstractSocket::UnconnectedState;
+         ++attempt) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+        response += socket.readAll();
+        if (socket.bytesAvailable() == 0 && !socket.waitForReadyRead(50)) {
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+        }
+    }
+    response += socket.readAll();
+    const auto separator = response.indexOf("\r\n\r\n");
+    INFO(response.toStdString());
+    REQUIRE(separator >= 0);
+    return Json::parse(response.mid(separator + 4).toStdString());
+}
+
+shekinah::remote::RemoteControlSnapshot snapshot_with_revision(std::uint64_t revision) {
+    shekinah::remote::RemoteControlSnapshot snapshot;
+    snapshot.revision = revision;
+    snapshot.project_open = true;
+    snapshot.project_title = "Sunday";
+    snapshot.service_order.push_back({"item-1", "Welcome", "song", "song-1", 2, false});
+    snapshot.program_mode = "clear";
+    return snapshot;
+}
+
+}  // namespace
+
+TEST_CASE("remote health is public while state requires the pairing token") {
+    ensure_qcore_application();
+    shekinah::remote::RemoteControlServer server;
+    auto snapshot = snapshot_with_revision(7);
+    REQUIRE(server.start(
+        shekinah::remote::RemoteServerOptions{QHostAddress::LocalHost, 0, "test-token"},
+        [&] { return snapshot; },
+        [](const shekinah::remote::RemoteCommand&) { return shekinah::domain::success(); }));
+
+    const auto health = request(server, "GET", "/api/v1/health");
+    REQUIRE(health["ok"] == true);
+    REQUIRE(health["api_version"] == shekinah::remote::kRemoteApiVersion);
+
+    const auto unauthorized = request(server, "GET", "/api/v1/state");
+    REQUIRE(unauthorized["ok"] == false);
+    REQUIRE(unauthorized["error"]["code"] == "unauthorized");
+
+    const auto state = request(server, "GET", "/api/v1/state", {}, "test-token");
+    REQUIRE(state["ok"] == true);
+    REQUIRE(state["state"]["revision"] == 7);
+    REQUIRE(state["state"]["service_order"].size() == 1);
+    REQUIRE(state["state"]["service_order"][0]["title"] == "Welcome");
+    server.stop();
+}
+
+TEST_CASE("remote commands enforce revisions and return the resulting state") {
+    ensure_qcore_application();
+    shekinah::remote::RemoteControlServer server;
+    auto snapshot = snapshot_with_revision(3);
+    int handled = 0;
+    REQUIRE(server.start(
+        shekinah::remote::RemoteServerOptions{QHostAddress::LocalHost, 0, "command-token"},
+        [&] { return snapshot; },
+        [&](const shekinah::remote::RemoteCommand& command) {
+            REQUIRE(command.kind == shekinah::remote::RemoteCommandKind::select_service_item);
+            REQUIRE(command.service_order_item_id == "item-1");
+            ++handled;
+            ++snapshot.revision;
+            snapshot.selected_item_id = "item-1";
+            return shekinah::domain::success();
+        }));
+
+    const auto stale = request(
+        server, "POST", "/api/v1/commands",
+        R"({"type":"select_service_item","service_order_item_id":"item-1","expected_revision":2})",
+        "command-token");
+    REQUIRE(stale["ok"] == false);
+    REQUIRE(stale["error"]["code"] == "stale_revision");
+    REQUIRE(handled == 0);
+
+    const auto accepted = request(
+        server, "POST", "/api/v1/commands",
+        R"({"type":"select_service_item","service_order_item_id":"item-1","expected_revision":3})",
+        "command-token");
+    REQUIRE(accepted["ok"] == true);
+    REQUIRE(accepted["state"]["revision"] == 4);
+    REQUIRE(accepted["state"]["selected_item_id"] == "item-1");
+    REQUIRE(handled == 1);
+    server.stop();
+}
+
+TEST_CASE("remote command parser rejects malformed and unsupported requests") {
+    ensure_qcore_application();
+    shekinah::remote::RemoteControlServer server;
+    REQUIRE(server.start(
+        shekinah::remote::RemoteServerOptions{QHostAddress::LocalHost, 0, "parser-token"},
+        [] { return shekinah::remote::RemoteControlSnapshot{}; },
+        [](const shekinah::remote::RemoteCommand&) { return shekinah::domain::success(); }));
+
+    const auto malformed = request(server, "POST", "/api/v1/commands", "not-json", "parser-token");
+    REQUIRE(malformed["ok"] == false);
+    REQUIRE(malformed["error"]["code"] == "invalid_json");
+
+    const auto unsupported = request(
+        server, "POST", "/api/v1/commands", R"({"type":"delete_project"})", "parser-token");
+    REQUIRE(unsupported["ok"] == false);
+    REQUIRE(unsupported["error"]["code"] == "invalid_command");
+    server.stop();
+}
