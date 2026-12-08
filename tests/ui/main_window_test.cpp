@@ -484,7 +484,7 @@ TEST_CASE("presentation control coordinator owns operator commands") {
     REQUIRE(controls.next());
     REQUIRE(presentation.program().live_cue->cue == shekinah::domain::CueId{"cue-2"});
 
-    controls.black();
+    REQUIRE(controls.black());
     REQUIRE(presentation.program().mode == shekinah::domain::ProgramMode::black);
     controls.clear();
     REQUIRE(presentation.program().mode == shekinah::domain::ProgramMode::clear);

@@ -34,16 +34,31 @@ void PresentationControlCoordinator::clear() noexcept {
     presentation_.clear();
 }
 
-void PresentationControlCoordinator::clear_screen() noexcept {
+domain::Status PresentationControlCoordinator::clear_screen() {
+    if (const auto authorized = output_safety_.authorize(
+            domain::OutputSafetyOperation::clear_screen); !authorized) {
+        return authorized;
+    }
     presentation_.clear_screen();
+    return domain::success();
 }
 
-void PresentationControlCoordinator::clear_text_layer() noexcept {
+domain::Status PresentationControlCoordinator::clear_text_layer() {
+    if (const auto authorized = output_safety_.authorize(
+            domain::OutputSafetyOperation::clear_text_layer); !authorized) {
+        return authorized;
+    }
     presentation_.clear_text_layer();
+    return domain::success();
 }
 
-void PresentationControlCoordinator::black() noexcept {
+domain::Status PresentationControlCoordinator::black() {
+    if (const auto authorized = output_safety_.authorize(
+            domain::OutputSafetyOperation::blackout); !authorized) {
+        return authorized;
+    }
     presentation_.black();
+    return domain::success();
 }
 
 }  // namespace shekinah::ui

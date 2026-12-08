@@ -40,12 +40,14 @@ void ShekinahWindow::configure_operator() {
         }
     });
     operator_page_->set_clear_handler([this] {
-        operator_services_->presentation_control().clear_screen();
-        update_program_status();
+        if (operator_services_->presentation_control().clear_screen()) {
+            update_program_status();
+        }
     });
     operator_page_->set_black_handler([this] {
-        operator_services_->presentation_control().black();
-        update_program_status();
+        if (operator_services_->presentation_control().black()) {
+            update_program_status();
+        }
     });
     operator_page_->set_inspect_live_handler([this] {
         const auto& program = presentation_.program();

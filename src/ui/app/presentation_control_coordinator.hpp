@@ -2,6 +2,7 @@
 
 #include "shekinah/domain/model.hpp"
 #include "shekinah/domain/result.hpp"
+#include "shekinah/application/output_safety.hpp"
 
 namespace shekinah::application {
 class PresentationService;
@@ -18,12 +19,16 @@ public:
     [[nodiscard]] domain::Status previous();
     [[nodiscard]] domain::Status next();
     void clear() noexcept;
-    void clear_screen() noexcept;
-    void clear_text_layer() noexcept;
-    void black() noexcept;
+    [[nodiscard]] domain::Status clear_screen();
+    [[nodiscard]] domain::Status clear_text_layer();
+    [[nodiscard]] domain::Status black();
+    [[nodiscard]] application::OutputSafetyController& output_safety() noexcept {
+        return output_safety_;
+    }
 
 private:
     application::PresentationService& presentation_;
+    application::OutputSafetyController output_safety_;
 };
 
 }  // namespace shekinah::ui

@@ -48,21 +48,24 @@ void ShekinahWindow::configure_presentation_menu() {
                             });
     add_presentation_action(QStringLiteral("Clear Screen"), QStringLiteral("clear-program"),
                             QList<QKeySequence>{QKeySequence{Qt::Key_Escape}}, [this] {
-                                operator_services_->presentation_control().clear_screen();
-                                update_program_status();
+                                if (operator_services_->presentation_control().clear_screen()) {
+                                    update_program_status();
+                                }
                             });
     add_presentation_action(QStringLiteral("Clear Text Layer"), QStringLiteral("clear-text-layer"),
                             QList<QKeySequence>{QKeySequence{Qt::Key_F2}}, [this] {
-                                operator_services_->presentation_control().clear_text_layer();
-                                update_program_status();
+                                if (operator_services_->presentation_control().clear_text_layer()) {
+                                    update_program_status();
+                                }
                             });
     add_presentation_action(QStringLiteral("Blackout"), QStringLiteral("blackout"),
                             QList<QKeySequence>{
                                 QKeySequence{Qt::Key_F1},
                                 QKeySequence{Qt::Key_B},
                             }, [this] {
-                                operator_services_->presentation_control().black();
-                                update_program_status();
+                                if (operator_services_->presentation_control().black()) {
+                                    update_program_status();
+                                }
                             });
     presentation_menu->addSeparator();
     add_presentation_action(QStringLiteral("Edit Stage Notes..."), QStringLiteral("edit-stage-notes"),
