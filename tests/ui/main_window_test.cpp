@@ -93,6 +93,9 @@ TEST_CASE("main window exposes project and presentation actions") {
         QKeySequence{Qt::Key_F1}));
     REQUIRE(require_action(QStringLiteral("edit-stage-notes"))->text() ==
             QStringLiteral("Edit Stage Notes..."));
+    auto* safety_lock = require_action(QStringLiteral("output-safety-lock"));
+    REQUIRE(safety_lock->isCheckable());
+    REQUIRE_FALSE(safety_lock->isChecked());
 }
 
 TEST_CASE("main window stage output persists its project timer") {

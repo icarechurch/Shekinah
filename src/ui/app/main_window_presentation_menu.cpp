@@ -5,6 +5,7 @@
 #include <QKeySequence>
 #include <QMenu>
 #include <QMenuBar>
+#include <QStatusBar>
 
 #include "operator_feature_services.hpp"
 #include "presentation_control_coordinator.hpp"
@@ -48,14 +49,22 @@ void ShekinahWindow::configure_presentation_menu() {
                             });
     add_presentation_action(QStringLiteral("Clear Screen"), QStringLiteral("clear-program"),
                             QList<QKeySequence>{QKeySequence{Qt::Key_Escape}}, [this] {
-                                if (operator_services_->presentation_control().clear_screen()) {
+                                const auto result = operator_services_->presentation_control().clear_screen();
+                                if (result) {
                                     update_program_status();
+                                } else {
+                                    statusBar()->showMessage(
+                                        QString::fromStdString(result.error().message), 5000);
                                 }
                             });
     add_presentation_action(QStringLiteral("Clear Text Layer"), QStringLiteral("clear-text-layer"),
                             QList<QKeySequence>{QKeySequence{Qt::Key_F2}}, [this] {
-                                if (operator_services_->presentation_control().clear_text_layer()) {
+                                const auto result = operator_services_->presentation_control().clear_text_layer();
+                                if (result) {
                                     update_program_status();
+                                } else {
+                                    statusBar()->showMessage(
+                                        QString::fromStdString(result.error().message), 5000);
                                 }
                             });
     add_presentation_action(QStringLiteral("Blackout"), QStringLiteral("blackout"),
@@ -63,10 +72,26 @@ void ShekinahWindow::configure_presentation_menu() {
                                 QKeySequence{Qt::Key_F1},
                                 QKeySequence{Qt::Key_B},
                             }, [this] {
-                                if (operator_services_->presentation_control().black()) {
+                                const auto result = operator_services_->presentation_control().black();
+                                if (result) {
                                     update_program_status();
+                                } else {
+                                    statusBar()->showMessage(
+                                        QString::fromStdString(result.error().message), 5000);
                                 }
                             });
+    auto* safety_action = presentation_menu->addAction(QStringLiteral("Output Safety Lock"));
+    safety_action->setObjectName(QStringLiteral("output-safety-lock"));
+    safety_action->setCheckable(true);
+    safety_action->setChecked(
+        operator_services_->presentation_control().output_safety().state().locked);
+    QObject::connect(safety_action, &QAction::toggled, this, [this](bool locked) {
+        operator_services_->presentation_control().output_safety().set_locked(locked);
+        statusBar()->showMessage(
+            locked ? QStringLiteral("Output safety lock enabled")
+                   : QStringLiteral("Output safety lock disabled"),
+            4000);
+    });
     presentation_menu->addSeparator();
     add_presentation_action(QStringLiteral("Edit Stage Notes..."), QStringLiteral("edit-stage-notes"),
                             {}, [this] { edit_stage_notes(); });

@@ -9,6 +9,8 @@
 #include "shekinah/ui/operator_page.hpp"
 #include "shekinah/ui/program_status_widget.hpp"
 
+#include <QStatusBar>
+
 namespace shekinah::ui {
 
 void ShekinahWindow::configure_operator() {
@@ -40,13 +42,19 @@ void ShekinahWindow::configure_operator() {
         }
     });
     operator_page_->set_clear_handler([this] {
-        if (operator_services_->presentation_control().clear_screen()) {
+        const auto result = operator_services_->presentation_control().clear_screen();
+        if (result) {
             update_program_status();
+        } else {
+            statusBar()->showMessage(QString::fromStdString(result.error().message), 5000);
         }
     });
     operator_page_->set_black_handler([this] {
-        if (operator_services_->presentation_control().black()) {
+        const auto result = operator_services_->presentation_control().black();
+        if (result) {
             update_program_status();
+        } else {
+            statusBar()->showMessage(QString::fromStdString(result.error().message), 5000);
         }
     });
     operator_page_->set_inspect_live_handler([this] {
