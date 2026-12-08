@@ -44,6 +44,7 @@ The project is intentionally focused on the needs of I Care Balaybay Mountain Ch
 - **Stage / confidence output:** Show the current and next service context, project stage notes, and a persistent countdown timer in a movable or monitor-specific full-screen window.
 - **Project backup and recovery:** Export validated portable project bundles, restore only into new folders, and keep a replaceable autosave copy beside the active project.
 - **Output safety:** Lock destructive clear and blackout commands while leaving normal cue operation available.
+- **Remote control (#4A):** Expose a localhost-only, token-protected API for a separate remote operator application.
 - **Slide editing:** Inspect, edit, duplicate, reorder, and delete Song or Sermon slides where supported by the current UI.
 - **Slide typography:** Choose an installed font, explicit or automatic font size, bold/italic styling, and text alignment per Song slide; the setting is saved and used in previews and Audience Output.
 - **Local project storage:** Persist project content and metadata in SQLite while keeping media files in the project asset store.
@@ -143,6 +144,9 @@ notes, and the project countdown timer, see the [Stage Output guide](docs/stage-
 For project backup, restore, autosave recovery copies, and the output safety
 lock, see the [Project Backup and Output Safety guide](docs/project-backup.md).
 
+For the Shekinah-side remote-control API and the separate React client boundary,
+see the [Remote Control API guide](docs/remote-control.md).
+
 The current operator flow is:
 
 1. Create or open a project folder.
@@ -153,6 +157,7 @@ The current operator flow is:
 6. Use **Show Audience Output** to open the separate output window.
 7. Use **Window → Stage Output** to open the confidence monitor, choose its target monitor, or hide it; use **Presentation → Edit Stage Notes...** for service-specific stage instructions.
 8. Export or restore a project from **File**, and enable **Presentation → Output Safety Lock** before unattended operation.
+9. Start the local remote server from **Remote Control** only when a separate remote operator is needed; use **Show Pairing Token** to connect the React client.
 
 To customize a Song slide, right-click its cue and choose **Open Inspector**. The Font list is populated from fonts available on the current computer; **Auto (fit)** keeps the existing automatic sizing behavior. Saved typography follows the slide into the cue grid, operator preview, and Audience Output.
 
