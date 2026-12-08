@@ -26,6 +26,7 @@ add_library(shekinah_application STATIC
     song_text_importer.cpp
     playlist_name_policy.cpp
     playlist_selection_policy.cpp
+    output_safety.cpp
 )
 
 target_include_directories(shekinah_application

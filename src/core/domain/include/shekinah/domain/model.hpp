@@ -242,6 +242,14 @@ struct CueRef {
 
 enum class ProgramMode { cue, clear, black };
 
+enum class OutputSafetyOperation { clear_screen, clear_text_layer, blackout };
+
+struct OutputSafetyState {
+    bool locked{false};
+
+    friend bool operator==(const OutputSafetyState&, const OutputSafetyState&) = default;
+};
+
 struct ProgramState {
     ProgramMode mode{ProgramMode::clear};
     std::optional<CueRef> live_cue;

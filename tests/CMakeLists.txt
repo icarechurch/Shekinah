@@ -109,6 +109,7 @@ add_executable(shekinah_application_tests
     application/song_text_importer_test.cpp
     application/playlist_name_policy_test.cpp
     application/playlist_selection_policy_test.cpp
+    application/output_safety_test.cpp
 )
 target_link_libraries(shekinah_application_tests PRIVATE shekinah_application Catch2::Catch2WithMain)
 shekinah_register_test(shekinah_application_tests application)

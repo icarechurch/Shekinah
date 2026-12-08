@@ -13,6 +13,7 @@ enum class ErrorCode {
     storage_failure,
     unsupported_media,
     copy_failed,
+    output_locked,
 };
 
 struct Error {
