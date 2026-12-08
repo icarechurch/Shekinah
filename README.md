@@ -146,6 +146,7 @@ lock, see the [Project Backup and Output Safety guide](docs/project-backup.md).
 
 For the Shekinah-side remote-control API and the separate React client boundary,
 see the [Remote Control API guide](docs/remote-control.md).
+The Figma-first #4B handoff is documented in the [frontend design spec](docs/superpowers/specs/2026-12-09-remote-frontend-figma-design.md).
 
 The current operator flow is:
 

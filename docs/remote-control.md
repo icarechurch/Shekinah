@@ -114,3 +114,11 @@ React browser client. Each request is independent and the server closes the
 HTTP connection after its response. The client should poll state or request a
 fresh state after every accepted command; push/event streaming is deferred
 until the initial contract is proven.
+
+## Frontend design handoff
+
+The first #4B deliverable is a frontend-only Figma prototype. See the
+[Figma-first frontend design spec](superpowers/specs/2026-12-09-remote-frontend-figma-design.md)
+and [Figma implementation plan](superpowers/plans/2026-12-09-remote-frontend-figma.md).
+The prototype is intentionally framework-neutral and may later be rebuilt in
+React, Next.js, or TanStack Start.
