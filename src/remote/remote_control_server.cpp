@@ -318,11 +318,11 @@ void RemoteControlServer::read_socket(QTcpSocket* socket) {
     }
 
     qsizetype consumed = 0;
-    int parse_error = 400;
+    int parse_error = 0;
     QByteArray parse_reason = "Bad Request";
     const auto request = parse_request(buffer, consumed, parse_error, parse_reason);
     if (!request.has_value()) {
-        if (buffer.contains("\r\n\r\n") && parse_error != 400) {
+        if (buffer.contains("\r\n\r\n") && parse_error != 0) {
             socket->write(response_bytes(json_response(
                 parse_error, parse_reason, error_json("request_invalid", "Request body is invalid"))));
             socket->disconnectFromHost();
