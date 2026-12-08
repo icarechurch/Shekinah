@@ -283,4 +283,36 @@ domain::Status ProjectBackupService::restore_project(
     return domain::success();
 }
 
+std::filesystem::path ProjectBackupService::autosave_path(
+    const std::filesystem::path& project_root) const {
+    return project_root.parent_path() /
+           (project_root.filename().string() + ".shekinah-autosave");
+}
+
+domain::Status ProjectBackupService::autosave_project(
+    const std::filesystem::path& project_root) const {
+    const auto destination = autosave_path(project_root);
+    std::error_code error;
+    std::filesystem::remove_all(destination, error);
+    if (error) {
+        return domain::Status::fail(
+            {domain::ErrorCode::io_failure, "Could not replace project autosave"});
+    }
+    return export_project(project_root, destination);
+}
+
+domain::Result<domain::ProjectBackupManifest> ProjectBackupService::inspect_autosave(
+    const std::filesystem::path& project_root) const {
+    const auto destination = autosave_path(project_root);
+    std::error_code error;
+    if (!std::filesystem::exists(destination, error)) {
+        return domain::Result<domain::ProjectBackupManifest>::fail(
+            {domain::ErrorCode::not_found, "No project autosave exists"});
+    }
+    if (error) {
+        return failure(domain::ErrorCode::io_failure, "Could not inspect project autosave");
+    }
+    return inspect_bundle(destination);
+}
+
 }  // namespace shekinah::storage

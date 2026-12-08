@@ -19,6 +19,12 @@ public:
     [[nodiscard]] domain::Status restore_project(
         const std::filesystem::path& bundle_root,
         const std::filesystem::path& project_root) const;
+    [[nodiscard]] std::filesystem::path autosave_path(
+        const std::filesystem::path& project_root) const;
+    [[nodiscard]] domain::Status autosave_project(
+        const std::filesystem::path& project_root) const;
+    [[nodiscard]] domain::Result<domain::ProjectBackupManifest> inspect_autosave(
+        const std::filesystem::path& project_root) const;
 };
 
 }  // namespace shekinah::storage

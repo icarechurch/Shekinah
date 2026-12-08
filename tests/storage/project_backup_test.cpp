@@ -86,3 +86,19 @@ TEST_CASE("project backup restore creates a new project without overwriting") {
     REQUIRE_FALSE(service.restore_project(bundle, restored));
     REQUIRE_FALSE(service.restore_project(bundle, bundle));
 }
+
+TEST_CASE("project backup keeps a replaceable autosave beside the project") {
+    auto project = TestProject::create();
+    const auto source = project.root() / "Sunday";
+    std::filesystem::create_directories(source / "assets");
+    std::ofstream{source / "shekinah.sqlite"} << "database";
+
+    shekinah::storage::ProjectBackupService service;
+    REQUIRE(service.autosave_project(source));
+    REQUIRE(std::filesystem::is_directory(service.autosave_path(source)));
+    const auto inspected = service.inspect_autosave(source);
+    REQUIRE(inspected);
+    REQUIRE(inspected->files.size() == 1);
+    REQUIRE(service.autosave_project(source));
+    REQUIRE(service.inspect_autosave(source));
+}

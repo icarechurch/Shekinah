@@ -3,6 +3,7 @@
 #include "content_id_allocator.hpp"
 #include "playlist_coordinator.hpp"
 #include "shekinah/application/presentation_service.hpp"
+#include "shekinah/storage/project_backup.hpp"
 #include "shekinah/storage/project_session.hpp"
 
 namespace shekinah::ui {
@@ -18,6 +19,10 @@ ProjectLifecycleCoordinator::ProjectLifecycleCoordinator(
       content_ids_(content_ids) {}
 
 domain::Status ProjectLifecycleCoordinator::open(const std::filesystem::path& root) {
+    if (session_.is_open()) {
+        storage::ProjectBackupService backup;
+        (void)backup.autosave_project(session_.root());
+    }
     const auto opened = session_.open(root);
     if (!opened) {
         return opened;
@@ -33,6 +38,10 @@ domain::Status ProjectLifecycleCoordinator::open(const std::filesystem::path& ro
 }
 
 void ProjectLifecycleCoordinator::close() noexcept {
+    if (session_.is_open()) {
+        storage::ProjectBackupService backup;
+        (void)backup.autosave_project(session_.root());
+    }
     session_.close();
     presentation_.reset();
 }
