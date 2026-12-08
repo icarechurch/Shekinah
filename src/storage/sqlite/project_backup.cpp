@@ -57,6 +57,9 @@ domain::Result<domain::ProjectBackupManifest> decode_manifest(
             if (!safe_relative_path(std::filesystem::path{file.relative_path})) {
                 return failure(domain::ErrorCode::invalid_input, "Backup contains an unsafe path");
             }
+            if (contains_file(manifest, file.relative_path)) {
+                return failure(domain::ErrorCode::invalid_input, "Backup contains duplicate files");
+            }
             manifest.files.push_back(std::move(file));
         }
         if (manifest.format_version != domain::kProjectBackupFormatVersion ||
@@ -222,6 +225,60 @@ domain::Status ProjectBackupService::export_project(
         cleanup();
         return domain::Status::fail(
             {domain::ErrorCode::io_failure, "Could not finalize backup destination"});
+    }
+    return domain::success();
+}
+
+domain::Status ProjectBackupService::restore_project(
+    const std::filesystem::path& bundle_root,
+    const std::filesystem::path& project_root) const {
+    const auto inspected = inspect_bundle(bundle_root);
+    if (!inspected) {
+        return domain::Status::fail(inspected.error());
+    }
+    std::error_code error;
+    if (project_root.empty() || project_root.filename().empty()) {
+        return domain::Status::fail(
+            {domain::ErrorCode::invalid_input, "Restore destination is invalid"});
+    }
+    if (std::filesystem::exists(project_root, error) || error) {
+        return domain::Status::fail(
+            {domain::ErrorCode::invalid_input, "Restore destination already exists"});
+    }
+    if (!std::filesystem::create_directories(project_root.parent_path(), error) && error) {
+        return domain::Status::fail(
+            {domain::ErrorCode::io_failure, "Could not create restore destination parent"});
+    }
+
+    const auto temporary = temporary_bundle_path(project_root);
+    std::filesystem::remove_all(temporary, error);
+    error.clear();
+    std::filesystem::create_directories(temporary / "assets", error);
+    if (error) {
+        return domain::Status::fail(
+            {domain::ErrorCode::io_failure, "Could not create temporary restore"});
+    }
+    const auto cleanup = [&] {
+        std::error_code cleanup_error;
+        std::filesystem::remove_all(temporary, cleanup_error);
+    };
+    for (const auto& file : inspected->files) {
+        const auto source = bundle_root / std::filesystem::path{file.relative_path};
+        const auto target = temporary / std::filesystem::path{file.relative_path};
+        std::filesystem::create_directories(target.parent_path(), error);
+        if (error || !std::filesystem::copy_file(
+                          source, target, std::filesystem::copy_options::overwrite_existing, error) ||
+            error) {
+            cleanup();
+            return domain::Status::fail(
+                {domain::ErrorCode::io_failure, "Could not copy backup file to project"});
+        }
+    }
+    std::filesystem::rename(temporary, project_root, error);
+    if (error) {
+        cleanup();
+        return domain::Status::fail(
+            {domain::ErrorCode::io_failure, "Could not finalize restored project"});
     }
     return domain::success();
 }

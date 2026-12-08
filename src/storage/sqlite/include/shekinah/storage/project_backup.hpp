@@ -16,6 +16,9 @@ public:
     [[nodiscard]] domain::Status export_project(
         const std::filesystem::path& project_root,
         const std::filesystem::path& bundle_root) const;
+    [[nodiscard]] domain::Status restore_project(
+        const std::filesystem::path& bundle_root,
+        const std::filesystem::path& project_root) const;
 };
 
 }  // namespace shekinah::storage

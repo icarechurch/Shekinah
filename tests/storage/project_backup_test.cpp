@@ -68,3 +68,21 @@ TEST_CASE("project backup export creates an atomic portable bundle") {
     REQUIRE(inspected->files.size() == 2);
     REQUIRE_FALSE(service.export_project(source, bundle));
 }
+
+TEST_CASE("project backup restore creates a new project without overwriting") {
+    auto project = TestProject::create();
+    const auto source = project.root() / "Sunday";
+    const auto bundle = project.root() / "Sunday Backup";
+    const auto restored = project.root() / "Restored Sunday";
+    std::filesystem::create_directories(source / "assets");
+    std::ofstream{source / "shekinah.sqlite"} << "database";
+    std::ofstream{source / "assets" / "welcome.png"} << "welcome";
+
+    shekinah::storage::ProjectBackupService service;
+    REQUIRE(service.export_project(source, bundle));
+    REQUIRE(service.restore_project(bundle, restored));
+    REQUIRE(std::filesystem::is_regular_file(restored / "shekinah.sqlite"));
+    REQUIRE(std::filesystem::is_regular_file(restored / "assets" / "welcome.png"));
+    REQUIRE_FALSE(service.restore_project(bundle, restored));
+    REQUIRE_FALSE(service.restore_project(bundle, bundle));
+}
