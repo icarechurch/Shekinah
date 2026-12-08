@@ -53,6 +53,7 @@ add_library(shekinah_ui STATIC
     app/main_window_background_dialog.cpp
     app/main_window_asset_imports.cpp
     app/main_window_backup.cpp
+    app/main_window_remote.cpp
     app/main_window_media_creation.cpp
     app/main_window_stage_notes.cpp
     app/main_window_asset_slide_insertion.cpp
@@ -316,6 +317,7 @@ target_link_libraries(shekinah_ui
         shekinah_domain
         shekinah_media
         shekinah_storage
+        shekinah_remote
         Qt6::Widgets
 )
 

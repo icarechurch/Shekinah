@@ -25,6 +25,9 @@ public:
     [[nodiscard]] application::OutputSafetyController& output_safety() noexcept {
         return output_safety_;
     }
+    [[nodiscard]] const application::OutputSafetyController& output_safety() const noexcept {
+        return output_safety_;
+    }
 
 private:
     application::PresentationService& presentation_;

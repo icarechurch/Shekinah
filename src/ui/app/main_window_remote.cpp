@@ -1,0 +1,216 @@
+#include "shekinah/ui/main_window.hpp"
+
+#include "operator_feature_services.hpp"
+#include "presentation_control_coordinator.hpp"
+#include "shekinah/remote/remote_control_server.hpp"
+#include "shekinah/ui/operator_page.hpp"
+#include "shekinah/ui/service_order_view.hpp"
+#include "shekinah/ui/service_order_widget.hpp"
+
+#include <QAction>
+#include <QMessageBox>
+#include <QMenu>
+#include <QMenuBar>
+#include <QStatusBar>
+
+#include <utility>
+
+namespace shekinah::ui {
+namespace {
+
+std::string content_kind(const domain::ContentRef& content) {
+    switch (content.kind) {
+        case domain::ContentKind::song:
+            return "song";
+        case domain::ContentKind::sermon:
+            return "sermon";
+        case domain::ContentKind::media:
+            return "media";
+    }
+    return "unknown";
+}
+
+std::string content_id(const domain::ContentRef& content) {
+    return std::visit([](const auto& id) { return id.value; }, content.id);
+}
+
+std::string program_mode(domain::ProgramMode mode) {
+    switch (mode) {
+        case domain::ProgramMode::cue:
+            return "cue";
+        case domain::ProgramMode::clear:
+            return "clear";
+        case domain::ProgramMode::black:
+            return "black";
+    }
+    return "clear";
+}
+
+}  // namespace
+
+void ShekinahWindow::configure_remote_control_menu() {
+    auto* menu = menuBar()->addMenu(QStringLiteral("Remote Control"));
+    auto* start = menu->addAction(QStringLiteral("Start Local Server"));
+    start->setObjectName(QStringLiteral("remote-control-start"));
+    QObject::connect(start, &QAction::triggered, this, [this] { start_remote_control(); });
+
+    auto* stop = menu->addAction(QStringLiteral("Stop Server"));
+    stop->setObjectName(QStringLiteral("remote-control-stop"));
+    QObject::connect(stop, &QAction::triggered, this, [this] { stop_remote_control(); });
+
+    menu->addSeparator();
+    auto* pairing = menu->addAction(QStringLiteral("Show Pairing Token"));
+    pairing->setObjectName(QStringLiteral("remote-control-pairing"));
+    QObject::connect(pairing, &QAction::triggered, this, [this] { show_remote_pairing(); });
+}
+
+void ShekinahWindow::start_remote_control() {
+    if (remote_server_->is_running()) {
+        show_remote_pairing();
+        return;
+    }
+    const auto started = remote_server_->start(
+        remote::RemoteServerOptions{},
+        [this] { return remote_snapshot(); },
+        [this](const remote::RemoteCommand& command) {
+            return execute_remote_command(command);
+        });
+    if (!started) {
+        statusBar()->showMessage(QString::fromStdString(started.error().message), 5000);
+        return;
+    }
+    statusBar()->showMessage(
+        QStringLiteral("Remote control listening on localhost:%1").arg(remote_server_->port()),
+        5000);
+}
+
+void ShekinahWindow::stop_remote_control() {
+    if (!remote_server_->is_running()) {
+        statusBar()->showMessage(QStringLiteral("Remote control is not running"), 3000);
+        return;
+    }
+    remote_server_->stop();
+    statusBar()->showMessage(QStringLiteral("Remote control stopped"), 3000);
+}
+
+void ShekinahWindow::show_remote_pairing() {
+    if (!remote_server_->is_running()) {
+        statusBar()->showMessage(QStringLiteral("Start the local remote server first"), 3000);
+        return;
+    }
+    QMessageBox::information(
+        this,
+        QStringLiteral("Remote Control Pairing"),
+        QStringLiteral("Use this address in the separate React remote:\n\n"
+                       "http://127.0.0.1:%1\n\n"
+                       "Bearer token:\n%2")
+            .arg(remote_server_->port())
+            .arg(remote_server_->token()));
+}
+
+remote::RemoteControlSnapshot ShekinahWindow::remote_snapshot() const {
+    remote::RemoteControlSnapshot snapshot;
+    snapshot.revision = remote_revision_;
+    snapshot.project_open = project_open();
+    if (snapshot.project_open) {
+        snapshot.project_title = project_root().filename().string();
+    }
+    if (operator_page_ != nullptr && operator_page_->service_order_widget() != nullptr) {
+        const auto* service_order = operator_page_->service_order_widget();
+        if (const auto active = service_order->active_playlist(); active.has_value()) {
+            snapshot.active_playlist_id = active->value;
+        }
+        for (const auto& view : service_order->items()) {
+            snapshot.service_order.push_back({
+                view.item.id.value,
+                view.label.toStdString(),
+                content_kind(view.item.content),
+                content_id(view.item.content),
+                view.slide_count,
+                view.is_live,
+            });
+        }
+    }
+    if (const auto selected = presentation_.selected_item(); selected.has_value()) {
+        snapshot.selected_item_id = selected->id.value;
+    }
+    if (operator_services_ != nullptr) {
+        const auto& presentation = operator_services_->presentation_control();
+        snapshot.output_safety_locked = presentation.output_safety().state().locked;
+    }
+    const auto& program = presentation_.program();
+    snapshot.program_mode = program_mode(program.mode);
+    snapshot.show_background = program.show_background;
+    snapshot.show_text = program.show_text;
+    if (program.live_cue.has_value()) {
+        snapshot.live_cue = remote::RemoteLiveCue{
+            content_kind(program.live_cue->content),
+            content_id(program.live_cue->content),
+            program.live_cue->cue.value,
+        };
+    }
+    return snapshot;
+}
+
+domain::Status ShekinahWindow::execute_remote_command(const remote::RemoteCommand& command) {
+    if (!project_open()) {
+        return domain::Status::fail(
+            {domain::ErrorCode::invalid_input, "Open a project before using remote control"});
+    }
+    auto& controls = operator_services_->presentation_control();
+    domain::Status result = domain::success();
+    switch (command.kind) {
+        case remote::RemoteCommandKind::select_service_item:
+            result = controls.select_service_item(
+                domain::ServiceOrderItemId{command.service_order_item_id});
+            if (result) {
+                refresh_cues();
+                update_program_status();
+            }
+            break;
+        case remote::RemoteCommandKind::take_live:
+            result = controls.select_service_item(
+                domain::ServiceOrderItemId{command.service_order_item_id});
+            if (result) {
+                refresh_cues();
+                result = controls.take_live(domain::CueId{command.cue_id});
+            }
+            if (result) {
+                update_program_status();
+            }
+            break;
+        case remote::RemoteCommandKind::previous:
+            result = controls.previous();
+            if (result) {
+                update_program_status();
+            }
+            break;
+        case remote::RemoteCommandKind::next:
+            result = controls.next();
+            if (result) {
+                update_program_status();
+            }
+            break;
+        case remote::RemoteCommandKind::clear_screen:
+            result = controls.clear_screen();
+            if (result) {
+                update_program_status();
+            }
+            break;
+        case remote::RemoteCommandKind::clear_text_layer:
+            result = controls.clear_text_layer();
+            if (result) {
+                update_program_status();
+            }
+            break;
+        case remote::RemoteCommandKind::blackout:
+            result = controls.black();
+            if (result) {
+                update_program_status();
+            }
+            break;
+    }
+    return result;
+}
+
+}  // namespace shekinah::ui

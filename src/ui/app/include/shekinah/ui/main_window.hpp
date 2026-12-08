@@ -22,6 +22,12 @@ namespace shekinah::media {
 class AudienceOutput;
 }
 
+namespace shekinah::remote {
+class RemoteControlServer;
+struct RemoteControlSnapshot;
+struct RemoteCommand;
+}
+
 class QActionGroup;
 class QTimer;
 
@@ -68,13 +74,16 @@ private:
     std::unique_ptr<AudienceOutputCoordinator> audience_output_services_;
     std::unique_ptr<StageOutputCoordinator> stage_output_services_;
     std::unique_ptr<WindowResourceServices> resource_services_;
+    std::unique_ptr<remote::RemoteControlServer> remote_server_;
     QTimer* resource_timer_{nullptr};
+    std::uint64_t remote_revision_{0};
     QActionGroup* theme_actions_{nullptr};
     media::TransitionSpec lyrics_transition_{};
     media::PerformanceProfile performance_profile_{};
     void apply_theme();
     void sync_theme_actions();
     void configure_window_actions();
+    void configure_remote_control_menu();
     void configure_window_menu();
     void configure_file_menu();
     void configure_presentation_menu();
@@ -102,6 +111,12 @@ private:
     void import_asset();
     void export_project_backup();
     void restore_project_backup();
+    void start_remote_control();
+    void stop_remote_control();
+    void show_remote_pairing();
+    [[nodiscard]] remote::RemoteControlSnapshot remote_snapshot() const;
+    [[nodiscard]] domain::Status execute_remote_command(
+        const remote::RemoteCommand& command);
     void create_media_cue(domain::AssetId asset);
     void edit_stage_notes();
     void import_song_text();

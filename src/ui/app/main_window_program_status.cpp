@@ -10,6 +10,7 @@
 namespace shekinah::ui {
 
 void ShekinahWindow::update_program_status() {
+    ++remote_revision_;
     auto projection = operator_services_->program_status().project();
     const auto program = projection.program;
     operator_services_->page_projection().apply_program_status(std::move(projection));

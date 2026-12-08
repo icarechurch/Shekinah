@@ -96,6 +96,12 @@ TEST_CASE("main window exposes project and presentation actions") {
     auto* safety_lock = require_action(QStringLiteral("output-safety-lock"));
     REQUIRE(safety_lock->isCheckable());
     REQUIRE_FALSE(safety_lock->isChecked());
+    REQUIRE(require_action(QStringLiteral("remote-control-start"))->text() ==
+            QStringLiteral("Start Local Server"));
+    REQUIRE(require_action(QStringLiteral("remote-control-stop"))->text() ==
+            QStringLiteral("Stop Server"));
+    REQUIRE(require_action(QStringLiteral("remote-control-pairing"))->text() ==
+            QStringLiteral("Show Pairing Token"));
 }
 
 TEST_CASE("main window stage output persists its project timer") {

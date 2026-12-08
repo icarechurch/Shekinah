@@ -11,6 +11,7 @@
 #include "project_feature_services.hpp"
 #include "project_operations_services.hpp"
 #include "window_resource_services.hpp"
+#include "shekinah/remote/remote_control_server.hpp"
 #include "shekinah/storage/project_session.hpp"
 
 #include <QTimer>
@@ -39,6 +40,7 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
     audience_output_services_->set_present_live_media_callback(
         [this] { present_live_media(); });
     resource_services_ = std::make_unique<WindowResourceServices>(*operator_page_);
+    remote_server_ = std::make_unique<remote::RemoteControlServer>(this);
     resource_timer_ = new QTimer{this};
     resource_timer_->setInterval(1000);
     QObject::connect(resource_timer_, &QTimer::timeout, this, [this] {

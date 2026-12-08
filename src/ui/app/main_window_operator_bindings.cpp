@@ -17,6 +17,7 @@ void ShekinahWindow::configure_operator() {
     operator_page_->set_service_order_selection_handler([this](domain::ServiceOrderItemId item_id) {
         if (operator_services_->presentation_control().select_service_item(item_id)) {
             refresh_cues();
+            update_program_status();
         }
     });
     operator_page_->set_service_order_move_handler(

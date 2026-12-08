@@ -87,6 +87,7 @@ void ShekinahWindow::configure_presentation_menu() {
         operator_services_->presentation_control().output_safety().state().locked);
     QObject::connect(safety_action, &QAction::toggled, this, [this](bool locked) {
         operator_services_->presentation_control().output_safety().set_locked(locked);
+        ++remote_revision_;
         statusBar()->showMessage(
             locked ? QStringLiteral("Output safety lock enabled")
                    : QStringLiteral("Output safety lock disabled"),
