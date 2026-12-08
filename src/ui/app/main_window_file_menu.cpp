@@ -40,6 +40,11 @@ void ShekinahWindow::configure_file_menu() {
     QObject::connect(export_backup_action, &QAction::triggered, this, [this] {
         export_project_backup();
     });
+    auto* restore_backup_action = file_menu->addAction(QStringLiteral("Restore Project Backup..."));
+    restore_backup_action->setObjectName(QStringLiteral("restore-project-backup"));
+    QObject::connect(restore_backup_action, &QAction::triggered, this, [this] {
+        restore_project_backup();
+    });
 }
 
 }  // namespace shekinah::ui

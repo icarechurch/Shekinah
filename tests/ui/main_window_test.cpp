@@ -75,6 +75,8 @@ TEST_CASE("main window exposes project and presentation actions") {
     REQUIRE(require_action(QStringLiteral("open-project"))->shortcut() == QKeySequence::Open);
     REQUIRE(require_action(QStringLiteral("export-project-backup"))->text() ==
             QStringLiteral("Export Project Backup..."));
+    REQUIRE(require_action(QStringLiteral("restore-project-backup"))->text() ==
+            QStringLiteral("Restore Project Backup..."));
     REQUIRE(require_action(QStringLiteral("previous-cue"))->shortcut() == QKeySequence{Qt::Key_PageUp});
     REQUIRE(require_action(QStringLiteral("next-cue"))->shortcut() == QKeySequence{Qt::Key_PageDown});
     REQUIRE(require_action(QStringLiteral("clear-program"))->shortcut() == QKeySequence{Qt::Key_Escape});

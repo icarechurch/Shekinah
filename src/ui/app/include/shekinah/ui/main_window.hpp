@@ -101,6 +101,7 @@ private:
     void choose_background(const domain::CueId& cue);
     void import_asset();
     void export_project_backup();
+    void restore_project_backup();
     void create_media_cue(domain::AssetId asset);
     void edit_stage_notes();
     void import_song_text();
