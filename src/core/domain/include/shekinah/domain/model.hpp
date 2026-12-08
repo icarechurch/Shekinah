@@ -215,6 +215,23 @@ struct StageTimer {
     friend bool operator==(const StageTimer&, const StageTimer&) = default;
 };
 
+inline constexpr int kProjectBackupFormatVersion = 1;
+
+struct ProjectBackupFile {
+    std::string relative_path;
+    std::uint64_t size_bytes{0};
+
+    friend bool operator==(const ProjectBackupFile&, const ProjectBackupFile&) = default;
+};
+
+struct ProjectBackupManifest {
+    int format_version{kProjectBackupFormatVersion};
+    std::string project_title;
+    std::vector<ProjectBackupFile> files;
+
+    friend bool operator==(const ProjectBackupManifest&, const ProjectBackupManifest&) = default;
+};
+
 using ServiceOrderItem = PlaylistItem;
 
 struct CueRef {

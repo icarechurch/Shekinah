@@ -15,6 +15,7 @@ shekinah_register_test(shekinah_test_support_tests support)
 
 add_executable(shekinah_domain_tests
     domain/presentation_engine_test.cpp
+    domain/backup_model_test.cpp
 )
 target_link_libraries(shekinah_domain_tests PRIVATE shekinah_domain Catch2::Catch2WithMain)
 shekinah_register_test(shekinah_domain_tests domain)
