@@ -98,6 +98,8 @@ TEST_CASE("main window exposes project and presentation actions") {
     REQUIRE_FALSE(safety_lock->isChecked());
     REQUIRE(require_action(QStringLiteral("remote-control-start"))->text() ==
             QStringLiteral("Start Local Server"));
+    REQUIRE(require_action(QStringLiteral("remote-control-start-lan"))->text() ==
+            QStringLiteral("Start LAN Server"));
     REQUIRE(require_action(QStringLiteral("remote-control-stop"))->text() ==
             QStringLiteral("Stop Server"));
     REQUIRE(require_action(QStringLiteral("remote-control-pairing"))->text() ==

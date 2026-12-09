@@ -90,6 +90,7 @@ private:
     QTimer* resource_timer_{nullptr};
     std::uint64_t remote_revision_{0};
     std::optional<RemoteLiveCueDisplayCache> remote_live_cue_display_cache_;
+    bool remote_server_lan_enabled_{false};
     QActionGroup* theme_actions_{nullptr};
     media::TransitionSpec lyrics_transition_{};
     media::PerformanceProfile performance_profile_{};
@@ -124,7 +125,7 @@ private:
     void import_asset();
     void export_project_backup();
     void restore_project_backup();
-    void start_remote_control();
+    void start_remote_control(bool lan_enabled = false);
     void stop_remote_control();
     void show_remote_pairing();
     [[nodiscard]] remote::RemoteControlSnapshot remote_snapshot() const;

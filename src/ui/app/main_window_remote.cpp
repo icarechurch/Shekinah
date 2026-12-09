@@ -13,6 +13,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QStatusBar>
+#include <QStringList>
 
 #include <algorithm>
 #include <utility>
@@ -56,6 +57,11 @@ void ShekinahWindow::configure_remote_control_menu() {
     start->setObjectName(QStringLiteral("remote-control-start"));
     QObject::connect(start, &QAction::triggered, this, [this] { start_remote_control(); });
 
+    auto* start_lan = menu->addAction(QStringLiteral("Start LAN Server"));
+    start_lan->setObjectName(QStringLiteral("remote-control-start-lan"));
+    QObject::connect(start_lan, &QAction::triggered, this,
+                     [this] { start_remote_control(true); });
+
     auto* stop = menu->addAction(QStringLiteral("Stop Server"));
     stop->setObjectName(QStringLiteral("remote-control-stop"));
     QObject::connect(stop, &QAction::triggered, this, [this] { stop_remote_control(); });
@@ -66,13 +72,29 @@ void ShekinahWindow::configure_remote_control_menu() {
     QObject::connect(pairing, &QAction::triggered, this, [this] { show_remote_pairing(); });
 }
 
-void ShekinahWindow::start_remote_control() {
+void ShekinahWindow::start_remote_control(bool lan_enabled) {
     if (remote_server_->is_running()) {
+        if (lan_enabled != remote_server_lan_enabled_) {
+            statusBar()->showMessage(
+                QStringLiteral("Stop the current remote server before changing its listener mode"),
+                5000);
+            return;
+        }
         show_remote_pairing();
         return;
     }
+    remote::RemoteServerOptions options;
+    if (lan_enabled) {
+        options.bind_addresses = remote::RemoteControlServer::recommended_bind_addresses();
+        if (options.bind_addresses.size() <= 1) {
+            statusBar()->showMessage(
+                QStringLiteral("No private IPv4 network address is available for LAN remote control"),
+                5000);
+            return;
+        }
+    }
     const auto started = remote_server_->start(
-        remote::RemoteServerOptions{},
+        std::move(options),
         [this] { return remote_snapshot(); },
         [this](const remote::RemoteCommand& command) {
             return execute_remote_command(command);
@@ -81,9 +103,20 @@ void ShekinahWindow::start_remote_control() {
         statusBar()->showMessage(QString::fromStdString(started.error().message), 5000);
         return;
     }
-    statusBar()->showMessage(
-        QStringLiteral("Remote control listening on localhost:%1").arg(remote_server_->port()),
-        5000);
+    remote_server_lan_enabled_ = lan_enabled;
+    if (lan_enabled) {
+        QStringList addresses;
+        for (const auto& address : remote_server_->listen_addresses()) {
+            addresses.push_back(address.toString());
+        }
+        statusBar()->showMessage(
+            QStringLiteral("Remote control listening on LAN: %1").arg(addresses.join(", ")),
+            5000);
+    } else {
+        statusBar()->showMessage(
+            QStringLiteral("Remote control listening on localhost:%1").arg(remote_server_->port()),
+            5000);
+    }
 }
 
 void ShekinahWindow::stop_remote_control() {
@@ -92,21 +125,33 @@ void ShekinahWindow::stop_remote_control() {
         return;
     }
     remote_server_->stop();
+    remote_server_lan_enabled_ = false;
     statusBar()->showMessage(QStringLiteral("Remote control stopped"), 3000);
 }
 
 void ShekinahWindow::show_remote_pairing() {
     if (!remote_server_->is_running()) {
-        statusBar()->showMessage(QStringLiteral("Start the local remote server first"), 3000);
+        statusBar()->showMessage(QStringLiteral("Start the remote server first"), 3000);
         return;
     }
+    QStringList addresses;
+    for (const auto& address : remote_server_->listen_addresses()) {
+        addresses.push_back(QStringLiteral("http://%1:%2")
+                                .arg(address.toString())
+                                .arg(remote_server_->port()));
+    }
+    const auto listener_mode = remote_server_lan_enabled_
+                                   ? QStringLiteral("LAN-enabled (private IPv4 addresses)")
+                                   : QStringLiteral("Local-only (this computer)");
     QMessageBox::information(
         this,
         QStringLiteral("Remote Control Pairing"),
-        QStringLiteral("Use this address in the separate React remote:\n\n"
-                       "http://127.0.0.1:%1\n\n"
-                       "Bearer token:\n%2")
-            .arg(remote_server_->port())
+        QStringLiteral("Listener mode: %1\n\n"
+                       "Use one of these addresses in Shekinah Remote:\n\n"
+                       "%2\n\n"
+                       "Bearer token:\n%3")
+            .arg(listener_mode)
+            .arg(addresses.join('\n'))
             .arg(remote_server_->token()));
 }
 
