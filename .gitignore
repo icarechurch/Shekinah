@@ -4,3 +4,4 @@ out/
 *.user
 *.user.*
 shekinah.sqlite
+.worktrees/
