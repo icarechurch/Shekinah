@@ -4,6 +4,7 @@
 #include "shekinah/domain/result.hpp"
 
 #include <QHostAddress>
+#include <QNetworkInterface>
 #include <QObject>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -26,6 +27,8 @@ struct RemoteServiceOrderItem {
     std::string content_id;
     int slide_count{0};
     bool is_live{false};
+
+    friend bool operator==(const RemoteServiceOrderItem&, const RemoteServiceOrderItem&) = default;
 };
 
 struct RemoteCue {
@@ -33,6 +36,8 @@ struct RemoteCue {
     std::string label;
     std::string summary;
     int number{0};
+
+    friend bool operator==(const RemoteCue&, const RemoteCue&) = default;
 };
 
 struct RemoteLiveCue {
@@ -42,6 +47,8 @@ struct RemoteLiveCue {
     std::string label;
     std::string summary;
     int number{0};
+
+    friend bool operator==(const RemoteLiveCue&, const RemoteLiveCue&) = default;
 };
 
 struct RemoteControlSnapshot {
@@ -57,6 +64,8 @@ struct RemoteControlSnapshot {
     bool show_background{true};
     bool show_text{true};
     bool output_safety_locked{false};
+
+    friend bool operator==(const RemoteControlSnapshot&, const RemoteControlSnapshot&) = default;
 };
 
 enum class RemoteCommandKind {
@@ -103,12 +112,15 @@ public:
     [[nodiscard]] const std::vector<QHostAddress>& listen_addresses() const noexcept {
         return listen_addresses_;
     }
+    [[nodiscard]] static bool is_lan_eligible_interface_type(
+        QNetworkInterface::InterfaceType type) noexcept;
     [[nodiscard]] static std::vector<QHostAddress> recommended_bind_addresses();
 
 private:
     void accept_connections(QTcpServer* server);
     void read_socket(QTcpSocket* socket);
     void disconnect_socket(QTcpSocket* socket);
+    [[nodiscard]] RemoteControlSnapshot current_snapshot();
 
     std::vector<std::unique_ptr<QTcpServer>> servers_;
     std::vector<QHostAddress> listen_addresses_;
@@ -117,6 +129,8 @@ private:
     QString token_;
     SnapshotProvider snapshot_provider_;
     CommandHandler command_handler_;
+    std::optional<RemoteControlSnapshot> last_snapshot_;
+    std::uint64_t revision_{0};
 };
 
 }  // namespace shekinah::remote

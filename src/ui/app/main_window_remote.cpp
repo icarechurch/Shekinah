@@ -136,6 +136,9 @@ void ShekinahWindow::show_remote_pairing() {
     }
     QStringList addresses;
     for (const auto& address : remote_server_->listen_addresses()) {
+        if (remote_server_lan_enabled_ && address.isLoopback()) {
+            continue;
+        }
         addresses.push_back(QStringLiteral("http://%1:%2")
                                 .arg(address.toString())
                                 .arg(remote_server_->port()));

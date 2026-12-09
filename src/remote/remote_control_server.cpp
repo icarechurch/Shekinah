@@ -315,6 +315,8 @@ domain::Status RemoteControlServer::start(RemoteServerOptions options,
     token_ = std::move(options.token);
     snapshot_provider_ = std::move(snapshot_provider);
     command_handler_ = std::move(command_handler);
+    last_snapshot_.reset();
+    revision_ = 0;
     return domain::success();
 }
 
@@ -336,7 +338,25 @@ void RemoteControlServer::stop() noexcept {
     port_ = 0;
     snapshot_provider_ = {};
     command_handler_ = {};
+    last_snapshot_.reset();
+    revision_ = 0;
     token_.clear();
+}
+
+RemoteControlSnapshot RemoteControlServer::current_snapshot() {
+    auto snapshot = snapshot_provider_();
+    const auto provider_revision = snapshot.revision;
+    snapshot.revision = 0;
+
+    if (!last_snapshot_.has_value()) {
+        revision_ = provider_revision;
+    } else if (*last_snapshot_ != snapshot && revision_ < std::numeric_limits<std::uint64_t>::max()) {
+        ++revision_;
+    }
+    revision_ = std::max(revision_, provider_revision);
+    last_snapshot_ = snapshot;
+    snapshot.revision = revision_;
+    return snapshot;
 }
 
 void RemoteControlServer::accept_connections(QTcpServer* server) {
@@ -355,11 +375,17 @@ void RemoteControlServer::accept_connections(QTcpServer* server) {
     }
 }
 
+bool RemoteControlServer::is_lan_eligible_interface_type(
+    QNetworkInterface::InterfaceType type) noexcept {
+    return type == QNetworkInterface::Wifi || type == QNetworkInterface::Ethernet;
+}
+
 std::vector<QHostAddress> RemoteControlServer::recommended_bind_addresses() {
     std::vector<QHostAddress> addresses{QHostAddress::LocalHost};
     for (const auto& interface : QNetworkInterface::allInterfaces()) {
         const auto flags = interface.flags();
-        if (!flags.testFlag(QNetworkInterface::IsUp) ||
+        if (!is_lan_eligible_interface_type(interface.type()) ||
+            !flags.testFlag(QNetworkInterface::IsUp) ||
             !flags.testFlag(QNetworkInterface::IsRunning) ||
             flags.testFlag(QNetworkInterface::IsLoopBack)) {
             continue;
@@ -424,7 +450,7 @@ void RemoteControlServer::read_socket(QTcpSocket* socket) {
         } else {
             response = json_response(200, "OK", Json{{"ok", true},
                                                       {"api_version", kRemoteApiVersion},
-                                                      {"state", snapshot_json(snapshot_provider_())}});
+                                                      {"state", snapshot_json(current_snapshot())}});
         }
     } else if (request->target == "/api/v1/commands" && method == "POST") {
         if (header_value(request->headers, "authorization") != "Bearer " + token_) {
@@ -438,7 +464,7 @@ void RemoteControlServer::read_socket(QTcpSocket* socket) {
                     response = json_response(400, "Bad Request",
                                              error_json("invalid_command", command.error().message));
                 } else {
-                    const auto before = snapshot_provider_();
+                    const auto before = current_snapshot();
                     if (command->expected_revision.has_value() &&
                         command->expected_revision != before.revision) {
                         response = json_response(409, "Conflict",
@@ -451,7 +477,7 @@ void RemoteControlServer::read_socket(QTcpSocket* socket) {
                         } else {
                             response = json_response(200, "OK", Json{{"ok", true},
                                                                       {"api_version", kRemoteApiVersion},
-                                                                      {"state", snapshot_json(snapshot_provider_())}});
+                                                                      {"state", snapshot_json(current_snapshot())}});
                         }
                     }
                 }

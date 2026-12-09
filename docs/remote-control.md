@@ -13,10 +13,12 @@ presenting computer. This local-only action remains the default.
 
 For a phone or tablet on the same Wi-Fi, choose **Remote Control -> Start LAN
 Server**. Shekinah listens on loopback and discovered private IPv4 addresses
-from active network interfaces. It does not bind to public or unrelated
-interfaces. Choose **Show Pairing Token** to display the listener mode, each
-reachable base URL, and the bearer token. Enter one of the private IPv4 URLs in
-the remote application. Stop the current server before changing listener mode.
+from active Wi-Fi or Ethernet interfaces. Other interface types and public
+addresses are excluded from LAN discovery. Choose **Show Pairing Token** to
+display the listener mode, usable base URLs, and bearer token. LAN mode omits
+the loopback URL so a phone or tablet cannot mistake it for a reachable address.
+Enter one of the private IPv4 URLs in the remote application. Stop the current
+server before changing listener mode.
 
 The token is generated for each server start. Store it only in the remote
 client's in-memory connection state. State and command requests require:

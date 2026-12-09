@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QEventLoop>
 #include <QHostAddress>
+#include <QNetworkInterface>
 #include <QTcpSocket>
 
 #include <nlohmann/json.hpp>
@@ -152,6 +153,36 @@ TEST_CASE("remote commands enforce revisions and return the resulting state") {
     server.stop();
 }
 
+TEST_CASE("remote snapshot changes advance revision even when provider revision is unchanged") {
+    ensure_qcore_application();
+    shekinah::remote::RemoteControlServer server;
+    auto snapshot = snapshot_with_revision(7);
+    int handled = 0;
+    REQUIRE(server.start(
+        shekinah::remote::RemoteServerOptions{{QHostAddress::LocalHost}, 0, "snapshot-token"},
+        [&] { return snapshot; },
+        [&](const shekinah::remote::RemoteCommand&) {
+            ++handled;
+            return shekinah::domain::success();
+        }));
+
+    const auto initial = request(server, "GET", "/api/v1/state", {}, "snapshot-token");
+    REQUIRE(initial["state"]["revision"] == 7);
+
+    snapshot.selected_item_cues.push_back({"cue-2", "Verse 2", "Second line", 2});
+    const auto changed = request(server, "GET", "/api/v1/state", {}, "snapshot-token");
+    REQUIRE(changed["state"]["revision"] == 8);
+    REQUIRE(changed["state"]["selected_item_cues"].size() == 2);
+
+    const auto stale = request(
+        server, "POST", "/api/v1/commands",
+        R"({"type":"select_service_item","service_order_item_id":"item-1","expected_revision":7})",
+        "snapshot-token");
+    REQUIRE(stale["error"]["code"] == "stale_revision");
+    REQUIRE(handled == 0);
+    server.stop();
+}
+
 TEST_CASE("remote command parser rejects malformed and unsupported requests") {
     ensure_qcore_application();
     shekinah::remote::RemoteControlServer server;
@@ -194,4 +225,18 @@ TEST_CASE("remote server listens on every configured address on one port") {
     }
     server.stop();
     REQUIRE_FALSE(server.is_running());
+}
+
+TEST_CASE("LAN listeners only use Wi-Fi and Ethernet network interfaces") {
+    using InterfaceType = QNetworkInterface::InterfaceType;
+    CHECK(shekinah::remote::RemoteControlServer::is_lan_eligible_interface_type(
+        InterfaceType::Wifi));
+    CHECK(shekinah::remote::RemoteControlServer::is_lan_eligible_interface_type(
+        InterfaceType::Ethernet));
+    CHECK_FALSE(shekinah::remote::RemoteControlServer::is_lan_eligible_interface_type(
+        InterfaceType::Virtual));
+    CHECK_FALSE(shekinah::remote::RemoteControlServer::is_lan_eligible_interface_type(
+        InterfaceType::Loopback));
+    CHECK_FALSE(shekinah::remote::RemoteControlServer::is_lan_eligible_interface_type(
+        InterfaceType::Unknown));
 }
