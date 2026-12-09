@@ -7,19 +7,26 @@ filesystem directly.
 
 ## Start and pair
 
-In Shekinah, choose **Remote Control -> Start Local Server**. The server binds
-to `127.0.0.1:47922` and is not enabled automatically. Choose **Show Pairing
-Token** to display the URL and bearer token for the remote application.
+The server is opt-in and is not enabled automatically. Choose **Remote Control
+-> Start Local Server** to bind only to `127.0.0.1:47922` for use on the
+presenting computer. This local-only action remains the default.
+
+For a phone or tablet on the same Wi-Fi, choose **Remote Control -> Start LAN
+Server**. Shekinah listens on loopback and discovered private IPv4 addresses
+from active network interfaces. It does not bind to public or unrelated
+interfaces. Choose **Show Pairing Token** to display the listener mode, each
+reachable base URL, and the bearer token. Enter one of the private IPv4 URLs in
+the remote application. Stop the current server before changing listener mode.
 
 The token is generated for each server start. Store it only in the remote
-client's in-memory connection state. All routes except health require:
+client's in-memory connection state. State and command requests require:
 
 ```text
 Authorization: Bearer <token>
 ```
 
-The current MVP is localhost-only. LAN binding, account login, and internet
-access are intentionally outside this slice.
+LAN access is limited to the local network and still requires the bearer token.
+There is no account login or internet listener.
 
 ## Routes
 
@@ -47,13 +54,32 @@ Returns the current authoritative presentation snapshot. The response contains
 - `revision`: monotonically increasing state revision;
 - `project_open`, `project_title`;
 - `active_playlist_id` and `service_order`;
-- `selected_item_id`;
+- `selected_item_id` and `selected_item_cues`;
 - `program_mode`: `cue`, `clear`, or `black`;
-- `live_cue`, when a cue is live, with content kind, content ID, and cue ID;
+- `live_cue`, when a cue is live, with content kind, content ID, cue ID,
+  label, summary, and ordinal number;
 - `show_background`, `show_text`, and `output_safety_locked`.
 
 Service-order items contain `id`, `title`, `content_kind`, `content_id`,
 `slide_count`, and `is_live`.
+
+Each selected cue contains `id`, `label`, `summary`, and `number`. For example:
+
+```json
+{
+  "selected_item_cues": [
+    {"id": "cue-2", "label": "Chorus", "summary": "All my life", "number": 2}
+  ],
+  "live_cue": {
+    "content_kind": "song",
+    "content_id": "song-1",
+    "cue_id": "cue-2",
+    "label": "Chorus",
+    "summary": "All my life",
+    "number": 2
+  }
+}
+```
 
 The snapshot contains identifiers and display data only. It never exposes
 SQLite paths, imported asset paths, or arbitrary filesystem operations.
@@ -85,9 +111,12 @@ error code `stale_revision` if it does not match the latest snapshot:
 }
 ```
 
-The client should fetch state again before retrying a stale command. Output
-clear and blackout commands continue to use Shekinah's native Output Safety
-Lock; a locked command returns HTTP `422` with error code `command_rejected`.
+The client should fetch state again before retrying a stale command. The output
+safety lock is read-only in this API. The remote displays
+`output_safety_locked` and disables protected controls while Shekinah reports
+it as locked. Shekinah remains the only place to change the lock. Protected
+clear screen, clear text layer, and blackout commands still return HTTP `422`
+with error code `command_rejected` when rejected by Shekinah.
 
 ## Error responses
 
@@ -109,16 +138,16 @@ state, `422` command rejection, and `5xx` transport/server failure visibly.
 
 ## CORS and connection lifecycle
 
-The server returns permissive CORS headers for local development, including the
-React browser client. Each request is independent and the server closes the
-HTTP connection after its response. The client should poll state or request a
-fresh state after every accepted command; push/event streaming is deferred
-until the initial contract is proven.
+The server returns permissive CORS headers for the browser and Capacitor client.
+Each request is independent and the server closes the HTTP connection after its
+response. The client polls state while connected and replaces its snapshot
+after each accepted command; push/event streaming is deferred.
 
 ## Frontend design handoff
 
-The first #4B deliverable is a frontend-only Figma prototype. See the
-[Figma-first frontend design spec](superpowers/specs/2026-12-09-remote-frontend-figma-design.md)
+The #4B visual handoff remains the reference for the remote's layout and
+interaction design. The connected application uses the HTTP contract above.
+See the [Figma-first frontend design spec](superpowers/specs/2026-12-09-remote-frontend-figma-design.md)
 and [Figma implementation plan](superpowers/plans/2026-12-09-remote-frontend-figma.md).
 The prototype is intentionally framework-neutral and may later be rebuilt in
 React, Next.js, or TanStack Start.
