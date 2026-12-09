@@ -66,6 +66,18 @@ public:
     [[nodiscard]] ThemeId theme() const noexcept;
 
 private:
+    struct RemoteCueDisplay {
+        std::string id;
+        std::string label;
+        std::string summary;
+        int number{0};
+    };
+    struct RemoteLiveCueDisplayCache {
+        std::string content_kind;
+        std::string content_id;
+        std::vector<RemoteCueDisplay> cues;
+    };
+
     OperatorPage* operator_page_{nullptr};
     LibraryDockWidget* library_dock_{nullptr};
     application::PresentationService presentation_;
@@ -77,6 +89,7 @@ private:
     std::unique_ptr<remote::RemoteControlServer> remote_server_;
     QTimer* resource_timer_{nullptr};
     std::uint64_t remote_revision_{0};
+    std::optional<RemoteLiveCueDisplayCache> remote_live_cue_display_cache_;
     QActionGroup* theme_actions_{nullptr};
     media::TransitionSpec lyrics_transition_{};
     media::PerformanceProfile performance_profile_{};

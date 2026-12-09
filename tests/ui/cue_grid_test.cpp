@@ -221,6 +221,21 @@ TEST_CASE("cue grid marks only the matching card live") {
     REQUIRE(grid.findChild<QWidget*>(QStringLiteral("cue-two"))->property("cue-live").toBool() == true);
 }
 
+TEST_CASE("cue grid exposes the current cue display views") {
+    ensure_qapplication();
+    CueGridWidget grid;
+    CueView cue{CueId{"cue-1"}, "Verse", "First line", 1};
+    cue.footer_label = QStringLiteral("Verse One");
+    grid.set_cues({cue});
+
+    const auto& cues = grid.cues();
+    REQUIRE(cues.size() == 1);
+    REQUIRE(cues[0].id == CueId{"cue-1"});
+    REQUIRE(cues[0].footer_label == QStringLiteral("Verse One"));
+    REQUIRE(cues[0].summary == QStringLiteral("First line"));
+    REQUIRE(cues[0].number == 1);
+}
+
 TEST_CASE("cue card paints checkerboard when no background is assigned") {
     ensure_qapplication();
     CueGridWidget grid;

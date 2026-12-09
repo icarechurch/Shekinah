@@ -3,6 +3,7 @@
 #include "operator_feature_services.hpp"
 #include "presentation_control_coordinator.hpp"
 #include "shekinah/remote/remote_control_server.hpp"
+#include "shekinah/ui/cue_grid_widget.hpp"
 #include "shekinah/ui/operator_page.hpp"
 #include "shekinah/ui/service_order_view.hpp"
 #include "shekinah/ui/service_order_widget.hpp"
@@ -13,6 +14,7 @@
 #include <QMenuBar>
 #include <QStatusBar>
 
+#include <algorithm>
 #include <utility>
 
 namespace shekinah::ui {
@@ -131,6 +133,16 @@ remote::RemoteControlSnapshot ShekinahWindow::remote_snapshot() const {
             });
         }
     }
+    if (operator_page_ != nullptr && operator_page_->cue_grid() != nullptr) {
+        for (const auto& cue : operator_page_->cue_grid()->cues()) {
+            snapshot.selected_item_cues.push_back({
+                cue.id.value,
+                (cue.footer_label.isEmpty() ? cue.section : cue.footer_label).toStdString(),
+                cue.summary.toStdString(),
+                cue.number,
+            });
+        }
+    }
     if (const auto selected = presentation_.selected_item(); selected.has_value()) {
         snapshot.selected_item_id = selected->id.value;
     }
@@ -143,10 +155,32 @@ remote::RemoteControlSnapshot ShekinahWindow::remote_snapshot() const {
     snapshot.show_background = program.show_background;
     snapshot.show_text = program.show_text;
     if (program.live_cue.has_value()) {
+        const auto live_content_kind = content_kind(program.live_cue->content);
+        const auto live_content_id = content_id(program.live_cue->content);
+        const auto live_cue_id = program.live_cue->cue.value;
+        std::string label;
+        std::string summary;
+        int number = 0;
+        if (remote_live_cue_display_cache_.has_value() &&
+            remote_live_cue_display_cache_->content_kind == live_content_kind &&
+            remote_live_cue_display_cache_->content_id == live_content_id) {
+            const auto cue = std::find_if(
+                remote_live_cue_display_cache_->cues.begin(),
+                remote_live_cue_display_cache_->cues.end(),
+                [&](const auto& candidate) { return candidate.id == live_cue_id; });
+            if (cue != remote_live_cue_display_cache_->cues.end()) {
+                label = cue->label;
+                summary = cue->summary;
+                number = cue->number;
+            }
+        }
         snapshot.live_cue = remote::RemoteLiveCue{
-            content_kind(program.live_cue->content),
-            content_id(program.live_cue->content),
-            program.live_cue->cue.value,
+            live_content_kind,
+            live_content_id,
+            live_cue_id,
+            std::move(label),
+            std::move(summary),
+            number,
         };
     }
     return snapshot;
