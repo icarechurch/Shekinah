@@ -67,7 +67,11 @@ shekinah::remote::RemoteControlSnapshot snapshot_with_revision(std::uint64_t rev
     snapshot.project_open = true;
     snapshot.project_title = "Sunday";
     snapshot.service_order.push_back({"item-1", "Welcome", "song", "song-1", 2, false});
+    snapshot.selected_item_id = "item-1";
+    snapshot.selected_item_cues.push_back({"cue-1", "Verse 1", "First line", 1});
     snapshot.program_mode = "clear";
+    snapshot.live_cue = shekinah::remote::RemoteLiveCue{
+        "song", "song-1", "cue-1", "Verse 1", "First line", 1};
     return snapshot;
 }
 
@@ -95,6 +99,18 @@ TEST_CASE("remote health is public while state requires the pairing token") {
     REQUIRE(state["state"]["revision"] == 7);
     REQUIRE(state["state"]["service_order"].size() == 1);
     REQUIRE(state["state"]["service_order"][0]["title"] == "Welcome");
+    REQUIRE(state["state"].contains("selected_item_cues"));
+    REQUIRE(state["state"]["selected_item_cues"].size() == 1);
+    REQUIRE(state["state"]["selected_item_cues"][0]["id"] == "cue-1");
+    REQUIRE(state["state"]["selected_item_cues"][0]["label"] == "Verse 1");
+    REQUIRE(state["state"]["selected_item_cues"][0]["summary"] == "First line");
+    REQUIRE(state["state"]["selected_item_cues"][0]["number"] == 1);
+    REQUIRE(state["state"]["live_cue"]["content_kind"] == "song");
+    REQUIRE(state["state"]["live_cue"]["content_id"] == "song-1");
+    REQUIRE(state["state"]["live_cue"]["cue_id"] == "cue-1");
+    REQUIRE(state["state"]["live_cue"]["label"] == "Verse 1");
+    REQUIRE(state["state"]["live_cue"]["summary"] == "First line");
+    REQUIRE(state["state"]["live_cue"]["number"] == 1);
     server.stop();
 }
 

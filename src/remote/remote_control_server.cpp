@@ -57,11 +57,19 @@ Json snapshot_json(const RemoteControlSnapshot& snapshot) {
                                  {"slide_count", item.slide_count},
                                  {"is_live", item.is_live}});
     }
+    Json selected_item_cues = Json::array();
+    for (const auto& cue : snapshot.selected_item_cues) {
+        selected_item_cues.push_back({{"id", cue.id},
+                                      {"label", cue.label},
+                                      {"summary", cue.summary},
+                                      {"number", cue.number}});
+    }
 
     Json result{{"revision", snapshot.revision},
                 {"project_open", snapshot.project_open},
                 {"project_title", snapshot.project_title},
                 {"service_order", std::move(service_order)},
+                {"selected_item_cues", std::move(selected_item_cues)},
                 {"program_mode", snapshot.program_mode},
                 {"show_background", snapshot.show_background},
                 {"show_text", snapshot.show_text},
@@ -79,7 +87,10 @@ Json snapshot_json(const RemoteControlSnapshot& snapshot) {
     if (snapshot.live_cue.has_value()) {
         result["live_cue"] = {{"content_kind", snapshot.live_cue->content_kind},
                                {"content_id", snapshot.live_cue->content_id},
-                               {"cue_id", snapshot.live_cue->cue_id}};
+                               {"cue_id", snapshot.live_cue->cue_id},
+                               {"label", snapshot.live_cue->label},
+                               {"summary", snapshot.live_cue->summary},
+                               {"number", snapshot.live_cue->number}};
     } else {
         result["live_cue"] = nullptr;
     }

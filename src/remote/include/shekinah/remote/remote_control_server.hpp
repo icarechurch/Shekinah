@@ -27,10 +27,20 @@ struct RemoteServiceOrderItem {
     bool is_live{false};
 };
 
+struct RemoteCue {
+    std::string id;
+    std::string label;
+    std::string summary;
+    int number{0};
+};
+
 struct RemoteLiveCue {
     std::string content_kind;
     std::string content_id;
     std::string cue_id;
+    std::string label;
+    std::string summary;
+    int number{0};
 };
 
 struct RemoteControlSnapshot {
@@ -40,6 +50,7 @@ struct RemoteControlSnapshot {
     std::optional<std::string> active_playlist_id;
     std::vector<RemoteServiceOrderItem> service_order;
     std::optional<std::string> selected_item_id;
+    std::vector<RemoteCue> selected_item_cues;
     std::string program_mode{"clear"};
     std::optional<RemoteLiveCue> live_cue;
     bool show_background{true};
