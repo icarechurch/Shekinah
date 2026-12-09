@@ -2,6 +2,7 @@
 
 #include <QByteArrayList>
 #include <QMetaObject>
+#include <QNetworkInterface>
 #include <QUuid>
 
 #include <nlohmann/json.hpp>
@@ -181,6 +182,20 @@ bool parse_content_length(const QByteArray& value, qsizetype& length) {
     return true;
 }
 
+bool is_private_ipv4(const QHostAddress& address) {
+    if (address.protocol() != QAbstractSocket::IPv4Protocol) {
+        return false;
+    }
+    bool valid = false;
+    const auto value = address.toIPv4Address(&valid);
+    if (!valid) {
+        return false;
+    }
+    return (value & 0xFF000000U) == 0x0A000000U ||
+           (value & 0xFFF00000U) == 0xAC100000U ||
+           (value & 0xFFFF0000U) == 0xC0A80000U;
+}
+
 std::optional<HttpRequest> parse_request(const QByteArray& raw, qsizetype& consumed, int& error_status,
                                          QByteArray& error_reason) {
     const auto header_end = raw.indexOf("\r\n\r\n");
@@ -245,9 +260,6 @@ QByteArray response_bytes(const HttpResponse& response) {
 }  // namespace
 
 RemoteControlServer::RemoteControlServer(QObject* parent) : QObject(parent) {
-    QObject::connect(&server_, &QTcpServer::newConnection, this, [this] {
-        accept_connections();
-    });
 }
 
 RemoteControlServer::~RemoteControlServer() { stop(); }
@@ -255,7 +267,7 @@ RemoteControlServer::~RemoteControlServer() { stop(); }
 domain::Status RemoteControlServer::start(RemoteServerOptions options,
                                            SnapshotProvider snapshot_provider,
                                            CommandHandler command_handler) {
-    if (server_.isListening()) {
+    if (is_running()) {
         return domain::Status::fail(
             {domain::ErrorCode::invalid_input, "Remote control server is already running"});
     }
@@ -266,12 +278,40 @@ domain::Status RemoteControlServer::start(RemoteServerOptions options,
     if (options.token.isEmpty()) {
         options.token = QUuid::createUuid().toString(QUuid::WithoutBraces);
     }
-    if (!server_.listen(options.bind_address, options.port)) {
-        return domain::Status::fail(
-            {domain::ErrorCode::io_failure,
-             "Could not start remote control server: " + server_.errorString().toStdString()});
+    std::vector<QHostAddress> addresses;
+    for (const auto& address : options.bind_addresses) {
+        if (std::find(addresses.begin(), addresses.end(), address) == addresses.end()) {
+            addresses.push_back(address);
+        }
     }
-    bind_address_ = options.bind_address;
+    if (addresses.empty()) {
+        return domain::Status::fail(
+            {domain::ErrorCode::invalid_input, "At least one remote bind address is required"});
+    }
+
+    std::vector<std::unique_ptr<QTcpServer>> listeners;
+    quint16 listen_port = options.port;
+    for (const auto& address : addresses) {
+        auto listener = std::make_unique<QTcpServer>();
+        if (!listener->listen(address, listen_port)) {
+            const auto error = listener->errorString().toStdString();
+            return domain::Status::fail(
+                {domain::ErrorCode::io_failure,
+                 "Could not start remote control server: " + error});
+        }
+        if (listen_port == 0) {
+            listen_port = listener->serverPort();
+        }
+        auto* listener_ptr = listener.get();
+        QObject::connect(listener_ptr, &QTcpServer::newConnection, this, [this, listener_ptr] {
+            accept_connections(listener_ptr);
+        });
+        listeners.push_back(std::move(listener));
+    }
+
+    servers_ = std::move(listeners);
+    listen_addresses_ = std::move(addresses);
+    port_ = listen_port;
     token_ = std::move(options.token);
     snapshot_provider_ = std::move(snapshot_provider);
     command_handler_ = std::move(command_handler);
@@ -279,6 +319,9 @@ domain::Status RemoteControlServer::start(RemoteServerOptions options,
 }
 
 void RemoteControlServer::stop() noexcept {
+    for (const auto& server : servers_) {
+        server->close();
+    }
     const auto sockets = request_buffers_.keys();
     for (auto* socket : sockets) {
         if (socket != nullptr) {
@@ -288,15 +331,17 @@ void RemoteControlServer::stop() noexcept {
         }
     }
     request_buffers_.clear();
-    server_.close();
+    servers_.clear();
+    listen_addresses_.clear();
+    port_ = 0;
     snapshot_provider_ = {};
     command_handler_ = {};
     token_.clear();
 }
 
-void RemoteControlServer::accept_connections() {
-    while (server_.hasPendingConnections()) {
-        auto* socket = server_.nextPendingConnection();
+void RemoteControlServer::accept_connections(QTcpServer* server) {
+    while (server != nullptr && server->hasPendingConnections()) {
+        auto* socket = server->nextPendingConnection();
         if (socket == nullptr) {
             continue;
         }
@@ -308,6 +353,27 @@ void RemoteControlServer::accept_connections() {
             disconnect_socket(socket);
         });
     }
+}
+
+std::vector<QHostAddress> RemoteControlServer::recommended_bind_addresses() {
+    std::vector<QHostAddress> addresses{QHostAddress::LocalHost};
+    for (const auto& interface : QNetworkInterface::allInterfaces()) {
+        const auto flags = interface.flags();
+        if (!flags.testFlag(QNetworkInterface::IsUp) ||
+            !flags.testFlag(QNetworkInterface::IsRunning) ||
+            flags.testFlag(QNetworkInterface::IsLoopBack)) {
+            continue;
+        }
+        for (const auto& entry : interface.addressEntries()) {
+            const auto& address = entry.ip();
+            if (!is_private_ipv4(address) ||
+                std::find(addresses.begin(), addresses.end(), address) != addresses.end()) {
+                continue;
+            }
+            addresses.push_back(address);
+        }
+    }
+    return addresses;
 }
 
 void RemoteControlServer::disconnect_socket(QTcpSocket* socket) {

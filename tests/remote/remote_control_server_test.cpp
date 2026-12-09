@@ -8,6 +8,7 @@
 #include <nlohmann/json.hpp>
 
 #include <functional>
+#include <algorithm>
 #include <string>
 
 #include "shekinah/remote/remote_control_server.hpp"
@@ -28,9 +29,10 @@ Json request(shekinah::remote::RemoteControlServer& server,
              QByteArray method,
              QByteArray target,
              QByteArray body = {},
-             QByteArray token = {}) {
+             QByteArray token = {},
+             QHostAddress address = QHostAddress::LocalHost) {
     QTcpSocket socket;
-    socket.connectToHost(QHostAddress::LocalHost, server.port());
+    socket.connectToHost(address, server.port());
     REQUIRE(socket.waitForConnected(1000));
 
     QByteArray message = method + " " + target + " HTTP/1.1\r\nHost: localhost\r\n";
@@ -82,7 +84,7 @@ TEST_CASE("remote health is public while state requires the pairing token") {
     shekinah::remote::RemoteControlServer server;
     auto snapshot = snapshot_with_revision(7);
     REQUIRE(server.start(
-        shekinah::remote::RemoteServerOptions{QHostAddress::LocalHost, 0, "test-token"},
+        shekinah::remote::RemoteServerOptions{{QHostAddress::LocalHost}, 0, "test-token"},
         [&] { return snapshot; },
         [](const shekinah::remote::RemoteCommand&) { return shekinah::domain::success(); }));
 
@@ -120,7 +122,7 @@ TEST_CASE("remote commands enforce revisions and return the resulting state") {
     auto snapshot = snapshot_with_revision(3);
     int handled = 0;
     REQUIRE(server.start(
-        shekinah::remote::RemoteServerOptions{QHostAddress::LocalHost, 0, "command-token"},
+        shekinah::remote::RemoteServerOptions{{QHostAddress::LocalHost}, 0, "command-token"},
         [&] { return snapshot; },
         [&](const shekinah::remote::RemoteCommand& command) {
             REQUIRE(command.kind == shekinah::remote::RemoteCommandKind::select_service_item);
@@ -154,7 +156,7 @@ TEST_CASE("remote command parser rejects malformed and unsupported requests") {
     ensure_qcore_application();
     shekinah::remote::RemoteControlServer server;
     REQUIRE(server.start(
-        shekinah::remote::RemoteServerOptions{QHostAddress::LocalHost, 0, "parser-token"},
+        shekinah::remote::RemoteServerOptions{{QHostAddress::LocalHost}, 0, "parser-token"},
         [] { return shekinah::remote::RemoteControlSnapshot{}; },
         [](const shekinah::remote::RemoteCommand&) { return shekinah::domain::success(); }));
 
@@ -167,4 +169,29 @@ TEST_CASE("remote command parser rejects malformed and unsupported requests") {
     REQUIRE(unsupported["ok"] == false);
     REQUIRE(unsupported["error"]["code"] == "invalid_command");
     server.stop();
+}
+
+TEST_CASE("remote server listens on every configured address on one port") {
+    ensure_qcore_application();
+    const auto recommended =
+        shekinah::remote::RemoteControlServer::recommended_bind_addresses();
+    REQUIRE(std::find(recommended.begin(), recommended.end(), QHostAddress::LocalHost) !=
+            recommended.end());
+    shekinah::remote::RemoteControlServer server;
+    const std::vector<QHostAddress> addresses{QHostAddress::LocalHost,
+                                               QHostAddress{QStringLiteral("127.0.0.2")}};
+    REQUIRE(server.start(
+        shekinah::remote::RemoteServerOptions{addresses, 0, "multi-listener-token"},
+        [] { return shekinah::remote::RemoteControlSnapshot{}; },
+        [](const shekinah::remote::RemoteCommand&) { return shekinah::domain::success(); }));
+
+    REQUIRE(server.is_running());
+    REQUIRE(server.listen_addresses().size() == addresses.size());
+    REQUIRE(server.port() != 0);
+    for (const auto& address : addresses) {
+        const auto health = request(server, "GET", "/api/v1/health", {}, {}, address);
+        REQUIRE(health["ok"] == true);
+    }
+    server.stop();
+    REQUIRE_FALSE(server.is_running());
 }

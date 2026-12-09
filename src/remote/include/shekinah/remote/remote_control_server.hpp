@@ -10,6 +10,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -76,7 +77,7 @@ struct RemoteCommand {
 };
 
 struct RemoteServerOptions {
-    QHostAddress bind_address{QHostAddress::LocalHost};
+    std::vector<QHostAddress> bind_addresses{QHostAddress::LocalHost};
     quint16 port{47922};
     QString token;
 };
@@ -96,19 +97,23 @@ public:
                                        CommandHandler command_handler);
     void stop() noexcept;
 
-    [[nodiscard]] bool is_running() const noexcept { return server_.isListening(); }
-    [[nodiscard]] quint16 port() const noexcept { return server_.serverPort(); }
+    [[nodiscard]] bool is_running() const noexcept { return !servers_.empty(); }
+    [[nodiscard]] quint16 port() const noexcept { return port_; }
     [[nodiscard]] const QString& token() const noexcept { return token_; }
-    [[nodiscard]] const QHostAddress& bind_address() const noexcept { return bind_address_; }
+    [[nodiscard]] const std::vector<QHostAddress>& listen_addresses() const noexcept {
+        return listen_addresses_;
+    }
+    [[nodiscard]] static std::vector<QHostAddress> recommended_bind_addresses();
 
 private:
-    void accept_connections();
+    void accept_connections(QTcpServer* server);
     void read_socket(QTcpSocket* socket);
     void disconnect_socket(QTcpSocket* socket);
 
-    QTcpServer server_;
+    std::vector<std::unique_ptr<QTcpServer>> servers_;
+    std::vector<QHostAddress> listen_addresses_;
     QHash<QTcpSocket*, QByteArray> request_buffers_;
-    QHostAddress bind_address_{QHostAddress::LocalHost};
+    quint16 port_{0};
     QString token_;
     SnapshotProvider snapshot_provider_;
     CommandHandler command_handler_;
