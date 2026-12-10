@@ -6,6 +6,9 @@
 #include <QRect>
 #include <QString>
 
+#include <memory>
+#include <string>
+
 class QPainter;
 
 namespace shekinah::media {
@@ -17,7 +20,8 @@ public:
     void paint(QPainter& painter, const QRect& viewport);
 
 private:
-    void ensure_image(const QRect& viewport);
+    [[nodiscard]] std::shared_ptr<const QImage> ensure_image(const QRect& viewport);
+    [[nodiscard]] std::string cache_key(const QSize& viewport_size) const;
 
     QString path_;
     domain::FitMode fit_{domain::FitMode::cover};
@@ -25,6 +29,7 @@ private:
     QImage image_;
     QSize image_viewport_;
     bool image_preloaded_{false};
+    bool image_decode_failed_{false};
 };
 
 }  // namespace shekinah::media

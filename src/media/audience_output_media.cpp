@@ -12,11 +12,23 @@ namespace shekinah::media {
 namespace {
 
 DecodedImageCache& shared_slide_image_cache() {
-    static DecodedImageCache cache{64ULL * 1024ULL * 1024ULL};
+    static DecodedImageCache cache{36ULL * 1024ULL * 1024ULL};
     return cache;
 }
 
 }  // namespace
+
+std::shared_ptr<const QImage> find_shared_slide_image(const std::string& key) {
+    return shared_slide_image_cache().find(key);
+}
+
+void cache_shared_slide_image(std::string key, QImage image) {
+    shared_slide_image_cache().put(std::move(key), std::move(image));
+}
+
+void purge_shared_slide_image_cache() noexcept {
+    shared_slide_image_cache().clear();
+}
 
 void set_shared_slide_image_cache_limit(std::size_t byte_cap) noexcept {
     shared_slide_image_cache().set_byte_cap(byte_cap);
@@ -28,7 +40,12 @@ domain::Status AudienceOutput::load_slide_image(
         return domain::Status::fail({domain::ErrorCode::io_failure, "slide image path is not a file"});
     }
     const auto path_string = path.string();
-    if (const auto cached = shared_slide_image_cache().find(path_string); cached) {
+    if (slide_image_loaded_ && slide_background_path_ == QString::fromStdString(path_string) &&
+        slide_background_fit_ == background_fit) {
+        return domain::success();
+    }
+
+    if (const auto cached = find_shared_slide_image(path_string); cached) {
         slide_image_loaded_ = true;
         slide_background_path_ = QString::fromStdString(path_string);
         slide_background_image_ = *cached;
@@ -50,8 +67,8 @@ domain::Status AudienceOutput::load_slide_image(
     }
     slide_image_loaded_ = true;
     slide_background_path_ = QString::fromStdString(path_string);
-    shared_slide_image_cache().put(path_string, std::move(image));
-    const auto cached = shared_slide_image_cache().find(path_string);
+    cache_shared_slide_image(path_string, std::move(image));
+    const auto cached = find_shared_slide_image(path_string);
     slide_background_image_ = cached ? *cached : QImage{};
     slide_background_fit_ = background_fit;
     update_slide_renderer();
@@ -60,6 +77,10 @@ domain::Status AudienceOutput::load_slide_image(
 }
 
 void AudienceOutput::clear_slide_image() noexcept {
+    if (!slide_image_loaded_ && slide_background_path_.isEmpty() &&
+        slide_background_image_.isNull()) {
+        return;
+    }
     slide_image_loaded_ = false;
     slide_background_path_.clear();
     slide_background_image_ = {};

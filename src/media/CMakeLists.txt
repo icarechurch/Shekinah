@@ -11,6 +11,7 @@ add_library(shekinah_media STATIC
     image_cache.cpp
     low_end_profile.cpp
     memory_diagnostics.cpp
+    include/shekinah/media/media_cache.hpp
     performance_profile.cpp
     render_metrics.cpp
     video_playback.cpp

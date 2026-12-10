@@ -1,6 +1,7 @@
 #include "shekinah/ui/main_window.hpp"
 
 #include "shekinah/media/audience_output.hpp"
+#include "shekinah/media/media_cache.hpp"
 #include "shekinah/media/memory_diagnostics.hpp"
 #include "shekinah/ui/library_dock_widget.hpp"
 #include "shekinah/ui/operator_page.hpp"
@@ -52,6 +53,7 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
     configure_operator();
     library_dock_ = new LibraryDockWidget{this};
     resource_services_->set_purge_callback([this] {
+        media::purge_shared_slide_image_cache();
         if (library_dock_ != nullptr) {
             library_dock_->purge_non_live_caches();
         }

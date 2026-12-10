@@ -1,8 +1,11 @@
 #include "slide_renderer_background.hpp"
 
+#include "audience_output_shared_resources.hpp"
+
 #include <QImageReader>
 #include <QPainter>
 
+#include <algorithm>
 #include <utility>
 
 namespace shekinah::media {
@@ -15,6 +18,7 @@ void SlideBackgroundRenderer::set_content(
     image_ = std::move(image);
     image_viewport_ = {};
     image_preloaded_ = !image_.isNull();
+    image_decode_failed_ = false;
 }
 
 void SlideBackgroundRenderer::paint(QPainter& painter, const QRect& viewport) {
@@ -22,12 +26,13 @@ void SlideBackgroundRenderer::paint(QPainter& painter, const QRect& viewport) {
         return;
     }
 
-    ensure_image(viewport);
-    if (!image_.isNull()) {
+    const auto image = image_preloaded_ ? std::shared_ptr<const QImage>{} : ensure_image(viewport);
+    const QImage* image_to_draw = image_preloaded_ ? &image_ : image.get();
+    if (image_to_draw != nullptr && !image_to_draw->isNull()) {
         if (fit_ == domain::FitMode::stretch) {
-            painter.drawImage(viewport, image_);
+            painter.drawImage(viewport, *image_to_draw);
         } else {
-            QSize draw_size = image_.size();
+            QSize draw_size = image_to_draw->size();
             draw_size.scale(
                 viewport.size(),
                 fit_ == domain::FitMode::contain
@@ -36,7 +41,7 @@ void SlideBackgroundRenderer::paint(QPainter& painter, const QRect& viewport) {
             const QRect draw_rect{
                 viewport.center() - QPoint{draw_size.width() / 2, draw_size.height() / 2},
                 draw_size};
-            painter.drawImage(draw_rect, image_);
+            painter.drawImage(draw_rect, *image_to_draw);
         }
     } else if (checkerboard_fallback_) {
         constexpr int tile_size = 16;
@@ -55,15 +60,22 @@ void SlideBackgroundRenderer::paint(QPainter& painter, const QRect& viewport) {
     }
 }
 
-void SlideBackgroundRenderer::ensure_image(const QRect& viewport) {
+std::shared_ptr<const QImage> SlideBackgroundRenderer::ensure_image(const QRect& viewport) {
     if (image_preloaded_) {
-        return;
+        return {};
     }
-    if (path_.isEmpty() || image_viewport_ == viewport.size()) {
-        return;
+    if (path_.isEmpty()) {
+        return {};
+    }
+
+    const auto key = cache_key(viewport.size());
+    if (const auto cached = find_shared_slide_image(key); cached) {
+        return cached;
+    }
+    if (image_decode_failed_ && image_viewport_ == viewport.size()) {
+        return {};
     }
     image_viewport_ = viewport.size();
-    image_ = {};
 
     QImageReader reader{path_};
     reader.setAutoTransform(true);
@@ -78,7 +90,26 @@ void SlideBackgroundRenderer::ensure_image(const QRect& viewport) {
                 : Qt::KeepAspectRatioByExpanding);
     }
     reader.setScaledSize(decoded_size);
-    image_ = reader.read();
+    auto image = reader.read();
+    if (image.isNull()) {
+        image_decode_failed_ = true;
+        return {};
+    }
+    image_decode_failed_ = false;
+    cache_shared_slide_image(key, image);
+    if (const auto cached = find_shared_slide_image(key); cached) {
+        return cached;
+    }
+    return std::make_shared<const QImage>(std::move(image));
+}
+
+std::string SlideBackgroundRenderer::cache_key(const QSize& viewport_size) const {
+    return QStringLiteral("preview|%1|%2|%3|%4")
+        .arg(path_)
+        .arg(viewport_size.width())
+        .arg(viewport_size.height())
+        .arg(static_cast<int>(fit_))
+        .toStdString();
 }
 
 }  // namespace shekinah::media
