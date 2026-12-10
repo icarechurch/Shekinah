@@ -23,6 +23,7 @@ ShekinahWindow::ShekinahWindow(QWidget* parent) : QMainWindow(parent) {
     setObjectName(QStringLiteral("shekinah-window"));
     setWindowTitle(QStringLiteral("Shekinah"));
     setWindowIcon(app_icon());
+    setMinimumSize(640, 480);
     resize(1280, 720);
 
     project_services_ = std::make_unique<ProjectFeatureServices>(presentation_);
