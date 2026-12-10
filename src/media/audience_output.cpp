@@ -66,7 +66,11 @@ void AudienceOutput::show_movable() {
 }
 
 void AudienceOutput::present(const domain::ProgramState& program) {
+    if (presented_ && program_ == program) {
+        return;
+    }
     program_ = program;
+    presented_ = true;
     if (program_.mode == domain::ProgramMode::black || !program_.live_cue.has_value()) {
         video_output_->set_visible(false);
         live_text_.clear();

@@ -36,6 +36,7 @@ private:
     QVideoWidget* widget_{nullptr};
     bool paused_{false};
     bool loaded_{false};
+    std::filesystem::path source_path_;
     VideoDecodePolicy decode_policy_{};
     VideoPlaybackStateMachine state_machine_;
     std::size_t load_count_{0};

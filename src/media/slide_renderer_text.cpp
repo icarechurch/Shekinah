@@ -9,6 +9,7 @@
 #include <QTextOption>
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 namespace shekinah::media {
@@ -75,6 +76,11 @@ BuiltTextLayout build_text_layout(const QFont& base_font,
 
 void SlideTextRenderer::set_content(
     QString text, domain::SlideTextStyle text_style, bool show_text, bool cache_layer) {
+    if (text_ == text && text_style_ == text_style && show_text_ == show_text &&
+        cache_layer_ == cache_layer) {
+        return;
+    }
+
     text_ = std::move(text);
     text_style_ = std::move(text_style);
     show_text_ = show_text;
@@ -84,12 +90,13 @@ void SlideTextRenderer::set_content(
     text_fits_height_ = true;
     text_layout_ready_ = false;
     text_layer_ = {};
+    text_layer_stage_size_ = {};
     text_layer_ready_ = false;
 }
 
 void SlideTextRenderer::paint(QPainter& painter, const QRect& viewport) {
     if (cache_layer_) {
-        ensure_text_layer();
+        ensure_text_layer(viewport);
         if (text_layer_.isNull()) {
             return;
         }
@@ -105,9 +112,7 @@ void SlideTextRenderer::paint(QPainter& painter, const QRect& viewport) {
                                (static_cast<qreal>(viewport.height()) - stage_h) * 0.5;
 
         painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
-        painter.translate(origin_x, origin_y);
-        painter.scale(scale, scale);
-        painter.drawImage(QPointF{}, text_layer_);
+        painter.drawImage(QRectF{origin_x, origin_y, stage_w, stage_h}, text_layer_);
         return;
     }
 
@@ -149,22 +154,32 @@ void SlideTextRenderer::paint(QPainter& painter, const QRect& viewport) {
     text_layout_->draw(&painter, text_draw_origin_);
 }
 
-void SlideTextRenderer::ensure_text_layer() {
-    if (text_layer_ready_) {
+void SlideTextRenderer::ensure_text_layer(const QRect& viewport) {
+    const qreal scale = std::min(
+        static_cast<qreal>(viewport.width()) / static_cast<qreal>(kCanonicalWidth),
+        static_cast<qreal>(viewport.height()) / static_cast<qreal>(kCanonicalHeight));
+    const QSize stage_size{
+        std::max(1, static_cast<int>(std::lround(kCanonicalWidth * scale))),
+        std::max(1, static_cast<int>(std::lround(kCanonicalHeight * scale)))};
+    if (text_layer_ready_ && text_layer_stage_size_ == stage_size) {
         return;
     }
     text_layer_ready_ = true;
+    text_layer_stage_size_ = stage_size;
     ensure_text_layout();
     if (!text_layout_) {
+        text_layer_ = {};
         return;
     }
 
-    text_layer_ = QImage{
-        QSize{kCanonicalWidth, kCanonicalHeight}, QImage::Format_ARGB32_Premultiplied};
+    text_layer_ = QImage{stage_size, QImage::Format_ARGB32_Premultiplied};
     text_layer_.fill(Qt::transparent);
     QPainter layer_painter{&text_layer_};
     layer_painter.setRenderHint(QPainter::Antialiasing, true);
     layer_painter.setRenderHint(QPainter::TextAntialiasing, true);
+    layer_painter.scale(
+        static_cast<qreal>(stage_size.width()) / static_cast<qreal>(kCanonicalWidth),
+        static_cast<qreal>(stage_size.height()) / static_cast<qreal>(kCanonicalHeight));
 
     const QRectF clip_rect = text_fits_height_
         ? QRectF{static_cast<qreal>(kCanonicalPadX),

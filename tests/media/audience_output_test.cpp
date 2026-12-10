@@ -442,6 +442,16 @@ TEST_CASE("audience lyric layers are cached until content changes") {
     renderer.paint(first_painter, canvas.rect());
     REQUIRE(renderer.text_layer_rebuild_count() == 1);
 
+    renderer.set_content(SlideRenderData{
+        QStringLiteral("Cached lyrics"),
+        {},
+        FitMode::cover,
+        true,
+        false,
+        SlideTextMode::audience,
+        {},
+        {},
+    });
     QPainter second_painter{&canvas};
     renderer.paint(second_painter, canvas.rect());
     REQUIRE(renderer.text_layer_rebuild_count() == 1);
@@ -612,6 +622,7 @@ TEST_CASE("audience output loads one loop video and releases it on clear") {
     temporary.flush();
 
     AudienceOutput output;
+    REQUIRE(output.load_loop_video(temporary.fileName().toStdString()));
     REQUIRE(output.load_loop_video(temporary.fileName().toStdString()));
     REQUIRE(output.loop_video_loaded());
     REQUIRE(output.video_load_count() == 1);

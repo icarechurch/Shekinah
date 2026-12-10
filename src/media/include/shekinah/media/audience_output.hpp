@@ -68,6 +68,7 @@ private:
 
     OutputMode mode_{OutputMode::hidden};
     domain::ProgramState program_{};
+    bool presented_{false};
     bool slide_image_loaded_{false};
     QString live_text_;
     QString slide_background_path_;

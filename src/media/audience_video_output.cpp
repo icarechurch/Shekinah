@@ -42,10 +42,18 @@ domain::Status AudienceVideoOutput::load(const std::filesystem::path& path, bool
         return domain::Status::fail(
             {domain::ErrorCode::io_failure, "loop-video path is not a file"});
     }
+    if (loaded_ && source_path_ == path) {
+        set_visible(visible);
+        if (!paused_) {
+            player_->play();
+        }
+        return domain::success();
+    }
     player_->stop();
     state_machine_.request_load();
     ++load_count_;
     player_->setSource(QUrl::fromLocalFile(QString::fromStdString(path.string())));
+    source_path_ = path;
     loaded_ = true;
     paused_ = false;
     set_visible(visible);
@@ -59,6 +67,7 @@ void AudienceVideoOutput::clear() noexcept {
     set_visible(false);
     loaded_ = false;
     paused_ = false;
+    source_path_.clear();
     state_machine_.clear();
 }
 

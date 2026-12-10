@@ -24,7 +24,7 @@ public:
 
 private:
     void ensure_text_layout();
-    void ensure_text_layer();
+    void ensure_text_layer(const QRect& viewport);
 
     QString text_;
     domain::SlideTextStyle text_style_;
@@ -35,6 +35,7 @@ private:
     bool text_layout_ready_{false};
     bool cache_layer_{false};
     QImage text_layer_;
+    QSize text_layer_stage_size_;
     bool text_layer_ready_{false};
     std::size_t layer_rebuild_count_{0};
 };
