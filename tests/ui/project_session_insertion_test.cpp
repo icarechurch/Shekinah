@@ -43,6 +43,19 @@ QApplication& ensure_qapplication() {
     static QApplication application{argc, argv};
     return application;
 }
+
+QPoint position_between_cards(const QWidget& first, const QWidget& second) {
+    if (second.y() > first.y()) {
+        return {first.geometry().center().x(),
+                (first.geometry().bottom() + 1 + second.y()) / 2};
+    }
+    return {(first.geometry().right() + 1 + second.x()) / 2,
+            first.geometry().center().y()};
+}
+
+QPoint position_after_card(const QWidget& card) {
+    return {card.geometry().center().x(), card.geometry().bottom() + 6};
+}
 }  // namespace
 
 TEST_CASE("assets dragged before first slide, between slides, and after last slide insert Song media slides") {
@@ -118,17 +131,13 @@ TEST_CASE("assets dragged before first slide, between slides, and after last sli
             QStringLiteral("cue-%1").arg(QString::fromStdString(song->slides[1].id.value)));
         REQUIRE(lyric1 != nullptr);
         REQUIRE(lyric2 != nullptr);
-        drop_in_container(
-            QPoint{(lyric1->geometry().right() + 1 + lyric2->x()) / 2, lyric1->geometry().center().y()},
-            interlude->id);
+        drop_in_container(position_between_cards(*lyric1, *lyric2), interlude->id);
 
         // Drop after the last slide
         lyric2 = grid->findChild<QWidget*>(
             QStringLiteral("cue-%1").arg(QString::fromStdString(song->slides[1].id.value)));
         REQUIRE(lyric2 != nullptr);
-        drop_in_container(
-            QPoint{lyric2->geometry().right() + 6, lyric2->geometry().center().y()},
-            outro->id);
+        drop_in_container(position_after_card(*lyric2), outro->id);
 
         REQUIRE(window.operator_page()->service_order_widget()->items()[0].slide_count == 5);
     }
@@ -210,8 +219,7 @@ TEST_CASE("assets dragged before first slide and between slides insert Sermon sl
     {
         auto* mime = shekinah::ui::make_asset_mime_data(asset_between->id);
         const auto pos = test_support::drag_event_position(
-            QPoint{(first_card->geometry().right() + 1 + second_card->x()) / 2,
-                   first_card->geometry().center().y()});
+            position_between_cards(*first_card, *second_card));
         QDragEnterEvent enter{pos, Qt::CopyAction, mime, Qt::LeftButton, Qt::NoModifier};
         QApplication::sendEvent(container, &enter);
         QDropEvent drop{pos, Qt::CopyAction, mime, Qt::LeftButton, Qt::NoModifier};

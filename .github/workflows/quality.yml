@@ -39,14 +39,21 @@ jobs:
             mingw-w64-ucrt-x86_64-nlohmann-json
 
       - name: Check patch formatting
+        shell: pwsh
+        env:
+          PULL_REQUEST_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git diff --check "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}"
-          elif [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
-            git diff --check "${{ github.event.before }}" "${{ github.sha }}"
-          else
-            git diff --check HEAD^ HEAD
-          fi
+          if ($env:GITHUB_EVENT_NAME -eq "pull_request") {
+            git diff --check "$env:PULL_REQUEST_BASE_SHA" "$env:GITHUB_SHA"
+          } elseif ($env:PUSH_BEFORE_SHA -ne "0000000000000000000000000000000000000000") {
+            git diff --check "$env:PUSH_BEFORE_SHA" "$env:GITHUB_SHA"
+          } else {
+            git diff --check "HEAD^" "HEAD"
+          }
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
 
       - name: Configure
         env:
