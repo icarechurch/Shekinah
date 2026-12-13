@@ -81,3 +81,18 @@ TEST_CASE("asset importer accepts common ProContent image extensions") {
     REQUIRE(webp->kind == AssetKind::image);
     REQUIRE(bmp->kind == AssetKind::image);
 }
+
+TEST_CASE("asset importer accepts ProContent video extensions") {
+    auto project = TestProject::create();
+    auto store = ProjectStore::create_or_open(project.root() / "Sunday");
+    REQUIRE(store);
+
+    AssetImporter importer{*store};
+    for (const char* extension : {".mp4", ".MOV", ".m4v", ".webm", ".mkv", ".avi", ".wmv"}) {
+        const auto video_path = project.root() / (std::string{"motion"} + extension);
+        std::ofstream(video_path, std::ios::binary) << "video-" << extension;
+        const auto imported = importer.import_file(video_path);
+        REQUIRE(imported);
+        REQUIRE(imported->kind == AssetKind::video);
+    }
+}
