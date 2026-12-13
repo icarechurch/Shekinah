@@ -14,6 +14,9 @@ void paint_program_slide_preview(QPainter& painter,
                                  domain::ProgramMode mode,
                                  const QString& text,
                                  const QString& background_path,
+                                 bool video_active,
+                                 bool has_video_frame,
+                                 const QString& video_label,
                                  media::SlideRenderer& renderer);
 
 }  // namespace shekinah::ui

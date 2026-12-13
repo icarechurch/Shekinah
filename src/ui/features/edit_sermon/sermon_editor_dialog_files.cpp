@@ -27,7 +27,7 @@ void SermonEditorDialog::add_files() {
     const auto paths = QFileDialog::getOpenFileNames(
         this, QStringLiteral("Add Sermon Media"), {},
         QStringLiteral(
-            "Media (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.tif *.tiff *.mp4);;All files (*)"));
+            "Media (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.tif *.tiff *.mp4 *.mov *.m4v *.webm *.mkv *.avi *.wmv);;All files (*)"));
     for (const auto& path : paths) {
         bool duplicate = false;
         for (int index = 0; index != files_->count(); ++index) {

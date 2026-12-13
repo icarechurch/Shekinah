@@ -22,6 +22,11 @@ void ProgramStatusWidget::set_slide_preview(QString text,
         std::move(text), std::move(background_path), background_fit, std::move(text_style));
 }
 
+void ProgramStatusWidget::set_video_preview_frame(QImage frame) {
+    auto* preview = static_cast<ProgramSlidePreview*>(slide_preview_);
+    preview->set_video_frame(std::move(frame));
+}
+
 void ProgramStatusWidget::set_program(const domain::ProgramState& program) {
     current_program_ = program;
     auto* preview = static_cast<ProgramSlidePreview*>(slide_preview_);

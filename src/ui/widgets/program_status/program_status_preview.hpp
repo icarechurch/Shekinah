@@ -4,6 +4,7 @@
 #include "shekinah/ui/program_status_widget.hpp"
 
 #include <QFrame>
+#include <QImage>
 
 class QPaintEvent;
 
@@ -17,6 +18,8 @@ public:
     [[nodiscard]] int heightForWidth(int width) const override;
 
     void set_mode(domain::ProgramMode mode);
+    void set_video_active(bool active, QString label = {});
+    void set_video_frame(QImage frame);
     void set_content(QString text,
                      QString background_path,
                      domain::FitMode background_fit,
@@ -26,10 +29,16 @@ protected:
     void paintEvent(QPaintEvent*) override;
 
 private:
+    void sync_renderer();
+
     domain::ProgramMode mode_{domain::ProgramMode::clear};
+    bool video_active_{false};
+    QString video_label_;
+    QImage video_frame_;
     QString text_;
     QString background_path_;
     domain::FitMode background_fit_{domain::FitMode::cover};
+    domain::SlideTextStyle text_style_;
     media::SlideRenderer renderer_;
 };
 

@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <QAction>
 #include <QApplication>
 #include <QDialogButtonBox>
 #include <QDragEnterEvent>
@@ -510,4 +511,63 @@ TEST_CASE("an imported MP4 can become a looping live Song cue background") {
 
     REQUIRE(output->loop_video_loaded());
     REQUIRE_FALSE(output->slide_image_loaded());
+}
+
+TEST_CASE("ProContent video Media cues keep looping across switches, clear-text mode, and high memory samples") {
+    ensure_qapplication();
+    auto project = TestProject::create();
+    const auto first_video = project.root() / "procontent_loop_a.mov";
+    const auto second_video = project.root() / "procontent_loop_b.mp4";
+    std::ofstream{first_video, std::ios::binary} << "mov fixture";
+    std::ofstream{second_video, std::ios::binary} << "mp4 fixture";
+
+    shekinah::ui::ShekinahWindow window;
+    REQUIRE(window.open_project(project.root() / "Sunday"));
+    const auto asset_a = window.import_asset_file(first_video);
+    const auto asset_b = window.import_asset_file(second_video);
+    REQUIRE(asset_a);
+    REQUIRE(asset_b);
+
+    {
+        shekinah::storage::ProjectSession session;
+        REQUIRE(session.open(project.root() / "Sunday"));
+        REQUIRE(session.save_media(shekinah::domain::MediaCue{
+            shekinah::domain::MediaId{"media-a"}, "Loop A", asset_a->id}));
+        REQUIRE(session.save_media(shekinah::domain::MediaCue{
+            shekinah::domain::MediaId{"media-b"}, "Loop B", asset_b->id}));
+        REQUIRE(session.ensure_playlist(
+            shekinah::domain::PlaylistId{"default-service"}, "Service Order"));
+        REQUIRE(session.append_to_playlist(
+            shekinah::domain::PlaylistId{"default-service"},
+            shekinah::domain::ContentRef::media("media-a")));
+        REQUIRE(session.append_to_playlist(
+            shekinah::domain::PlaylistId{"default-service"},
+            shekinah::domain::ContentRef::media("media-b")));
+    }
+
+    REQUIRE(window.open_project(project.root() / "Sunday"));
+    auto* output = window.audience_output();
+    window.show();
+    QTest::qWait(20);
+
+    auto* cue_a = window.operator_page()->cue_grid()->findChild<QWidget*>(
+        QStringLiteral("cue-media"));
+    REQUIRE(cue_a != nullptr);
+    QTest::mouseClick(cue_a, Qt::LeftButton, Qt::NoModifier, cue_a->rect().center());
+    REQUIRE(output->loop_video_loaded());
+    REQUIRE(output->video_load_count() == 1);
+
+    // Simulate working set crossing 270 MB (normal on Windows QtMultimedia) and text layer cleared.
+    window.sample_memory_usage(285'000'000);
+    auto* clear_text_action = window.findChild<QAction*>(QStringLiteral("clear-text-layer"));
+    REQUIRE(clear_text_action != nullptr);
+    clear_text_action->trigger();
+    window.operator_page()->service_order_widget()->select_row(1);
+    auto* cue_b = window.operator_page()->cue_grid()->findChild<QWidget*>(
+        QStringLiteral("cue-media"));
+    REQUIRE(cue_b != nullptr);
+    QTest::mouseClick(cue_b, Qt::LeftButton, Qt::NoModifier, cue_b->rect().center());
+
+    REQUIRE(output->loop_video_loaded());
+    REQUIRE(output->video_load_count() == 2);
 }

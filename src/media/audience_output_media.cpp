@@ -88,21 +88,37 @@ void AudienceOutput::clear_slide_image() noexcept {
     update();
 }
 
-domain::Status AudienceOutput::load_loop_video(const std::filesystem::path& path) {
+domain::Status AudienceOutput::load_loop_video(
+    const std::filesystem::path& path, domain::FitMode background_fit) {
     if (!std::filesystem::is_regular_file(path)) {
         return domain::Status::fail({domain::ErrorCode::io_failure, "loop-video path is not a file"});
     }
-    const auto result = video_output_->load(
-        path,
-        program_.mode == domain::ProgramMode::cue && program_.show_background);
+    if (slide_image_loaded_ && !slide_background_image_.isNull()) {
+        hold_background_image_ = slide_background_image_;
+        hold_background_fit_ = slide_background_fit_;
+        update_hold_renderer();
+        clear_slide_image();
+    }
+    slide_background_fit_ = background_fit;
+    const auto result = video_output_->load(path, background_fit);
     if (result) {
+        if (video_output_->has_frame()) {
+            update_video_renderer(video_output_->current_frame());
+        }
         lyrics_overlay_->raise();
+        update();
     }
     return result;
 }
 
 void AudienceOutput::clear_loop_video() {
+    clear_hold_frame();
     video_output_->clear();
+    update_video_renderer({});
+    if (video_preview_callback_) {
+        video_preview_callback_({});
+    }
+    update();
 }
 
 }  // namespace shekinah::media

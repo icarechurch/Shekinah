@@ -16,12 +16,30 @@ AudienceOutput::AudienceOutput(QWidget* parent) : QWidget(parent) {
     setAttribute(Qt::WA_OpaquePaintEvent);
     resize(1280, 720);
     video_output_ = std::make_unique<AudienceVideoOutput>(this);
+    video_output_->set_frame_updated_callback([this](const QImage& frame, bool first_frame) {
+        if (first_frame) {
+            clear_hold_frame();
+        }
+        update_video_renderer(frame);
+        if (lyrics_overlay_ != nullptr) {
+            lyrics_overlay_->raise();
+        }
+        update();
+        if (video_preview_callback_ &&
+            (first_frame || !video_preview_timer_.isValid() ||
+             video_preview_timer_.elapsed() >= 66)) {
+            video_preview_timer_.restart();
+            video_preview_callback_(
+                frame.scaled(320, 180, Qt::KeepAspectRatio, Qt::FastTransformation));
+        }
+    });
     lyrics_overlay_ = std::make_unique<AudienceLyricsOverlay>(this);
     lyrics_overlay_->set_frame_interval(performance_profile_.frame_interval());
-    video_output_->set_geometry(rect());
     lyrics_overlay_->setGeometry(rect());
     lyrics_overlay_->raise();
     update_slide_renderer();
+    update_hold_renderer();
+    update_video_renderer({});
 }
 
 AudienceOutput::~AudienceOutput() = default;
@@ -72,7 +90,7 @@ void AudienceOutput::present(const domain::ProgramState& program) {
     program_ = program;
     presented_ = true;
     if (program_.mode == domain::ProgramMode::black || !program_.live_cue.has_value()) {
-        video_output_->set_visible(false);
+        clear_hold_frame();
         live_text_.clear();
         lyrics_overlay_->clear();
         lyrics_overlay_->setVisible(false);
@@ -80,12 +98,10 @@ void AudienceOutput::present(const domain::ProgramState& program) {
         slide_background_image_ = {};
         update_slide_renderer();
     } else {
-        if (program_.mode == domain::ProgramMode::cue && program_.show_background) {
-            if (video_output_->loaded()) {
-                video_output_->set_visible(true);
-            }
-        } else {
+        if (!(program_.mode == domain::ProgramMode::cue && program_.show_background)) {
+            clear_hold_frame();
             video_output_->clear();
+            update_video_renderer({});
             clear_slide_image();
         }
 
@@ -99,6 +115,14 @@ void AudienceOutput::present(const domain::ProgramState& program) {
         }
     }
     update();
+}
+
+void AudienceOutput::set_video_preview_callback(std::function<void(QImage)> callback) {
+    video_preview_callback_ = std::move(callback);
+    if (video_preview_callback_ && video_output_->loaded() && video_output_->has_frame()) {
+        video_preview_callback_(video_output_->current_frame().scaled(
+            320, 180, Qt::KeepAspectRatio, Qt::FastTransformation));
+    }
 }
 
 void AudienceOutput::set_live_text(QString text, domain::SlideTextStyle text_style) {

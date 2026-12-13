@@ -17,6 +17,11 @@ namespace shekinah::ui {
 
 void ProgramStatusWidget::set_live_details(LiveSlideDetails details) {
     live_details_ = std::move(details);
+    auto* preview = static_cast<ProgramSlidePreview*>(slide_preview_);
+    preview->set_video_active(
+        current_program_.mode == domain::ProgramMode::cue && current_program_.show_background &&
+            live_details_.has_background && live_details_.is_video,
+        live_details_.asset_name);
     const auto& p = ThemeManager::instance().palette();
 
     const bool has_live = current_program_.live_cue.has_value();
