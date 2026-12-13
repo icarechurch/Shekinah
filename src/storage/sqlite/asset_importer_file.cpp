@@ -21,13 +21,15 @@ domain::Result<std::pair<domain::AssetKind, std::string>> classify(
         return domain::Result<std::pair<domain::AssetKind, std::string>>::ok(
             {domain::AssetKind::image, extension});
     }
-    if (extension == ".mp4") {
+    if (extension == ".mp4" || extension == ".mov" || extension == ".m4v" ||
+        extension == ".webm" || extension == ".mkv" || extension == ".avi" ||
+        extension == ".wmv") {
         return domain::Result<std::pair<domain::AssetKind, std::string>>::ok(
             {domain::AssetKind::video, extension});
     }
     return domain::Result<std::pair<domain::AssetKind, std::string>>::fail(
         {domain::ErrorCode::unsupported_media,
-         "supported assets are PNG, JPG, JPEG, WEBP, BMP, GIF, TIFF, and MP4"});
+         "supported assets are PNG, JPG, JPEG, WEBP, BMP, GIF, TIFF, MP4, MOV, M4V, WEBM, MKV, AVI, and WMV"});
 }
 
 domain::Result<std::string> sha256_file(const std::filesystem::path& source) {
