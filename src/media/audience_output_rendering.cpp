@@ -13,32 +13,30 @@ void AudienceOutput::paintEvent(QPaintEvent* event) {
     QPainter painter{this};
     const bool show_background = program_.mode == domain::ProgramMode::cue &&
                                  program_.live_cue.has_value() && program_.show_background;
-    switch (program_.mode) {
-    case domain::ProgramMode::black:
+    if (program_.mode == domain::ProgramMode::black) {
         painter.fillRect(rect(), Qt::black);
         return;
-    case domain::ProgramMode::cue:
-        if (show_background) {
-            slide_renderer_.paint_background(painter, rect());
-        } else {
-            painter.fillRect(rect(), QColor{QStringLiteral("#101318")});
-        }
-        return;
-    case domain::ProgramMode::clear:
-        if (show_background) {
-            slide_renderer_.paint_background(painter, rect());
-        } else {
-            painter.fillRect(rect(), QColor{QStringLiteral("#101318")});
-        }
+    }
+    if (!show_background) {
+        painter.fillRect(rect(), QColor{QStringLiteral("#101318")});
         return;
     }
-
-    painter.fillRect(rect(), QColor{QStringLiteral("#101318")});
+    if (video_output_->loaded() && video_output_->has_frame()) {
+        if (video_output_->fit_mode() == domain::FitMode::contain) {
+            painter.fillRect(rect(), Qt::black);
+        }
+        video_renderer_.paint_background(painter, rect());
+        return;
+    }
+    if (slide_background_image_.isNull() && !hold_background_image_.isNull()) {
+        hold_renderer_.paint_background(painter, rect());
+        return;
+    }
+    slide_renderer_.paint_background(painter, rect());
 }
 
 void AudienceOutput::resizeEvent(QResizeEvent* event) {
     QWidget::resizeEvent(event);
-    video_output_->set_geometry(rect());
     lyrics_overlay_->setGeometry(rect());
     lyrics_overlay_->raise();
 }
@@ -54,6 +52,40 @@ void AudienceOutput::update_slide_renderer() {
         slide_background_image_,
         {},
     });
+}
+
+void AudienceOutput::update_hold_renderer() {
+    hold_renderer_.set_content(SlideRenderData{
+        {},
+        {},
+        hold_background_fit_,
+        false,
+        false,
+        SlideTextMode::audience,
+        hold_background_image_,
+        {},
+    });
+}
+
+void AudienceOutput::update_video_renderer(const QImage& frame) {
+    video_renderer_.set_content(SlideRenderData{
+        {},
+        {},
+        video_output_->fit_mode(),
+        false,
+        false,
+        SlideTextMode::audience,
+        frame,
+        {},
+    });
+}
+
+void AudienceOutput::clear_hold_frame() noexcept {
+    if (hold_background_image_.isNull()) {
+        return;
+    }
+    hold_background_image_ = {};
+    update_hold_renderer();
 }
 
 }  // namespace shekinah::media
