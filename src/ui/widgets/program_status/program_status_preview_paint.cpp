@@ -13,6 +13,9 @@ void paint_program_slide_preview(QPainter& painter,
                                  domain::ProgramMode mode,
                                  const QString& text,
                                  const QString& background_path,
+                                 bool video_active,
+                                 bool has_video_frame,
+                                 const QString& video_label,
                                  media::SlideRenderer& renderer) {
     const auto& p = ThemeManager::instance().palette();
 
@@ -30,9 +33,27 @@ void paint_program_slide_preview(QPainter& painter,
         return;
     }
 
-    const bool has_preview_content = !text.trimmed().isEmpty() || !background_path.trimmed().isEmpty();
+    const bool has_preview_content = !text.trimmed().isEmpty() ||
+                                     !background_path.trimmed().isEmpty() ||
+                                     (video_active && has_video_frame);
     if (has_preview_content) {
         renderer.paint(painter, bounds);
+    } else if (mode == domain::ProgramMode::cue && video_active) {
+        painter.fillRect(bounds, QColor{QStringLiteral("#182337")});
+        painter.setPen(p.preview_well_border);
+        painter.drawRect(bounds.adjusted(6, 6, -7, -7));
+        painter.setPen(p.text_primary);
+        QFont font = painter.font();
+        font.setPixelSize(10);
+        font.setBold(true);
+        font.setLetterSpacing(QFont::AbsoluteSpacing, 1.4);
+        painter.setFont(font);
+        const QString display = video_label.trimmed().isEmpty()
+                                    ? QStringLiteral("LOOP VIDEO ACTIVE")
+                                    : QStringLiteral("LOOP VIDEO\n%1").arg(video_label.trimmed());
+        painter.drawText(bounds.adjusted(12, 12, -12, -12),
+                         Qt::AlignCenter | Qt::TextWordWrap,
+                         display);
     } else {
         painter.fillRect(bounds, p.preview_well_bg);
         painter.setPen(p.preview_well_border);
