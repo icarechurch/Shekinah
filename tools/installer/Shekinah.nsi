@@ -3,7 +3,7 @@ Unicode true
 !include "MUI2.nsh"
 
 !ifndef APP_VERSION
-!define APP_VERSION "0.1.2"
+!define APP_VERSION "0.1.3"
 !endif
 
 !ifndef PAYLOAD_DIR
