@@ -29,6 +29,7 @@ public:
                            QString background_path = {},
                            domain::FitMode background_fit = domain::FitMode::cover,
                            domain::SlideTextStyle text_style = {});
+    void set_video_preview_frame(QImage frame);
     void set_live_details(LiveSlideDetails details);
     void set_item_cues(QString item_title, std::vector<QuickCueItem> cues);
     void set_output_status(QString target_name, QString mode_label, bool output_visible);
