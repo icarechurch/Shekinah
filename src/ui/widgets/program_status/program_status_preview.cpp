@@ -1,6 +1,7 @@
 #include "program_status_preview.hpp"
 
 #include "program_status_preview_paint.hpp"
+#include "shekinah/media/video_thumbnail.hpp"
 
 #include <QPainter>
 #include <QPaintEvent>
@@ -30,13 +31,52 @@ void ProgramSlidePreview::set_mode(domain::ProgramMode mode) {
     update();
 }
 
+void ProgramSlidePreview::set_video_active(bool active, QString label) {
+    video_active_ = active;
+    video_label_ = std::move(label);
+    if (!video_active_) {
+        video_frame_ = {};
+        sync_renderer();
+    }
+    update();
+}
+
+void ProgramSlidePreview::set_video_frame(QImage frame) {
+    video_frame_ = std::move(frame);
+    sync_renderer();
+    update();
+}
+
 void ProgramSlidePreview::set_content(QString text,
                                       QString background_path,
                                       domain::FitMode background_fit,
                                       domain::SlideTextStyle text_style) {
+    const bool path_changed = (background_path_ != background_path);
     text_ = std::move(text);
     background_path_ = std::move(background_path);
     background_fit_ = background_fit;
+    text_style_ = std::move(text_style);
+    if (path_changed && !media::is_video_path(background_path_)) {
+        video_frame_ = {};
+    }
+    sync_renderer();
+    if (media::is_video_path(background_path_) && video_frame_.isNull()) {
+        const QString requested_path = background_path_;
+        media::request_video_thumbnail(
+            requested_path.toStdString(), this, [this, requested_path](QImage thumb) {
+                if (background_path_ == requested_path && video_frame_.isNull() && !thumb.isNull()) {
+                    set_video_frame(std::move(thumb));
+                }
+            });
+    }
+    setProperty("slide-text", text_);
+    setProperty("slide-background-path", background_path_);
+    update();
+}
+
+void ProgramSlidePreview::sync_renderer() {
+    const QImage active_video =
+        (video_active_ || media::is_video_path(background_path_)) ? video_frame_ : QImage{};
     renderer_.set_content(media::SlideRenderData{
         text_,
         background_path_,
@@ -44,12 +84,9 @@ void ProgramSlidePreview::set_content(QString text,
         true,
         false,
         {},
-        {},
-        std::move(text_style),
+        active_video,
+        text_style_,
     });
-    setProperty("slide-text", text_);
-    setProperty("slide-background-path", background_path_);
-    update();
 }
 
 void ProgramSlidePreview::paintEvent(QPaintEvent*) {
@@ -60,6 +97,9 @@ void ProgramSlidePreview::paintEvent(QPaintEvent*) {
                                 mode_,
                                 text_,
                                 background_path_,
+                                video_active_,
+                                !video_frame_.isNull(),
+                                video_label_,
                                 renderer_);
 }
 
