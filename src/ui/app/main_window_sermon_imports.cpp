@@ -24,7 +24,7 @@ void ShekinahWindow::import_sermon_deck() {
     const auto paths = QFileDialog::getOpenFileNames(
         this, QStringLiteral("Import Sermon Deck"), {},
         QStringLiteral(
-            "Media (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.tif *.tiff *.mp4);;All files (*)"));
+            "Media (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.tif *.tiff *.mp4 *.mov *.m4v *.webm *.mkv *.avi *.wmv);;All files (*)"));
     if (paths.isEmpty()) {
         return;
     }
