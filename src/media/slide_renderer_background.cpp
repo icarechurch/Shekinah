@@ -1,6 +1,7 @@
 #include "slide_renderer_background.hpp"
 
 #include "audience_output_shared_resources.hpp"
+#include "shekinah/media/video_thumbnail.hpp"
 
 #include <QImageReader>
 #include <QPainter>
@@ -43,7 +44,7 @@ void SlideBackgroundRenderer::paint(QPainter& painter, const QRect& viewport) {
                 draw_size};
             painter.drawImage(draw_rect, *image_to_draw);
         }
-    } else if (checkerboard_fallback_) {
+    } else if (checkerboard_fallback_ && !is_video_path(path_)) {
         constexpr int tile_size = 16;
         for (int y = viewport.top(); y <= viewport.bottom(); y += tile_size) {
             for (int x = viewport.left(); x <= viewport.right(); x += tile_size) {
@@ -66,6 +67,9 @@ std::shared_ptr<const QImage> SlideBackgroundRenderer::ensure_image(const QRect&
     }
     if (path_.isEmpty()) {
         return {};
+    }
+    if (is_video_path(path_)) {
+        return find_shared_slide_image(video_thumbnail_cache_key(path_.toStdString()));
     }
 
     const auto key = cache_key(viewport.size());
