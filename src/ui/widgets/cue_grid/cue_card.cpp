@@ -1,5 +1,6 @@
 #include "cue_card.hpp"
 
+#include "shekinah/media/video_thumbnail.hpp"
 #include "shekinah/ui/support/theme.hpp"
 
 #include <QFontMetrics>
@@ -47,6 +48,10 @@ CueGridWidget::CueCard::CueCard(const CueView& cue, std::size_t index, CueGridWi
         {},
         cue.text_style,
     });
+    if (media::is_video_path(cue_.background_path)) {
+        media::request_video_thumbnail(
+            cue_.background_path.toStdString(), this, [this](QImage) { update(); });
+    }
 }
 
 int CueGridWidget::CueCard::heightForWidth(int width) const {
