@@ -3,9 +3,12 @@
 #include <QApplication>
 #include <QColor>
 #include <QImage>
+#include <QMediaPlayer>
 #include <QPainter>
 #include <QScreen>
 #include <QTemporaryFile>
+#include <QVideoFrame>
+#include <QVideoSink>
 
 #include <algorithm>
 #include <chrono>
@@ -641,4 +644,83 @@ TEST_CASE("audience output rejects a missing loop-video path") {
     const auto result = output.load_loop_video("C:/does-not-exist/shekinah.mp4");
     REQUIRE_FALSE(result);
     REQUIRE(result.error().code == ErrorCode::io_failure);
+}
+
+TEST_CASE("audience output configures infinite video looping and renders lyrics over video frames") {
+    ensure_qapplication();
+    QTemporaryFile temporary;
+    REQUIRE(temporary.open());
+    temporary.write("not-a-real-video");
+    temporary.flush();
+
+    AudienceOutput output;
+    output.resize(320, 180);
+    auto* player = output.findChild<QMediaPlayer*>();
+    auto* sink = output.findChild<QVideoSink*>();
+    REQUIRE(player != nullptr);
+    REQUIRE(sink != nullptr);
+    REQUIRE(player->loops() == QMediaPlayer::Infinite);
+
+    QImage preview_frame;
+    output.set_video_preview_callback([&](QImage frame) { preview_frame = std::move(frame); });
+    output.present(ProgramState{
+        ProgramMode::cue,
+        CueRef{ContentRef::song("song-a"), CueId{"slide-1"}},
+    });
+    REQUIRE(output.load_loop_video(temporary.fileName().toStdString(), FitMode::cover));
+    REQUIRE(output.load_loop_video(temporary.fileName().toStdString(), FitMode::cover));
+    REQUIRE(output.video_load_count() == 1);
+
+    output.set_live_text(QStringLiteral("CLEAR TEXT"));
+    QImage frame_image{320, 180, QImage::Format_ARGB32};
+    frame_image.fill(Qt::green);
+    emit sink->videoFrameChanged(QVideoFrame{frame_image});
+
+    REQUIRE_FALSE(preview_frame.isNull());
+
+    QImage rendered{output.size(), QImage::Format_ARGB32_Premultiplied};
+    rendered.fill(Qt::black);
+    output.render(&rendered);
+
+    // Corner shows green video frame (text background is transparent), while center has white lyrics.
+    REQUIRE(rendered.pixelColor(10, 10).green() > 200);
+    REQUIRE(rendered.pixelColor(10, 10).red() < 50);
+
+    bool saw_white_lyric = false;
+    for (int y = 50; y < 130 && !saw_white_lyric; ++y) {
+        for (int x = 80; x < 240; ++x) {
+            const QColor c = rendered.pixelColor(x, y);
+            if (c.red() > 220 && c.green() > 220 && c.blue() > 220) {
+                saw_white_lyric = true;
+                break;
+            }
+        }
+    }
+    REQUIRE(saw_white_lyric);
+}
+
+TEST_CASE("audience output switches smoothly between image and loop video") {
+    ensure_qapplication();
+    QTemporaryFile image_file{QStringLiteral("XXXXXX.png")};
+    REQUIRE(image_file.open());
+    QImage image{320, 180, QImage::Format_RGB32};
+    image.fill(Qt::blue);
+    REQUIRE(image.save(image_file.fileName(), "PNG"));
+
+    QTemporaryFile video_file{QStringLiteral("XXXXXX.mp4")};
+    REQUIRE(video_file.open());
+    video_file.write("not-a-real-video");
+    video_file.flush();
+
+    AudienceOutput output;
+    output.present(ProgramState{
+        ProgramMode::cue,
+        CueRef{ContentRef::media("m-1"), MediaCue::cue_id()},
+    });
+    REQUIRE(output.load_slide_image(image_file.fileName().toStdString()));
+    REQUIRE(output.slide_image_loaded());
+
+    REQUIRE(output.load_loop_video(video_file.fileName().toStdString()));
+    REQUIRE(output.loop_video_loaded());
+    REQUIRE_FALSE(output.slide_image_loaded());
 }
