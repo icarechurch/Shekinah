@@ -1,10 +1,12 @@
 #include "shekinah/ui/library_dock_widget.hpp"
 
 #include "library_components.hpp"
+#include "shekinah/media/video_thumbnail.hpp"
 
 #include <QIcon>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QPixmap>
 
 #include <filesystem>
 #include <utility>
@@ -38,6 +40,35 @@ void LibraryDockWidget::add_asset(domain::AssetRecord asset) {
         }
     } else if (asset.kind == domain::AssetKind::video) {
         item->setIcon(shared_video_icon_);
+        if (!asset_root_.empty()) {
+            const QString asset_id = QString::fromStdString(asset.id.value);
+            media::request_video_thumbnail(
+                asset_root_ / asset.relative_path,
+                this,
+                [this, asset_id](QImage image) {
+                    if (assets_ == nullptr || image.isNull()) {
+                        return;
+                    }
+                    const QImage scaled = image.scaled(
+                        kThumbnailWidth,
+                        kThumbnailHeight,
+                        Qt::KeepAspectRatio,
+                        Qt::SmoothTransformation);
+                    const QPixmap pixmap = QPixmap::fromImage(scaled);
+                    if (pixmap.isNull()) {
+                        return;
+                    }
+                    const QIcon icon{pixmap};
+                    for (int index = 0; index != assets_->count(); ++index) {
+                        auto* entry = assets_->item(index);
+                        if (entry != nullptr &&
+                            entry->data(kContentIdRole).toString() == asset_id) {
+                            entry->setIcon(icon);
+                            break;
+                        }
+                    }
+                });
+        }
     }
     assets_->addItem(item);
     apply_filter_to_asset(item, search_->text());
