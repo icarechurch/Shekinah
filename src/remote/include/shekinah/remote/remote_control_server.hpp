@@ -3,6 +3,7 @@
 #include "shekinah/domain/model.hpp"
 #include "shekinah/domain/result.hpp"
 
+#include <QByteArray>
 #include <QHostAddress>
 #include <QNetworkInterface>
 #include <QObject>
@@ -60,6 +61,7 @@ struct RemoteControlSnapshot {
     std::optional<std::string> selected_item_id;
     std::vector<RemoteCue> selected_item_cues;
     std::string program_mode{"clear"};
+    std::uint64_t program_preview_revision{0};
     std::optional<RemoteLiveCue> live_cue;
     bool show_background{true};
     bool show_text{true};
@@ -97,13 +99,15 @@ class RemoteControlServer final : public QObject {
 public:
     using SnapshotProvider = std::function<RemoteControlSnapshot()>;
     using CommandHandler = std::function<domain::Status(const RemoteCommand&)>;
+    using PreviewProvider = std::function<QByteArray()>;
 
     explicit RemoteControlServer(QObject* parent = nullptr);
     ~RemoteControlServer() override;
 
     [[nodiscard]] domain::Status start(RemoteServerOptions options,
                                        SnapshotProvider snapshot_provider,
-                                       CommandHandler command_handler);
+                                       CommandHandler command_handler,
+                                       PreviewProvider preview_provider = {});
     void stop() noexcept;
 
     [[nodiscard]] bool is_running() const noexcept { return !servers_.empty(); }
@@ -129,6 +133,7 @@ private:
     QString token_;
     SnapshotProvider snapshot_provider_;
     CommandHandler command_handler_;
+    PreviewProvider preview_provider_;
     std::optional<RemoteControlSnapshot> last_snapshot_;
     std::uint64_t revision_{0};
 };
