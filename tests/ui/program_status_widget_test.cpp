@@ -1,10 +1,13 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <QApplication>
+#include <QImage>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QPainter>
 #include <QProgressBar>
+#include <QRegion>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QStackedWidget>
@@ -70,6 +73,32 @@ TEST_CASE("Program Status preview carries the actual slide content") {
     REQUIRE(preview != nullptr);
     REQUIRE(preview->property("slide-text").toString() ==
             QStringLiteral("First lyric line\nSecond lyric line"));
+}
+
+TEST_CASE("Program Status exports the same pixels shown in its program preview") {
+    ensure_qapplication();
+    ProgramStatusWidget widget;
+    widget.set_program(ProgramState{
+        ProgramMode::cue,
+        CueRef{ContentRef::song("song-a"), CueId{"bridge-1"}},
+    });
+    widget.set_slide_preview(QStringLiteral("Exact first line\nExact second line"));
+
+    auto* preview = widget.findChild<QWidget*>(QStringLiteral("program-preview"));
+    REQUIRE(preview != nullptr);
+    preview->resize(320, 180);
+
+    const auto size = preview->size();
+    const auto exported = widget.render_program_preview(size);
+    QImage on_screen{size, QImage::Format_ARGB32_Premultiplied};
+    on_screen.fill(Qt::transparent);
+    QPainter painter{&on_screen};
+    preview->render(&painter, QPoint{}, QRegion{}, QWidget::RenderFlags{});
+    painter.end();
+
+    REQUIRE(!exported.isNull());
+    REQUIRE(exported.size() == size);
+    REQUIRE(exported == on_screen);
 }
 
 TEST_CASE("Program Status exposes the right-side output panel") {

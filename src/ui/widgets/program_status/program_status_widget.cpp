@@ -27,6 +27,11 @@ void ProgramStatusWidget::set_video_preview_frame(QImage frame) {
     preview->set_video_frame(std::move(frame));
 }
 
+QImage ProgramStatusWidget::render_program_preview(QSize size) {
+    auto* preview = static_cast<ProgramSlidePreview*>(slide_preview_);
+    return preview->render_frame(size);
+}
+
 void ProgramStatusWidget::set_program(const domain::ProgramState& program) {
     current_program_ = program;
     auto* preview = static_cast<ProgramSlidePreview*>(slide_preview_);

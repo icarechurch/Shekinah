@@ -5,6 +5,7 @@
 
 #include <QFrame>
 #include <QImage>
+#include <QSize>
 
 class QPaintEvent;
 
@@ -20,6 +21,7 @@ public:
     void set_mode(domain::ProgramMode mode);
     void set_video_active(bool active, QString label = {});
     void set_video_frame(QImage frame);
+    [[nodiscard]] QImage render_frame(QSize size);
     void set_content(QString text,
                      QString background_path,
                      domain::FitMode background_fit,

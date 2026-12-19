@@ -47,6 +47,20 @@ void ProgramSlidePreview::set_video_frame(QImage frame) {
     update();
 }
 
+QImage ProgramSlidePreview::render_frame(QSize size) {
+    const auto source_size = QWidget::size();
+    if (size.isEmpty() || source_size.isEmpty()) {
+        return {};
+    }
+    QImage image{size, QImage::Format_ARGB32_Premultiplied};
+    image.fill(Qt::transparent);
+    QPainter painter{&image};
+    painter.scale(static_cast<double>(size.width()) / source_size.width(),
+                  static_cast<double>(size.height()) / source_size.height());
+    QWidget::render(&painter, QPoint{}, QRegion{}, QWidget::RenderFlags{});
+    return image;
+}
+
 void ProgramSlidePreview::set_content(QString text,
                                       QString background_path,
                                       domain::FitMode background_fit,
