@@ -27,13 +27,21 @@ int ProgramSlidePreview::heightForWidth(int width) const {
 }
 
 void ProgramSlidePreview::set_mode(domain::ProgramMode mode) {
+    if (mode_ == mode) {
+        return;
+    }
     mode_ = mode;
+    ++content_revision_;
     update();
 }
 
 void ProgramSlidePreview::set_video_active(bool active, QString label) {
+    const bool content_changed = video_active_ != active || video_label_ != label;
     video_active_ = active;
     video_label_ = std::move(label);
+    if (content_changed) {
+        ++content_revision_;
+    }
     if (!video_active_) {
         video_frame_ = {};
         sync_renderer();
@@ -65,11 +73,16 @@ void ProgramSlidePreview::set_content(QString text,
                                       QString background_path,
                                       domain::FitMode background_fit,
                                       domain::SlideTextStyle text_style) {
+    const bool content_changed = text_ != text || background_path_ != background_path ||
+                                 background_fit_ != background_fit || text_style_ != text_style;
     const bool path_changed = (background_path_ != background_path);
     text_ = std::move(text);
     background_path_ = std::move(background_path);
     background_fit_ = background_fit;
     text_style_ = std::move(text_style);
+    if (content_changed) {
+        ++content_revision_;
+    }
     if (path_changed && !media::is_video_path(background_path_)) {
         video_frame_ = {};
     }

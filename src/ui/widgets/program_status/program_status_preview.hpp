@@ -7,6 +7,8 @@
 #include <QImage>
 #include <QSize>
 
+#include <cstdint>
+
 class QPaintEvent;
 
 namespace shekinah::ui {
@@ -21,6 +23,9 @@ public:
     void set_mode(domain::ProgramMode mode);
     void set_video_active(bool active, QString label = {});
     void set_video_frame(QImage frame);
+    [[nodiscard]] std::uint64_t content_revision() const noexcept {
+        return content_revision_;
+    }
     [[nodiscard]] QImage render_frame(QSize size);
     void set_content(QString text,
                      QString background_path,
@@ -42,6 +47,7 @@ private:
     domain::FitMode background_fit_{domain::FitMode::cover};
     domain::SlideTextStyle text_style_;
     media::SlideRenderer renderer_;
+    std::uint64_t content_revision_{0};
 };
 
 [[nodiscard]] QString mode_text(domain::ProgramMode mode);

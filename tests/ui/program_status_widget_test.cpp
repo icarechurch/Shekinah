@@ -101,6 +101,32 @@ TEST_CASE("Program Status exports the same pixels shown in its program preview")
     REQUIRE(exported == on_screen);
 }
 
+TEST_CASE("Program Status preview revision changes only when its rendered slide changes") {
+    ensure_qapplication();
+    ProgramStatusWidget widget;
+    const auto initial_revision = widget.program_preview_revision();
+    widget.set_program(ProgramState{
+        ProgramMode::cue,
+        CueRef{ContentRef::song("song-a"), CueId{"bridge-1"}},
+    });
+    const auto live_revision = widget.program_preview_revision();
+    REQUIRE(live_revision > initial_revision);
+
+    widget.set_slide_preview(QStringLiteral("First slide"));
+    const auto slide_revision = widget.program_preview_revision();
+    REQUIRE(slide_revision > live_revision);
+    widget.set_slide_preview(QStringLiteral("First slide"));
+    REQUIRE(widget.program_preview_revision() == slide_revision);
+
+    widget.set_video_preview_frame(QImage{QSize{4, 4}, QImage::Format_ARGB32});
+    REQUIRE(widget.program_preview_revision() == slide_revision);
+    widget.set_slide_preview(QStringLiteral("Second slide"));
+    REQUIRE(widget.program_preview_revision() > slide_revision);
+
+    widget.set_program(ProgramState{ProgramMode::clear, std::nullopt});
+    REQUIRE(widget.program_preview_revision() > slide_revision);
+}
+
 TEST_CASE("Program Status exposes the right-side output panel") {
     ensure_qapplication();
     ProgramStatusWidget widget;

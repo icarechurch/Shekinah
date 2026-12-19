@@ -222,6 +222,27 @@ TEST_CASE("remote snapshot changes advance revision even when provider revision 
     server.stop();
 }
 
+TEST_CASE("remote state includes the program preview revision in change detection") {
+    ensure_qcore_application();
+    shekinah::remote::RemoteControlServer server;
+    auto snapshot = snapshot_with_revision(4);
+    snapshot.program_preview_revision = 1;
+    REQUIRE(server.start(
+        shekinah::remote::RemoteServerOptions{{QHostAddress::LocalHost}, 0, "revision-token"},
+        [&] { return snapshot; },
+        [](const shekinah::remote::RemoteCommand&) { return shekinah::domain::success(); }));
+
+    const auto initial = request(server, "GET", "/api/v1/state", {}, "revision-token");
+    REQUIRE(initial["state"]["program_preview_revision"] == 1);
+    REQUIRE(initial["state"]["revision"] == 4);
+
+    snapshot.program_preview_revision = 2;
+    const auto changed = request(server, "GET", "/api/v1/state", {}, "revision-token");
+    REQUIRE(changed["state"]["program_preview_revision"] == 2);
+    REQUIRE(changed["state"]["revision"] == 5);
+    server.stop();
+}
+
 TEST_CASE("remote command parser rejects malformed and unsupported requests") {
     ensure_qcore_application();
     shekinah::remote::RemoteControlServer server;
