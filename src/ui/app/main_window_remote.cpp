@@ -5,10 +5,14 @@
 #include "shekinah/remote/remote_control_server.hpp"
 #include "shekinah/ui/cue_grid_widget.hpp"
 #include "shekinah/ui/operator_page.hpp"
+#include "shekinah/ui/program_status_widget.hpp"
 #include "shekinah/ui/service_order_view.hpp"
 #include "shekinah/ui/service_order_widget.hpp"
 
 #include <QAction>
+#include <QBuffer>
+#include <QImage>
+#include <QIODevice>
 #include <QMessageBox>
 #include <QMenu>
 #include <QMenuBar>
@@ -98,6 +102,22 @@ void ShekinahWindow::start_remote_control(bool lan_enabled) {
         [this] { return remote_snapshot(); },
         [this](const remote::RemoteCommand& command) {
             return execute_remote_command(command);
+        },
+        [this] {
+            auto* status = operator_page_ != nullptr ? operator_page_->program_status() : nullptr;
+            if (status == nullptr) {
+                return QByteArray{};
+            }
+            const auto frame = status->render_program_preview(QSize{640, 360});
+            if (frame.isNull()) {
+                return QByteArray{};
+            }
+            QByteArray png;
+            QBuffer buffer{&png};
+            if (!buffer.open(QIODevice::WriteOnly) || !frame.save(&buffer, "PNG")) {
+                return QByteArray{};
+            }
+            return png;
         });
     if (!started) {
         statusBar()->showMessage(QString::fromStdString(started.error().message), 5000);
@@ -190,6 +210,10 @@ remote::RemoteControlSnapshot ShekinahWindow::remote_snapshot() const {
                 cue.number,
             });
         }
+    }
+    if (operator_page_ != nullptr && operator_page_->program_status() != nullptr) {
+        snapshot.program_preview_revision =
+            operator_page_->program_status()->program_preview_revision();
     }
     if (const auto selected = presentation_.selected_item(); selected.has_value()) {
         snapshot.selected_item_id = selected->id.value;
