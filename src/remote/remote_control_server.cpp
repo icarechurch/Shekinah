@@ -32,6 +32,8 @@ struct HttpResponse {
     int status{200};
     QByteArray reason{"OK"};
     QByteArray body;
+    QByteArray content_type{"application/json; charset=utf-8"};
+    QByteArray additional_headers;
 };
 
 QByteArray json_body(const Json& json) {
@@ -39,7 +41,8 @@ QByteArray json_body(const Json& json) {
 }
 
 HttpResponse json_response(int status, QByteArray reason, Json body) {
-    return HttpResponse{status, std::move(reason), json_body(body)};
+    return HttpResponse{
+        status, std::move(reason), json_body(body), "application/json; charset=utf-8", {}};
 }
 
 Json error_json(std::string code, std::string message) {
@@ -67,6 +70,7 @@ Json snapshot_json(const RemoteControlSnapshot& snapshot) {
     }
 
     Json result{{"revision", snapshot.revision},
+                {"program_preview_revision", snapshot.program_preview_revision},
                 {"project_open", snapshot.project_open},
                 {"project_title", snapshot.project_title},
                 {"service_order", std::move(service_order)},
@@ -247,10 +251,14 @@ std::optional<HttpRequest> parse_request(const QByteArray& raw, qsizetype& consu
 QByteArray response_bytes(const HttpResponse& response) {
     QByteArray bytes;
     bytes += "HTTP/1.1 " + QByteArray::number(response.status) + " " + response.reason + "\r\n";
-    bytes += "Content-Type: application/json; charset=utf-8\r\n";
+    if (!response.content_type.isEmpty()) {
+        bytes += "Content-Type: " + response.content_type + "\r\n";
+    }
     bytes += "Access-Control-Allow-Origin: *\r\n";
     bytes += "Access-Control-Allow-Headers: Authorization, Content-Type\r\n";
     bytes += "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n";
+    bytes += "Access-Control-Expose-Headers: X-Program-Preview-Revision\r\n";
+    bytes += response.additional_headers;
     bytes += "Connection: close\r\n";
     bytes += "Content-Length: " + QByteArray::number(response.body.size()) + "\r\n\r\n";
     bytes += response.body;
@@ -266,7 +274,8 @@ RemoteControlServer::~RemoteControlServer() { stop(); }
 
 domain::Status RemoteControlServer::start(RemoteServerOptions options,
                                            SnapshotProvider snapshot_provider,
-                                           CommandHandler command_handler) {
+                                           CommandHandler command_handler,
+                                           PreviewProvider preview_provider) {
     if (is_running()) {
         return domain::Status::fail(
             {domain::ErrorCode::invalid_input, "Remote control server is already running"});
@@ -315,6 +324,7 @@ domain::Status RemoteControlServer::start(RemoteServerOptions options,
     token_ = std::move(options.token);
     snapshot_provider_ = std::move(snapshot_provider);
     command_handler_ = std::move(command_handler);
+    preview_provider_ = std::move(preview_provider);
     last_snapshot_.reset();
     revision_ = 0;
     return domain::success();
@@ -338,6 +348,7 @@ void RemoteControlServer::stop() noexcept {
     port_ = 0;
     snapshot_provider_ = {};
     command_handler_ = {};
+    preview_provider_ = {};
     last_snapshot_.reset();
     revision_ = 0;
     token_.clear();
@@ -437,7 +448,7 @@ void RemoteControlServer::read_socket(QTcpSocket* socket) {
     auto response = json_response(404, "Not Found", error_json("not_found", "Remote route was not found"));
     const auto method = request->method.toUpper();
     if (method == "OPTIONS") {
-        response = HttpResponse{204, "No Content", {}};
+        response = HttpResponse{204, "No Content", {}, {}, {}};
     } else if (request->target == "/api/v1/health" && method == "GET") {
         response = json_response(200, "OK", Json{{"ok", true},
                                                   {"api_version", kRemoteApiVersion},
@@ -451,6 +462,30 @@ void RemoteControlServer::read_socket(QTcpSocket* socket) {
             response = json_response(200, "OK", Json{{"ok", true},
                                                       {"api_version", kRemoteApiVersion},
                                                       {"state", snapshot_json(current_snapshot())}});
+        }
+    } else if (request->target == "/api/v1/preview" && method == "GET") {
+        if (header_value(request->headers, "authorization") != "Bearer " + token_) {
+            response = json_response(401, "Unauthorized",
+                                      error_json("unauthorized", "A valid remote access token is required"));
+        } else if (!preview_provider_) {
+            response = json_response(503, "Service Unavailable",
+                                     error_json("preview_unavailable", "The program preview is unavailable"));
+        } else {
+            const auto snapshot = current_snapshot();
+            const auto image = preview_provider_();
+            if (image.isEmpty()) {
+                response = json_response(
+                    503, "Service Unavailable",
+                    error_json("preview_unavailable", "The program preview is unavailable"));
+            } else {
+                response = HttpResponse{
+                    200,
+                    "OK",
+                    image,
+                    "image/png",
+                    "Cache-Control: no-store\r\nX-Program-Preview-Revision: " +
+                        QByteArray::number(snapshot.program_preview_revision) + "\r\n"};
+            }
         }
     } else if (request->target == "/api/v1/commands" && method == "POST") {
         if (header_value(request->headers, "authorization") != "Bearer " + token_) {

@@ -8,9 +8,10 @@
 
 #include <nlohmann/json.hpp>
 
-#include <functional>
 #include <algorithm>
+#include <functional>
 #include <string>
+#include <utility>
 
 #include "shekinah/remote/remote_control_server.hpp"
 
@@ -26,12 +27,12 @@ QCoreApplication& ensure_qcore_application() {
     return application;
 }
 
-Json request(shekinah::remote::RemoteControlServer& server,
-             QByteArray method,
-             QByteArray target,
-             QByteArray body = {},
-             QByteArray token = {},
-             QHostAddress address = QHostAddress::LocalHost) {
+QByteArray request_response(shekinah::remote::RemoteControlServer& server,
+                            QByteArray method,
+                            QByteArray target,
+                            QByteArray body = {},
+                            QByteArray token = {},
+                            QHostAddress address = QHostAddress::LocalHost) {
     QTcpSocket socket;
     socket.connectToHost(address, server.port());
     REQUIRE(socket.waitForConnected(1000));
@@ -61,6 +62,18 @@ Json request(shekinah::remote::RemoteControlServer& server,
     const auto separator = response.indexOf("\r\n\r\n");
     INFO(response.toStdString());
     REQUIRE(separator >= 0);
+    return response;
+}
+
+Json request(shekinah::remote::RemoteControlServer& server,
+             QByteArray method,
+             QByteArray target,
+             QByteArray body = {},
+             QByteArray token = {},
+             QHostAddress address = QHostAddress::LocalHost) {
+    const auto response = request_response(
+        server, std::move(method), std::move(target), std::move(body), std::move(token), address);
+    const auto separator = response.indexOf("\r\n\r\n");
     return Json::parse(response.mid(separator + 4).toStdString());
 }
 
@@ -114,6 +127,32 @@ TEST_CASE("remote health is public while state requires the pairing token") {
     REQUIRE(state["state"]["live_cue"]["label"] == "Verse 1");
     REQUIRE(state["state"]["live_cue"]["summary"] == "First line");
     REQUIRE(state["state"]["live_cue"]["number"] == 1);
+    server.stop();
+}
+
+TEST_CASE("remote program preview returns an authenticated PNG and its content revision") {
+    ensure_qcore_application();
+    shekinah::remote::RemoteControlServer server;
+    auto snapshot = snapshot_with_revision(5);
+    snapshot.program_preview_revision = 12;
+    const QByteArray preview_png = QByteArray::fromHex("89504e470d0a1a0a");
+    REQUIRE(server.start(
+        shekinah::remote::RemoteServerOptions{{QHostAddress::LocalHost}, 0, "preview-token"},
+        [&] { return snapshot; },
+        [](const shekinah::remote::RemoteCommand&) { return shekinah::domain::success(); },
+        [&] { return preview_png; }));
+
+    const auto unauthorized = request(server, "GET", "/api/v1/preview");
+    REQUIRE(unauthorized["ok"] == false);
+    REQUIRE(unauthorized["error"]["code"] == "unauthorized");
+
+    const auto response = request_response(
+        server, "GET", "/api/v1/preview", {}, "preview-token");
+    const auto separator = response.indexOf("\r\n\r\n");
+    const auto headers = response.left(separator).toLower();
+    REQUIRE(headers.contains("content-type: image/png"));
+    REQUIRE(headers.contains("x-program-preview-revision: 12"));
+    REQUIRE(response.mid(separator + 4) == preview_png);
     server.stop();
 }
 
@@ -180,6 +219,27 @@ TEST_CASE("remote snapshot changes advance revision even when provider revision 
         "snapshot-token");
     REQUIRE(stale["error"]["code"] == "stale_revision");
     REQUIRE(handled == 0);
+    server.stop();
+}
+
+TEST_CASE("remote state includes the program preview revision in change detection") {
+    ensure_qcore_application();
+    shekinah::remote::RemoteControlServer server;
+    auto snapshot = snapshot_with_revision(4);
+    snapshot.program_preview_revision = 1;
+    REQUIRE(server.start(
+        shekinah::remote::RemoteServerOptions{{QHostAddress::LocalHost}, 0, "revision-token"},
+        [&] { return snapshot; },
+        [](const shekinah::remote::RemoteCommand&) { return shekinah::domain::success(); }));
+
+    const auto initial = request(server, "GET", "/api/v1/state", {}, "revision-token");
+    REQUIRE(initial["state"]["program_preview_revision"] == 1);
+    REQUIRE(initial["state"]["revision"] == 4);
+
+    snapshot.program_preview_revision = 2;
+    const auto changed = request(server, "GET", "/api/v1/state", {}, "revision-token");
+    REQUIRE(changed["state"]["program_preview_revision"] == 2);
+    REQUIRE(changed["state"]["revision"] == 5);
     server.stop();
 }
 

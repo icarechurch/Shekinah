@@ -2,10 +2,13 @@
 
 #include "shekinah/ui/program_status_types.hpp"
 
+#include <QImage>
+#include <QSize>
 #include <QString>
 #include <QWidget>
 
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 class QLabel;
 class QHBoxLayout;
@@ -30,6 +33,8 @@ public:
                            domain::FitMode background_fit = domain::FitMode::cover,
                            domain::SlideTextStyle text_style = {});
     void set_video_preview_frame(QImage frame);
+    [[nodiscard]] QImage render_program_preview(QSize size);
+    [[nodiscard]] std::uint64_t program_preview_revision() const noexcept;
     void set_live_details(LiveSlideDetails details);
     void set_item_cues(QString item_title, std::vector<QuickCueItem> cues);
     void set_output_status(QString target_name, QString mode_label, bool output_visible);
