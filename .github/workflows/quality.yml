@@ -43,14 +43,25 @@ jobs:
         env:
           PULL_REQUEST_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           if ($env:GITHUB_EVENT_NAME -eq "pull_request") {
-            git diff --check "$env:PULL_REQUEST_BASE_SHA" "$env:GITHUB_SHA"
-          } elseif ($env:PUSH_BEFORE_SHA -ne "0000000000000000000000000000000000000000") {
-            git diff --check "$env:PUSH_BEFORE_SHA" "$env:GITHUB_SHA"
+            $base = $env:PULL_REQUEST_BASE_SHA
           } else {
-            git diff --check "HEAD^" "HEAD"
+            git cat-file -e "$env:PUSH_BEFORE_SHA" 2>$null
+            if ($env:PUSH_BEFORE_SHA -ne "0000000000000000000000000000000000000000" -and
+                $LASTEXITCODE -eq 0) {
+              $base = $env:PUSH_BEFORE_SHA
+            } elseif ($env:GITHUB_REF_NAME -eq $env:DEFAULT_BRANCH) {
+              $base = "HEAD^"
+            } else {
+              $base = git merge-base "origin/$env:DEFAULT_BRANCH" "$env:GITHUB_SHA"
+              if ($LASTEXITCODE -ne 0) {
+                exit $LASTEXITCODE
+              }
+            }
           }
+          git diff --check "$base" "$env:GITHUB_SHA"
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
           }
