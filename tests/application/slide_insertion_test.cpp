@@ -20,7 +20,7 @@ TEST_CASE("inserting an asset slide into a Song supports before first, between, 
     REQUIRE(song.slides[0].lines.empty());
     REQUIRE(song.slides[0].background->asset == AssetId{"bg-intro"});
     REQUIRE(song.slides[1].id == CueId{"slide-0"});
-    REQUIRE_FALSE(song.slides[1].background.has_value());
+    REQUIRE(song.slides[1].background->asset == AssetId{"bg-intro"});
 
     const auto middle = insert_asset_slide(song, 2, BackgroundRef{AssetId{"bg-mid"}, FitMode::contain});
     REQUIRE(middle);
@@ -36,6 +36,31 @@ TEST_CASE("inserting an asset slide into a Song supports before first, between, 
     REQUIRE(song.slides.size() == 5);
     REQUIRE(song.slides.back().id == *end);
     REQUIRE(song.slides.back().background->asset == AssetId{"bg-end"});
+}
+
+TEST_CASE("an inserted media slide carries its background through following lyric slides") {
+    Song song{
+        SongId{"song"},
+        "Goodness",
+        std::nullopt,
+        {
+            Slide{CueId{"verse"}, "Verse", {"One"}, std::nullopt},
+            Slide{CueId{"chorus"}, "Chorus", {"Two"}, std::nullopt},
+            Slide{CueId{"bridge"}, "Bridge", {"Three"},
+                  BackgroundRef{AssetId{"existing"}}},
+            Slide{CueId{"ending"}, "Ending", {"Four"}, std::nullopt},
+        },
+    };
+
+    REQUIRE(insert_asset_slide(
+        song, 0, BackgroundRef{AssetId{"procontent.mp4"}, FitMode::contain}));
+    REQUIRE(song.slides[0].background->asset == AssetId{"procontent.mp4"});
+    for (const auto index : {1, 2}) {
+        REQUIRE(song.slides[index].background->asset == AssetId{"procontent.mp4"});
+        REQUIRE(song.slides[index].background->fit == FitMode::contain);
+    }
+    REQUIRE(song.slides[3].background->asset == AssetId{"existing"});
+    REQUIRE_FALSE(song.slides[4].background.has_value());
 }
 
 TEST_CASE("inserting an asset slide into a SermonDeck supports before first, between, and after last") {

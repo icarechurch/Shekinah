@@ -140,6 +140,14 @@ TEST_CASE("assets dragged before first slide, between slides, and after last sli
         drop_in_container(position_after_card(*lyric2), outro->id);
 
         REQUIRE(window.operator_page()->service_order_widget()->items()[0].slide_count == 5);
+        lyric2 = grid->findChild<QWidget*>(
+            QStringLiteral("cue-%1").arg(QString::fromStdString(song->slides[1].id.value)));
+        REQUIRE(lyric2 != nullptr);
+        REQUIRE(lyric2->property("cue-background-path").toString() ==
+                QString::fromStdString(
+                    (project.root() / "Sunday" / interlude->relative_path).string()));
+        QTest::mouseClick(lyric2, Qt::LeftButton, Qt::NoModifier, lyric2->rect().center());
+        REQUIRE(window.audience_output()->slide_image_loaded());
     }
 
     auto store = shekinah::storage::ProjectStore::create_or_open(project.root() / "Sunday");
@@ -151,11 +159,11 @@ TEST_CASE("assets dragged before first slide, between slides, and after last sli
     REQUIRE(saved_song->slides[0].lines.empty());
     REQUIRE(saved_song->slides[0].background->asset == intro_id);
     REQUIRE(saved_song->slides[1].lines == std::vector<std::string>{"One"});
-    REQUIRE_FALSE(saved_song->slides[1].background.has_value());
+    REQUIRE(saved_song->slides[1].background->asset == intro_id);
     REQUIRE(saved_song->slides[2].lines.empty());
     REQUIRE(saved_song->slides[2].background->asset == interlude_id);
     REQUIRE(saved_song->slides[3].lines == std::vector<std::string>{"Two"});
-    REQUIRE_FALSE(saved_song->slides[3].background.has_value());
+    REQUIRE(saved_song->slides[3].background->asset == interlude_id);
     REQUIRE(saved_song->slides[4].lines.empty());
     REQUIRE(saved_song->slides[4].background->asset == outro_id);
 }
