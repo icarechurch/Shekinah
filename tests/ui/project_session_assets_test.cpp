@@ -399,7 +399,8 @@ TEST_CASE("asset slide drops refresh the live preview") {
     auto* following = window.operator_page()->cue_grid()->findChild<QWidget*>(
         QStringLiteral("cue-%1").arg(QString::fromStdString(song->slides[2].id.value)));
     REQUIRE(following != nullptr);
-    REQUIRE(following->property("cue-background-path").toString().isEmpty());
+    REQUIRE(following->property("cue-background-path").toString() ==
+            QString::fromStdString((project.root() / "Sunday" / asset->relative_path).string()));
     QTest::mouseClick(following, Qt::LeftButton, Qt::NoModifier, following->rect().center());
     REQUIRE(output->program().live_cue->cue == song->slides[2].id);
     REQUIRE(output->slide_image_loaded());
