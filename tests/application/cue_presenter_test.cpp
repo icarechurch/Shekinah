@@ -7,7 +7,7 @@
 using namespace shekinah::application;
 using namespace shekinah::domain;
 
-TEST_CASE("song cue presentation preserves summaries and background ranges") {
+TEST_CASE("song cue presentation carries each slide background behind its text") {
     const SlideTextStyle style{"Inter", 48, false, true, SlideTextAlignment::left};
     const Song song{
         SongId{"song"},
@@ -34,7 +34,7 @@ TEST_CASE("song cue presentation preserves summaries and background ranges") {
     REQUIRE(presented.cues[0].summary == "One\nTwo");
     REQUIRE(presented.cues[0].background_path == std::filesystem::path{"media/default"});
     REQUIRE(presented.cues[0].background_fit == FitMode::cover);
-    REQUIRE(presented.cues[1].background_path.empty());
+    REQUIRE(presented.cues[1].background_path == std::filesystem::path{"media/default"});
     REQUIRE(presented.cues[2].background_path == std::filesystem::path{"media/default"});
     REQUIRE(presented.cues[3].background_path == std::filesystem::path{"media/override"});
     REQUIRE(presented.cues[3].background_fit == FitMode::contain);
@@ -44,6 +44,31 @@ TEST_CASE("song cue presentation preserves summaries and background ranges") {
     REQUIRE(presented.cues[1].text_style == style);
     REQUIRE(presented.quick_cues[0].summary == "One\nTwo");
     REQUIRE(presented.quick_cues[0].number == 1);
+}
+
+TEST_CASE("song cue presentation carries a video background to following lyric slides") {
+    const Song song{
+        SongId{"song"},
+        "Goodness",
+        std::nullopt,
+        {
+            Slide{CueId{"verse"}, "Verse", {"One"},
+                  BackgroundRef{AssetId{"procontent.mp4"}, FitMode::contain}},
+            Slide{CueId{"chorus"}, "Chorus", {"Two"},
+                  BackgroundRef{AssetId{"procontent.mp4"}, FitMode::contain}},
+        },
+    };
+
+    const auto presented = build_song_cue_presentation(song, [](const AssetId& asset) {
+        return std::filesystem::path{"media"} / asset.value;
+    });
+
+    REQUIRE(presented.cues.size() == 2);
+    for (const auto& cue : presented.cues) {
+        REQUIRE(cue.background_path == std::filesystem::path{"media/procontent.mp4"});
+        REQUIRE(cue.background_fit == FitMode::contain);
+        REQUIRE(cue.show_text);
+    }
 }
 
 TEST_CASE("sermon cue presentation creates numbered image slides") {

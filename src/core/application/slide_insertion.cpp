@@ -31,9 +31,20 @@ domain::Result<domain::CueId> insert_asset_slide(domain::Song& song,
         return domain::Result<domain::CueId>::fail(
             {domain::ErrorCode::invalid_input, "Slide insertion index is out of range"});
     }
+    const auto previous_background = index == 0
+                                         ? song.default_background
+                                         : song.slides[index - 1].background.has_value()
+                                               ? song.slides[index - 1].background
+                                               : song.default_background;
     auto cue_id = allocate_unique_cue_id(song.slides, song.id.value + "-media-");
     song.slides.insert(song.slides.begin() + static_cast<std::ptrdiff_t>(index),
-                       domain::Slide{cue_id, "Media", {}, std::move(background)});
+                       domain::Slide{cue_id, "Media", {}, background});
+    for (auto following = song.slides.begin() + static_cast<std::ptrdiff_t>(index + 1);
+         following != song.slides.end() &&
+         (!following->background.has_value() || following->background == previous_background);
+         ++following) {
+        following->background = background;
+    }
     return domain::Result<domain::CueId>::ok(std::move(cue_id));
 }
 
