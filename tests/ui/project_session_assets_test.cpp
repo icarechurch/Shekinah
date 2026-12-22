@@ -199,7 +199,9 @@ TEST_CASE("removing a Song asset clears its range and refreshes live output") {
         QStringLiteral("cue-%1").arg(QString::fromStdString(song->slides[2].id.value)));
     REQUIRE(third != nullptr);
     REQUIRE(third->isVisible());
-    REQUIRE(third->property("cue-background-path").toString().isEmpty());
+    REQUIRE(third->property("cue-background-path").toString() ==
+            QString::fromStdString(
+                (project.root() / "Sunday" / second_asset->relative_path).string()));
     QTest::qWait(100);
     REQUIRE(output->slide_image_loaded());
 
@@ -333,7 +335,7 @@ TEST_CASE("asset dropped on a Song slide applies through the following slides") 
     REQUIRE(third != nullptr);
     REQUIRE(first->property("cue-background-path").toString().isEmpty());
     REQUIRE(second->property("cue-background-path").toString() == background_path);
-    REQUIRE(third->property("cue-background-path").toString().isEmpty());
+    REQUIRE(third->property("cue-background-path").toString() == background_path);
 
     auto store = shekinah::storage::ProjectStore::create_or_open(project.root() / "Sunday");
     REQUIRE(store);
